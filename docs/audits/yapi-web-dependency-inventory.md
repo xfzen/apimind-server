@@ -61,7 +61,7 @@ node scripts/check-deps.mjs > /tmp/yapi-web-deps.tsv
 | runtime | easy-json-schema | 0.0.2-beta | 0.0.2-beta |
 | runtime | generate-schema | ^2.6.0 | 2.6.0 |
 | runtime | immer | ^1.1.1 | 1.12.1 |
-| runtime | js-base64 | ^2.3.2 | 2.6.4 |
+| runtime | js-base64 | ^3.7.8 | 3.7.8 |
 | runtime | json-schema-faker | 0.5.0-rc16 | 0.5.0-rc16 |
 | runtime | json-schema-ref-parser | 4.0.0 | 4.0.0 |
 | runtime | json5 | 0.5.1 | 0.5.1 |

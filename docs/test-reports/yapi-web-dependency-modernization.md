@@ -130,6 +130,26 @@ APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
 
 Result: Vite build, dev smoke, and dependency smoke passed. `npm test` still fails before assertions on the existing AVA/Babel baseline: AVA loads `babel-core@6.26.3`, while current Babel 7 plugins require `@babel/core` `^7.0.0-0`.
 
+## Wave 1 Package Upgrade: js-base64
+
+Changed package: `js-base64` from `2.6.4` to `3.7.8`.
+
+Usage checked:
+
+- `common/power-string.js`
+
+The call site uses the named `Base64` export. A direct Node check confirmed `Base64.encode('abc')` returns `YWJj` and `Base64.decode('YWJj')` returns `abc`.
+
+Verification:
+
+```bash
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+npm run smoke:dev
+APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Result: Vite build, dev smoke, and dependency smoke passed.
+
 ## Existing YApi AVA Test Baseline
 
 Command:
