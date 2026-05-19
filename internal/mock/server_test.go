@@ -38,6 +38,22 @@ func TestServerExactPathAndMockJS(t *testing.T) {
 	}
 }
 
+func TestServerMockExtraInterpolation(t *testing.T) {
+	h := testServer([]domain.Interface{{
+		ID:          1,
+		ProjectID:   11,
+		Method:      "GET",
+		Path:        "/echo",
+		ResBodyType: "json",
+		ResBody:     `{"id":"${query.id}","same":"${params.id}"}`,
+	}})
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/mock/11/api/echo?id=123", nil))
+	if !strings.Contains(rr.Body.String(), `"id":"123"`) || !strings.Contains(rr.Body.String(), `"same":"123"`) {
+		t.Fatalf("mock-extra interpolation failed: %s", rr.Body.String())
+	}
+}
+
 func TestServerDynamicPath(t *testing.T) {
 	h := testServer([]domain.Interface{{
 		ID:          1,

@@ -100,7 +100,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	mockBody, err := buildMockBody(*project, *iface)
+	mockBody, err := buildMockBody(*project, *iface, reqData)
 	if err != nil {
 		writeEnvelope(w, http.StatusOK, response.Error(400, "解析出错，请检查。Error: "+err.Error()))
 		return
@@ -209,7 +209,7 @@ func (s *server) runProjectScript(ctx context.Context, script string, mc *Contex
 	return nil
 }
 
-func buildMockBody(project domain.Project, iface domain.Interface) (any, error) {
+func buildMockBody(project domain.Project, iface domain.Interface, req requestData) (any, error) {
 	if strings.TrimSpace(iface.ResBody) == "" {
 		return map[string]any{}, nil
 	}
@@ -227,9 +227,72 @@ func buildMockBody(project domain.Project, iface domain.Interface) (any, error) 
 		if err != nil {
 			return nil, err
 		}
+		parsed = applyMockExtra(parsed, req)
 		return mockjs.MockTemplate(parsed, time.Now().UnixNano())
 	}
 	return iface.ResBody, nil
+}
+
+func applyMockExtra(v any, req requestData) any {
+	switch x := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, v := range x {
+			out[k] = applyMockExtra(v, req)
+		}
+		return out
+	case []any:
+		out := make([]any, 0, len(x))
+		for _, item := range x {
+			out = append(out, applyMockExtra(item, req))
+		}
+		return out
+	case string:
+		return replaceMockExtraString(x, req)
+	default:
+		return v
+	}
+}
+
+func replaceMockExtraString(s string, req requestData) string {
+	replacers := map[string]func(string) string{
+		"query.": func(name string) string { return req.Query[name] },
+		"body.":  func(name string) string { return lookupBody(req.Body, name) },
+		"params.": func(name string) string {
+			if v := req.Query[name]; v != "" {
+				return v
+			}
+			return lookupBody(req.Body, name)
+		},
+	}
+	for prefix, lookup := range replacers {
+		for {
+			start := strings.Index(s, "${"+prefix)
+			if start < 0 {
+				break
+			}
+			end := strings.IndexByte(s[start:], '}')
+			if end < 0 {
+				break
+			}
+			end += start
+			name := s[start+len("${"+prefix) : end]
+			if before, filter, ok := strings.Cut(name, "|"); ok && filter == "regexp" {
+				name = before
+			}
+			s = s[:start] + lookup(name) + s[end+1:]
+		}
+	}
+	return s
+}
+
+func lookupBody(body any, name string) string {
+	if m, ok := body.(map[string]any); ok {
+		if v, ok := m[name]; ok {
+			return fmt.Sprint(v)
+		}
+	}
+	return ""
 }
 
 func splitMockPath(path string) (int64, string, bool) {
