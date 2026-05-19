@@ -25,7 +25,9 @@ func NewDeleteInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *D
 }
 
 func (l *DeleteInterfaceLogic) DeleteInterface(req *types.InterfaceDelReq) (resp *types.InterfaceOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	code, msg, err := l.svcCtx.InterfaceService.Delete(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

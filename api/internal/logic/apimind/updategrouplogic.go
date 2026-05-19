@@ -25,7 +25,9 @@ func NewUpdateGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Updat
 }
 
 func (l *UpdateGroupLogic) UpdateGroup(req *types.GroupChangeReq) (resp *types.GroupOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	code, msg, err := l.svcCtx.GroupService.Update(l.ctx, req.Id, req.Name, req.Desc)
+	if err != nil {
+		return nil, err
+	}
+	return &types.GroupOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

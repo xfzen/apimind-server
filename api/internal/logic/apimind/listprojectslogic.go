@@ -25,19 +25,8 @@ func NewListProjectsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *List
 }
 
 func (l *ListProjectsLogic) ListProjects(req *types.ProjectListReq) (resp *types.ProjectListResp, err error) {
-	page := req.Page
-	if page <= 0 {
-		page = 1
-	}
-	limit := req.PageSize
-	if limit <= 0 {
-		limit = 20
-	}
-	projects, err := l.svcCtx.Projects.ListByGroupWithPaging(l.ctx, req.GroupId, page, limit)
-	if err != nil {
-		return nil, err
-	}
-	total, err := l.svcCtx.Projects.CountByGroup(l.ctx, req.GroupId)
+	page, limit := pageReq(req.Page, req.PageSize)
+	projects, total, err := l.svcCtx.ProjectService.List(l.ctx, req.GroupId, page, limit)
 	if err != nil {
 		return nil, err
 	}

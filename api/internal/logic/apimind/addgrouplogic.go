@@ -25,7 +25,9 @@ func NewAddGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddGroup
 }
 
 func (l *AddGroupLogic) AddGroup(req *types.GroupAddReq) (resp *types.GroupOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	group, code, msg, err := l.svcCtx.GroupService.Add(l.ctx, req.GroupName, req.GroupDesc)
+	if err != nil {
+		return nil, err
+	}
+	return &types.GroupOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: groupInfo(group)}}, nil
 }

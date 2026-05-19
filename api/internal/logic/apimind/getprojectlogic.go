@@ -25,7 +25,16 @@ func NewGetProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetPro
 }
 
 func (l *GetProjectLogic) GetProject(req *types.GetProjectReq) (resp *types.GetProjectResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	project, code, msg, err := l.svcCtx.ProjectService.Get(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if code != 0 {
+		return &types.GetProjectResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
+	}
+	data := projectDetail(project)
+	return &types.GetProjectResp{
+		YapiResp: okResp(data),
+		Data:     data,
+	}, nil
 }

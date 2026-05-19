@@ -25,12 +25,12 @@ func NewGetGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetGroup
 }
 
 func (l *GetGroupLogic) GetGroup(req *types.GroupGetReq) (resp *types.GroupGetResp, err error) {
-	group, err := l.svcCtx.Groups.Get(l.ctx, req.Id)
+	group, code, msg, err := l.svcCtx.GroupService.Get(l.ctx, req.Id)
 	if err != nil {
 		return nil, err
 	}
-	if group == nil {
-		return &types.GroupGetResp{YapiResp: notFoundResp("分组不存在")}, nil
+	if code != 0 {
+		return &types.GroupGetResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 	}
 	data := groupInfo(group)
 	return &types.GroupGetResp{

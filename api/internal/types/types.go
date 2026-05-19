@@ -30,21 +30,21 @@ type AddColReq struct {
 }
 
 type AddProjectReq struct {
-	Name        string
-	PrdHost     string
-	Basepath    string
-	Desc        string
-	GroupId     int64
-	GroupName   string
-	Protocol    string
-	Icon        string
-	Color       string
-	ProjectType string
+	Name        string `json:"name,optional" form:"name,optional"`
+	PrdHost     string `json:"prdHost,optional" form:"prdHost,optional"`
+	Basepath    string `json:"basepath,optional" form:"basepath,optional"`
+	Desc        string `json:"desc,optional" form:"desc,optional"`
+	GroupId     int64  `json:"groupId,optional" form:"groupId,optional"`
+	GroupName   string `json:"groupName,optional" form:"groupName,optional"`
+	Protocol    string `json:"protocol,optional" form:"protocol,optional"`
+	Icon        string `json:"icon,optional" form:"icon,optional"`
+	Color       string `json:"color,optional" form:"color,optional"`
+	ProjectType string `json:"projectType,optional" form:"projectType,optional"`
 }
 
 type AddProjectResp struct {
 	YapiResp
-	Data ProjectDetail
+	Data ProjectDetail `json:"data"`
 }
 
 type AdvMockCaseListReq struct {
@@ -167,7 +167,7 @@ type DelColReq struct {
 }
 
 type DelProjectReq struct {
-	Id int64
+	Id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type Empty struct {
@@ -215,12 +215,12 @@ type GetEnvResp struct {
 }
 
 type GetProjectReq struct {
-	Id int64 // query
+	Id int64 `form:"id,optional"` // query
 }
 
 type GetProjectResp struct {
 	YapiResp
-	Data ProjectDetail
+	Data ProjectDetail `json:"data"`
 }
 
 type GetTokenReq struct {
@@ -233,19 +233,19 @@ type GetTokenResp struct {
 }
 
 type GroupAddReq struct {
-	GroupName string
-	GroupDesc string
-	OwnerUids []int64
+	GroupName string  `json:"groupName,optional" form:"groupName,optional"`
+	GroupDesc string  `json:"groupDesc,optional" form:"groupDesc,optional"`
+	OwnerUids []int64 `json:"ownerUids,optional"`
 }
 
 type GroupChangeReq struct {
-	Id   int64  // group id
-	Name string // optional
-	Desc string // optional
+	Id   int64  `json:"id,optional" form:"id,optional"`     // group id
+	Name string `json:"name,optional" form:"name,optional"` // optional
+	Desc string `json:"desc,optional" form:"desc,optional"` // optional
 }
 
 type GroupDelReq struct {
-	Id int64
+	Id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type GroupGetReq struct {
@@ -275,13 +275,13 @@ type GroupLite struct {
 }
 
 type GroupMemberChangeReq struct {
-	GroupId int64
-	UserId  int64
-	Role    string
+	GroupId int64  `json:"groupId,optional" form:"groupId,optional"`
+	UserId  int64  `json:"userId,optional" form:"userId,optional"`
+	Role    string `json:"role,optional" form:"role,optional"`
 }
 
 type GroupMemberListReq struct {
-	Id int64 // query
+	Id int64 `form:"id,optional"` // query
 }
 
 type GroupMemberListResp struct {
@@ -296,8 +296,8 @@ type GroupMemberLite struct {
 }
 
 type GroupMemberReq struct {
-	GroupId int64
-	UserId  int64
+	GroupId int64 `json:"groupId,optional" form:"groupId,optional"`
+	UserId  int64 `json:"userId,optional" form:"userId,optional"`
 }
 
 type GroupMyGroupResp struct {
@@ -310,65 +310,65 @@ type GroupOpResp struct {
 }
 
 type InterfaceCatChangeReq struct {
-	Catid int64
-	Name  string
-	Desc  string
+	Catid int64  `json:"catid,optional" form:"catid,optional"`
+	Name  string `json:"name,optional" form:"name,optional"`
+	Desc  string `json:"desc,optional" form:"desc,optional"`
 }
 
 type InterfaceCatDelReq struct {
-	Catid int64
+	Catid int64 `json:"catid,optional" form:"catid,optional"`
 }
 
 type InterfaceCatListReq struct {
 	PageReq
-	Catid []int64
+	Catid []int64 `form:"catid,optional"`
 }
 
 type InterfaceCatListResp struct {
 	YapiResp
-	Data PageRespInterfaceLite
+	Data PageRespInterfaceLite `json:"data"`
 }
 
 type InterfaceCatReq struct {
-	ProjectId int64
-	Name      string
-	Desc      string
+	ProjectId int64  `json:"projectId,optional" form:"projectId,optional"`
+	Name      string `json:"name,optional" form:"name,optional"`
+	Desc      string `json:"desc,optional" form:"desc,optional"`
 }
 
 type InterfaceCreateReq struct {
-	ProjectId int64
-	Title     string
-	Path      string
-	Method    string
-	Catid     int64
-	Desc      string
-	ReqBody   string // Compatibility note
-	ResBody   string // Compatibility note
+	ProjectId int64  `json:"projectId,optional" form:"projectId,optional"`
+	Title     string `json:"title,optional" form:"title,optional"`
+	Path      string `json:"path,optional" form:"path,optional"`
+	Method    string `json:"method,optional" form:"method,optional"`
+	Catid     int64  `json:"catid,optional" form:"catid,optional"`
+	Desc      string `json:"desc,optional" form:"desc,optional"`
+	ReqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+	ResBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
 }
 
 type InterfaceCreateResp struct {
 	YapiResp
-	Data InterfaceDetail
+	Data InterfaceDetail `json:"data"`
 }
 
 type InterfaceDelReq struct {
-	Id int64
+	Id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type InterfaceDetail struct {
 	InterfaceLite
-	Desc    string
-	ReqBody string // Compatibility note: JSON/raw definition
-	ResBody string // Compatibility note: JSON/raw definition
+	Desc    string `json:"desc"`
+	ReqBody string `json:"req_body"` // Compatibility note: JSON/raw definition
+	ResBody string `json:"res_body"` // Compatibility note: JSON/raw definition
 }
 
 type InterfaceGetReq struct {
-	Id int64 // query
+	Id int64 `form:"id,optional"` // query
 }
 
 type InterfaceGetResp struct {
 	YapiResp
-	Data InterfaceDetail
+	Data InterfaceDetail `json:"data"`
 }
 
 type InterfaceImportReq struct {
@@ -377,38 +377,38 @@ type InterfaceImportReq struct {
 
 type InterfaceListReq struct {
 	PageReq
-	ProjectId int64
-	Limit     string  // optional: 'all' // Compatibility note: compatibility
-	Catid     []int64 // optional: filter by category ids  // optional: filter by category ids
+	ProjectId int64   `form:"projectId,optional"`
+	Limit     string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
+	Catid     []int64 `form:"catid,optional"` // optional: filter by category ids
 }
 
 type InterfaceListResp struct {
 	YapiResp
-	Data PageRespInterfaceLite
+	Data PageRespInterfaceLite `json:"data"`
 }
 
 type InterfaceLite struct {
-	Id        int64 // from server: _id
-	Title     string
-	Path      string
-	Method    string // GET|POST|PUT|DELETE|PATCH
-	Catid     int64
-	ProjectId int64
+	Id        int64  `json:"id"` // from server: _id
+	Title     string `json:"title"`
+	Path      string `json:"path"`
+	Method    string `json:"method"` // GET|POST|PUT|DELETE|PATCH
+	Catid     int64  `json:"catid"`
+	ProjectId int64  `json:"project_id"`
 }
 
 type InterfaceMenuItem struct {
-	Id   int64
-	Name string
-	List []InterfaceLite
+	Id   int64           `json:"id"`
+	Name string          `json:"name"`
+	List []InterfaceLite `json:"list"`
 }
 
 type InterfaceMenuReq struct {
-	ProjectId int64 // query
+	ProjectId int64 `form:"projectId,optional"` // query
 }
 
 type InterfaceMenuResp struct {
 	YapiResp
-	Data []InterfaceMenuItem
+	Data []InterfaceMenuItem `json:"data"`
 }
 
 type InterfaceOpResp struct {
@@ -416,14 +416,14 @@ type InterfaceOpResp struct {
 }
 
 type InterfaceUpdateReq struct {
-	Id      int64
-	Title   string
-	Path    string
-	Method  string
-	Catid   int64
-	Desc    string
-	ReqBody string // Compatibility note
-	ResBody string // Compatibility note
+	Id      int64  `json:"id,optional" form:"id,optional"`
+	Title   string `json:"title,optional" form:"title,optional"`
+	Path    string `json:"path,optional" form:"path,optional"`
+	Method  string `json:"method,optional" form:"method,optional"`
+	Catid   int64  `json:"catid,optional" form:"catid,optional"`
+	Desc    string `json:"desc,optional" form:"desc,optional"`
+	ReqBody string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+	ResBody string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
 }
 
 type InterfaceUpdateResp struct {
@@ -510,8 +510,8 @@ type PageReq struct {
 }
 
 type PageRespInterfaceLite struct {
-	List  []InterfaceLite
-	Total int64
+	List  []InterfaceLite `json:"list"`
+	Total int64           `json:"total"`
 }
 
 type PageRespLogItem struct {
@@ -530,19 +530,19 @@ type PageRespUserLite struct {
 }
 
 type ProjectDetail struct {
-	Id           int64
-	Name         string
-	Basepath     string
-	ProjectType  string // enum: public|private // Compatibility note
-	PrdHost      string
-	Desc         string
-	GroupId      int64
-	GroupName    string
-	Protocol     string // http|https // Compatibility note
-	Icon         string
-	Color        string
-	SwitchNotice bool
-	Tag          []ProjectTag
+	Id           int64        `json:"id"`
+	Name         string       `json:"name"`
+	Basepath     string       `json:"basepath"`
+	ProjectType  string       `json:"project_type"` // enum: public|private // Compatibility note
+	PrdHost      string       `json:"prd_host"`
+	Desc         string       `json:"desc"`
+	GroupId      int64        `json:"group_id"`
+	GroupName    string       `json:"group_name"`
+	Protocol     string       `json:"protocol"` // http|https // Compatibility note
+	Icon         string       `json:"icon"`
+	Color        string       `json:"color"`
+	SwitchNotice bool         `json:"switch_notice"`
+	Tag          []ProjectTag `json:"tag"`
 }
 
 type ProjectListReq struct {
@@ -656,17 +656,17 @@ type UpdateEnvResp struct {
 }
 
 type UpdateProjectReq struct {
-	Id           int64
-	Name         string
-	ProjectType  string
-	Basepath     string
-	SwitchNotice bool
-	Desc         string
-	Env          string // Compatibility note: JSON string from server
-	GroupId      int64
-	Strice       bool // Compatibility note: verify
-	IsJson5      bool // Compatibility note: verify
-	Tag          []ProjectTag
+	Id           int64        `json:"id,optional" form:"id,optional"`
+	Name         string       `json:"name,optional" form:"name,optional"`
+	ProjectType  string       `json:"projectType,optional" form:"projectType,optional"`
+	Basepath     string       `json:"basepath,optional" form:"basepath,optional"`
+	SwitchNotice bool         `json:"switchNotice,optional" form:"switchNotice,optional"`
+	Desc         string       `json:"desc,optional" form:"desc,optional"`
+	Env          string       `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string from server
+	GroupId      int64        `json:"groupId,optional" form:"groupId,optional"`
+	Strice       bool         `json:"strice,optional" form:"strice,optional"`   // Compatibility note: verify
+	IsJson5      bool         `json:"isJson5,optional" form:"isJson5,optional"` // Compatibility note: verify
+	Tag          []ProjectTag `json:"tag,optional"`
 }
 
 type UpdateProjectResp struct {

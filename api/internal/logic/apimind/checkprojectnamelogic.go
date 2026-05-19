@@ -25,7 +25,9 @@ func NewCheckProjectNameLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *CheckProjectNameLogic) CheckProjectName(req *types.CheckProjectNameReq) (resp *types.CheckProjectNameResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	count, err := l.svcCtx.Projects.CountByName(l.ctx, req.Name, req.GroupId)
+	if err != nil {
+		return nil, err
+	}
+	return &types.CheckProjectNameResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: count == 0}}, nil
 }

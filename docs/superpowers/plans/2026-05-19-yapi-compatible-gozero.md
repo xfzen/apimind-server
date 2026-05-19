@@ -620,7 +620,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Test: `internal/service/project/service_test.go`
 - Test: `internal/service/interface/service_test.go`
 
-- [ ] **Step 1: Lock old-controller behavior with fixture tests**
+- [x] **Step 1: Lock old-controller behavior with fixture tests**
 
   For each endpoint, create tests using old Mongo-shaped documents:
 
@@ -636,7 +636,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - Permission failures return YApi envelopes and HTTP 200.
   - Delete physically removes documents.
 
-- [ ] **Step 2: Implement repositories where existing methods are insufficient**
+- [x] **Step 2: Implement repositories where existing methods are insufficient**
 
   Repository methods must accept Mongo-compatible filters and return domain structs without adding fields.
 
@@ -652,7 +652,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Use equivalent methods per collection.
 
-- [ ] **Step 3: Implement services and logic adapters**
+- [x] **Step 3: Implement services and logic adapters**
 
   Keep generated logic thin:
 
@@ -664,7 +664,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Services own compatibility details, permission checks, sequence allocation, and log insertion.
 
-- [ ] **Step 4: Run P1 tests**
+- [x] **Step 4: Run P1 tests**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
@@ -673,7 +673,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: CRUD tests pass and no endpoint returns go-zero default errors for business failures.
 
-- [ ] **Step 5: Frontend smoke**
+- [x] **Step 5: Frontend smoke**
 
   Run:
 
@@ -686,7 +686,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: no 404 for `group/get`, `project/list`, `interface/list_menu`, or `log/list`; created data remains after refresh.
 
-- [ ] **Step 6: Commit P1**
+- [x] **Step 6: Commit P1**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind

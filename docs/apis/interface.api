@@ -7,46 +7,46 @@ import "common.api"
 
 
 type InterfaceLite {
-  id        int64   // from server: _id
-  title     string
-  path      string
-  method    string  // GET|POST|PUT|DELETE|PATCH
-  catid     int64
-  projectId int64
+  id        int64  `json:"id"` // from server: _id
+  title     string `json:"title"`
+  path      string `json:"path"`
+  method    string `json:"method"` // GET|POST|PUT|DELETE|PATCH
+  catid     int64  `json:"catid"`
+  projectId int64  `json:"project_id"`
 }
 
 type InterfaceDetail {
   InterfaceLite
-  desc        string
-  reqBody     string  // Compatibility note: JSON/raw definition
-  resBody     string  // Compatibility note: JSON/raw definition
+  desc        string `json:"desc"`
+  reqBody     string `json:"req_body"` // Compatibility note: JSON/raw definition
+  resBody     string `json:"res_body"` // Compatibility note: JSON/raw definition
 }
 
 type InterfaceCreateReq {
-  projectId int64
-  title     string
-  path      string
-  method    string
-  catid     int64
-  desc      string
-  reqBody   string // Compatibility note
-  resBody   string // Compatibility note
+  projectId int64  `json:"projectId,optional" form:"projectId,optional"`
+  title     string `json:"title,optional" form:"title,optional"`
+  path      string `json:"path,optional" form:"path,optional"`
+  method    string `json:"method,optional" form:"method,optional"`
+  catid     int64  `json:"catid,optional" form:"catid,optional"`
+  desc      string `json:"desc,optional" form:"desc,optional"`
+  reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
 }
 
 type InterfaceCreateResp {
   YapiResp
-  data InterfaceDetail
+  data InterfaceDetail `json:"data"`
 }
 
 type InterfaceUpdateReq {
-  id        int64
-  title     string
-  path      string
-  method    string
-  catid     int64
-  desc      string
-  reqBody   string // Compatibility note
-  resBody   string // Compatibility note
+  id        int64  `json:"id,optional" form:"id,optional"`
+  title     string `json:"title,optional" form:"title,optional"`
+  path      string `json:"path,optional" form:"path,optional"`
+  method    string `json:"method,optional" form:"method,optional"`
+  catid     int64  `json:"catid,optional" form:"catid,optional"`
+  desc      string `json:"desc,optional" form:"desc,optional"`
+  reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
 }
 
 type InterfaceUpdateResp {
@@ -62,16 +62,16 @@ type InterfaceUploadReq {
 }
 
 type InterfaceGetReq {
-  id int64 // query
+  id int64 `form:"id,optional"` // query
 }
 
 type InterfaceGetResp {
   YapiResp
-  data InterfaceDetail
+  data InterfaceDetail `json:"data"`
 }
 
 type InterfaceDelReq {
-  id int64
+  id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type InterfaceOpResp {
@@ -80,19 +80,19 @@ type InterfaceOpResp {
 
 // Category
 type InterfaceCatReq {
-  projectId int64
-  name      string
-  desc      string
+  projectId int64  `json:"projectId,optional" form:"projectId,optional"`
+  name      string `json:"name,optional" form:"name,optional"`
+  desc      string `json:"desc,optional" form:"desc,optional"`
 }
 
 type InterfaceCatChangeReq {
-  catid int64
-  name  string
-  desc  string
+  catid int64  `json:"catid,optional" form:"catid,optional"`
+  name  string `json:"name,optional" form:"name,optional"`
+  desc  string `json:"desc,optional" form:"desc,optional"`
 }
 
 type InterfaceCatDelReq {
-  catid int64
+  catid int64 `json:"catid,optional" form:"catid,optional"`
 }
 
 // Ordering changes (payload is array; left as raw JSON)
@@ -102,46 +102,46 @@ type ReorderReq {
 
 // List menu tree
 type InterfaceMenuReq {
-  projectId int64 // query
+  projectId int64 `form:"projectId,optional"` // query
 }
 
 type InterfaceMenuItem {
-  id    int64
-  name  string
-  list  []InterfaceLite
+  id    int64           `json:"id"`
+  name  string          `json:"name"`
+  list  []InterfaceLite `json:"list"`
 }
 
 type InterfaceMenuResp {
   YapiResp
-  data []InterfaceMenuItem
+  data []InterfaceMenuItem `json:"data"`
 }
 
 // List with paging
 type InterfaceListReq {
   PageReq
-  projectId int64
-  limit     string // optional: 'all' // Compatibility note: compatibility
-  catid     []int64 // optional: filter by category ids
+  projectId int64   `form:"projectId,optional"`
+  limit     string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
+  catid     []int64 `form:"catid,optional"` // optional: filter by category ids
 }
 
 type PageRespInterfaceLite {
-  list  []InterfaceLite
-  total int64
+  list  []InterfaceLite `json:"list"`
+  total int64           `json:"total"`
 }
 
 type InterfaceListResp {
   YapiResp
-  data PageRespInterfaceLite
+  data PageRespInterfaceLite `json:"data"`
 }
 
 type InterfaceCatListReq {
   PageReq
-  catid []int64
+  catid []int64 `form:"catid,optional"`
 }
 
 type InterfaceCatListResp {
   YapiResp
-  data PageRespInterfaceLite
+  data PageRespInterfaceLite `json:"data"`
 }
 
 type Schema2JsonReq {

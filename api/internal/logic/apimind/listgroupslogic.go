@@ -25,7 +25,7 @@ func NewListGroupsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListGr
 }
 
 func (l *ListGroupsLogic) ListGroups(req *types.Empty) (resp *types.GroupListResp, err error) {
-	groups, err := l.svcCtx.Groups.ListPublic(l.ctx)
+	groups, err := l.svcCtx.GroupService.List(l.ctx)
 	if err != nil {
 		return nil, err
 	}

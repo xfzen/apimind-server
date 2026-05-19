@@ -5,6 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	ifacesvc "apimind/internal/service/interface"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -25,7 +26,18 @@ func NewUpdateInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *U
 }
 
 func (l *UpdateInterfaceLogic) UpdateInterface(req *types.InterfaceUpdateReq) (resp *types.InterfaceUpdateResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	code, msg, err := l.svcCtx.InterfaceService.Update(l.ctx, ifacesvc.UpdateInput{
+		ID:      req.Id,
+		Title:   req.Title,
+		Path:    req.Path,
+		Method:  req.Method,
+		CatID:   req.Catid,
+		Desc:    req.Desc,
+		ReqBody: req.ReqBody,
+		ResBody: req.ResBody,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &types.InterfaceUpdateResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

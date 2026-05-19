@@ -25,7 +25,15 @@ func NewListInterfacesByCatLogic(ctx context.Context, svcCtx *svc.ServiceContext
 }
 
 func (l *ListInterfacesByCatLogic) ListInterfacesByCat(req *types.InterfaceCatListReq) (resp *types.InterfaceCatListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	page, limit := pageReq(req.Page, req.PageSize)
+	var catID int64
+	if len(req.Catid) > 0 {
+		catID = req.Catid[0]
+	}
+	list, total, err := l.svcCtx.InterfaceService.ListByCategory(l.ctx, catID, page, limit)
+	if err != nil {
+		return nil, err
+	}
+	data := types.PageRespInterfaceLite{List: interfaceList(list), Total: total}
+	return &types.InterfaceCatListResp{YapiResp: okResp(data), Data: data}, nil
 }

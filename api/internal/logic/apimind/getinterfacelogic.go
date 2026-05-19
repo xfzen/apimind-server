@@ -25,7 +25,13 @@ func NewGetInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetI
 }
 
 func (l *GetInterfaceLogic) GetInterface(req *types.InterfaceGetReq) (resp *types.InterfaceGetResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	iface, code, msg, err := l.svcCtx.InterfaceService.Get(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if code != 0 {
+		return &types.InterfaceGetResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
+	}
+	data := interfaceDetail(iface)
+	return &types.InterfaceGetResp{YapiResp: okResp(data), Data: data}, nil
 }

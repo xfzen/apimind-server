@@ -25,7 +25,14 @@ func NewListInterfacesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Li
 }
 
 func (l *ListInterfacesLogic) ListInterfaces(req *types.InterfaceListReq) (resp *types.InterfaceListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	page, limit := pageReq(req.Page, req.PageSize)
+	if req.Limit == "all" {
+		limit = 10000
+	}
+	list, total, err := l.svcCtx.InterfaceService.List(l.ctx, req.ProjectId, page, limit)
+	if err != nil {
+		return nil, err
+	}
+	data := types.PageRespInterfaceLite{List: interfaceList(list), Total: total}
+	return &types.InterfaceListResp{YapiResp: okResp(data), Data: data}, nil
 }

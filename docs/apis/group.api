@@ -34,7 +34,7 @@ type GroupMemberLite {
 }
 
 type GroupMemberListReq {
-  id int64 // query
+  id int64 `form:"id,optional"` // query
 }
 
 type GroupMemberListResp {
@@ -48,9 +48,9 @@ type GroupListResp {
 }
 
 type GroupAddReq {
-  groupName  string
-  groupDesc  string
-  ownerUids  []int64
+  groupName  string  `json:"groupName,optional" form:"groupName,optional"`
+  groupDesc  string  `json:"groupDesc,optional" form:"groupDesc,optional"`
+  ownerUids  []int64 `json:"ownerUids,optional"`
 }
 
 type GroupMyGroupResp {
@@ -59,24 +59,24 @@ type GroupMyGroupResp {
 }
 
 type GroupMemberChangeReq {
-  groupId int64
-  userId  int64
-  role    string
+  groupId int64  `json:"groupId,optional" form:"groupId,optional"`
+  userId  int64  `json:"userId,optional" form:"userId,optional"`
+  role    string `json:"role,optional" form:"role,optional"`
 }
 
 type GroupMemberReq {
-  groupId int64
-  userId  int64
+  groupId int64 `json:"groupId,optional" form:"groupId,optional"`
+  userId  int64 `json:"userId,optional" form:"userId,optional"`
 }
 
 type GroupChangeReq {
-  id    int64   // group id
-  name  string  // optional
-  desc  string  // optional
+  id    int64  `json:"id,optional" form:"id,optional"` // group id
+  name  string `json:"name,optional" form:"name,optional"` // optional
+  desc  string `json:"desc,optional" form:"desc,optional"` // optional
 }
 
 type GroupDelReq {
-  id int64
+  id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type GroupOpResp {

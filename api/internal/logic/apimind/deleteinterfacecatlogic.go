@@ -25,7 +25,9 @@ func NewDeleteInterfaceCatLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 }
 
 func (l *DeleteInterfaceCatLogic) DeleteInterfaceCat(req *types.InterfaceCatDelReq) (resp *types.InterfaceOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	code, msg, err := l.svcCtx.InterfaceService.DeleteCategory(l.ctx, req.Catid)
+	if err != nil {
+		return nil, err
+	}
+	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

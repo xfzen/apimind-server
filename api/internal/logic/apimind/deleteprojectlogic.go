@@ -25,7 +25,9 @@ func NewDeleteProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Del
 }
 
 func (l *DeleteProjectLogic) DeleteProject(req *types.DelProjectReq) (resp *types.ProjectOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	code, msg, err := l.svcCtx.ProjectService.Delete(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	return &types.ProjectOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

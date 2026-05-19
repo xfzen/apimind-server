@@ -13,19 +13,19 @@ type ProjectLite {
 }
 
 type ProjectDetail {
-	id           int64
-	name         string
-	basepath     string
-	projectType  string // enum: public|private // Compatibility note
-	prdHost      string
-	desc         string
-	groupId      int64
-	groupName    string
-	protocol     string // http|https // Compatibility note
-	icon         string
-	color        string
-	switchNotice bool
-	tag          []ProjectTag
+	id           int64        `json:"id"`
+	name         string       `json:"name"`
+	basepath     string       `json:"basepath"`
+	projectType  string       `json:"project_type"` // enum: public|private // Compatibility note
+	prdHost      string       `json:"prd_host"`
+	desc         string       `json:"desc"`
+	groupId      int64        `json:"group_id"`
+	groupName    string       `json:"group_name"`
+	protocol     string       `json:"protocol"` // http|https // Compatibility note
+	icon         string       `json:"icon"`
+	color        string       `json:"color"`
+	switchNotice bool         `json:"switch_notice"`
+	tag          []ProjectTag `json:"tag"`
 }
 
 type ProjectTag {
@@ -49,35 +49,35 @@ type ProjectListResp {
 }
 
 type AddProjectReq {
-	name        string
-	prdHost     string
-	basepath    string
-	desc        string
-	groupId     int64
-	groupName   string
-	protocol    string
-	icon        string
-	color       string
-	projectType string
+	name        string `json:"name,optional" form:"name,optional"`
+	prdHost     string `json:"prdHost,optional" form:"prdHost,optional"`
+	basepath    string `json:"basepath,optional" form:"basepath,optional"`
+	desc        string `json:"desc,optional" form:"desc,optional"`
+	groupId     int64  `json:"groupId,optional" form:"groupId,optional"`
+	groupName   string `json:"groupName,optional" form:"groupName,optional"`
+	protocol    string `json:"protocol,optional" form:"protocol,optional"`
+	icon        string `json:"icon,optional" form:"icon,optional"`
+	color       string `json:"color,optional" form:"color,optional"`
+	projectType string `json:"projectType,optional" form:"projectType,optional"`
 }
 
 type AddProjectResp {
 	YapiResp
-	data ProjectDetail
+	data ProjectDetail `json:"data"`
 }
 
 type UpdateProjectReq {
-	id           int64
-	name         string
-	projectType  string
-	basepath     string
-	switchNotice bool
-	desc         string
-	env          string // Compatibility note: JSON string from server
-	groupId      int64
-	strice       bool // Compatibility note: verify
-	isJson5      bool // Compatibility note: verify
-	tag          []ProjectTag
+	id           int64        `json:"id,optional" form:"id,optional"`
+	name         string       `json:"name,optional" form:"name,optional"`
+	projectType  string       `json:"projectType,optional" form:"projectType,optional"`
+	basepath     string       `json:"basepath,optional" form:"basepath,optional"`
+	switchNotice bool         `json:"switchNotice,optional" form:"switchNotice,optional"`
+	desc         string       `json:"desc,optional" form:"desc,optional"`
+	env          string       `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string from server
+	groupId      int64        `json:"groupId,optional" form:"groupId,optional"`
+	strice       bool         `json:"strice,optional" form:"strice,optional"` // Compatibility note: verify
+	isJson5      bool         `json:"isJson5,optional" form:"isJson5,optional"` // Compatibility note: verify
+	tag          []ProjectTag `json:"tag,optional"`
 }
 
 type UpdateProjectResp {
@@ -112,16 +112,16 @@ type ProjectOpResp {
 }
 
 type DelProjectReq {
-	id int64
+	id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type GetProjectReq {
-	id int64 // query
+	id int64 `form:"id,optional"` // query
 }
 
 type GetProjectResp {
 	YapiResp
-	data ProjectDetail
+	data ProjectDetail `json:"data"`
 }
 
 type GetTokenReq {

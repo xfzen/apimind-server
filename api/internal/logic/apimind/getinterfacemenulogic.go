@@ -25,7 +25,17 @@ func NewGetInterfaceMenuLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *GetInterfaceMenuLogic) GetInterfaceMenu(req *types.InterfaceMenuReq) (resp *types.InterfaceMenuResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	menu, err := l.svcCtx.InterfaceService.ListMenu(l.ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	data := make([]types.InterfaceMenuItem, 0, len(menu))
+	for _, item := range menu {
+		data = append(data, types.InterfaceMenuItem{
+			Id:   item.Category.ID,
+			Name: item.Category.Name,
+			List: interfaceList(item.Interfaces),
+		})
+	}
+	return &types.InterfaceMenuResp{YapiResp: okResp(data), Data: data}, nil
 }

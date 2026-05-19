@@ -43,6 +43,84 @@ func projectLite(p domain.Project) types.ProjectLite {
 	}
 }
 
+func projectDetail(p *domain.Project) types.ProjectDetail {
+	if p == nil {
+		return types.ProjectDetail{}
+	}
+	return types.ProjectDetail{
+		Id:           p.ID,
+		Name:         p.Name,
+		Basepath:     p.BasePath,
+		ProjectType:  p.ProjectType,
+		PrdHost:      "",
+		Desc:         p.Desc,
+		GroupId:      p.GroupID,
+		GroupName:    "",
+		Protocol:     "",
+		Icon:         p.Icon,
+		Color:        p.Color,
+		SwitchNotice: p.SwitchNotice,
+		Tag:          projectTags(p.Tag),
+	}
+}
+
+func projectTags(tags []domain.ProjectTag) []types.ProjectTag {
+	out := make([]types.ProjectTag, 0, len(tags))
+	for _, tag := range tags {
+		out = append(out, types.ProjectTag{Name: tag.Name, Color: tag.Desc})
+	}
+	return out
+}
+
+func domainProjectTags(tags []types.ProjectTag) []domain.ProjectTag {
+	out := make([]domain.ProjectTag, 0, len(tags))
+	for _, tag := range tags {
+		out = append(out, domain.ProjectTag{Name: tag.Name, Desc: tag.Color})
+	}
+	return out
+}
+
+func interfaceLite(iface domain.Interface) types.InterfaceLite {
+	return types.InterfaceLite{
+		Id:        iface.ID,
+		Title:     iface.Title,
+		Path:      iface.Path,
+		Method:    iface.Method,
+		Catid:     iface.CatID,
+		ProjectId: iface.ProjectID,
+	}
+}
+
+func interfaceDetail(iface *domain.Interface) types.InterfaceDetail {
+	if iface == nil {
+		return types.InterfaceDetail{}
+	}
+	return types.InterfaceDetail{
+		InterfaceLite: interfaceLite(*iface),
+		Desc:          iface.Desc,
+		ReqBody:       iface.ReqBodyOther,
+		ResBody:       iface.ResBody,
+	}
+}
+
+func interfaceList(list []domain.Interface) []types.InterfaceLite {
+	out := make([]types.InterfaceLite, 0, len(list))
+	for _, item := range list {
+		out = append(out, interfaceLite(item))
+	}
+	return out
+}
+
+func pageReq(page, limit int64) (int64, int64) {
+	if page <= 0 {
+		page = 1
+	}
+	if limit <= 0 {
+		limit = 20
+	}
+	return page, limit
+}
+
 func logItem(log domain.Log) types.LogItem {
 	return types.LogItem{
 		Id:       log.ID,
