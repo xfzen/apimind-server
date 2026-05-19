@@ -85,6 +85,29 @@ YAPI_WEB_BASE_URL=http://127.0.0.1:4001 APIMIND_API_BASE_URL=http://127.0.0.1:88
 
 Result: passed. The gate passed through the default Vite proxy path and with explicit `APIMIND_API_BASE_URL=http://127.0.0.1:8889`. It checks local Vite Web readiness, backend YApi response envelope compatibility, and the maintained TOAST UI editor shim before each dependency upgrade wave.
 
+## Wave 1 Package Upgrade: copy-to-clipboard
+
+Changed package: `copy-to-clipboard` from `3.0.8` to `4.0.2`.
+
+Usage checked:
+
+- `client/containers/Project/Setting/ProjectToken/ProjectToken.js`
+- `client/containers/Project/Interface/InterfaceCol/InterfaceColContent.js`
+- `client/containers/Project/Interface/InterfaceList/View.js`
+
+All call sites use the existing default function API: `copy(value)`.
+
+Verification:
+
+```bash
+npm test
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+npm run smoke:dev
+APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Result: Vite build, dev smoke, and dependency smoke passed. `npm test` still fails before assertions on the existing AVA/Babel baseline: AVA loads `babel-core@6.26.3`, while current Babel 7 plugins require `@babel/core` `^7.0.0-0`.
+
 ## Existing YApi AVA Test Baseline
 
 Command:

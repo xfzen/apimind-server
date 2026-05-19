@@ -50,7 +50,7 @@ node scripts/check-deps.mjs > /tmp/yapi-web-deps.tsv
 | runtime | ajv-i18n | ^2.2.0 | 2.2.0 |
 | runtime | axios | 0.18.1 | 0.18.1 |
 | runtime | compare-versions | ^3.4.0 | 3.6.0 |
-| runtime | copy-to-clipboard | 3.0.8 | 3.0.8 |
+| runtime | copy-to-clipboard | ^4.0.2 | 4.0.2 |
 | runtime | crypto-js | ^3.1.9-1 | 3.3.0 |
 | runtime | deep-extend | ^0.5.0 | 0.5.1 |
 | runtime | deref | ^0.7.3 | 0.7.6 |

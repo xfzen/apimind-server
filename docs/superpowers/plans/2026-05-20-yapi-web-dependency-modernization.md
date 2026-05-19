@@ -1157,7 +1157,7 @@ Verification and planning files:
 - Modify: `apimind/docs/audits/yapi-web-dependency-inventory.md`
 - Modify: `apimind/docs/test-reports/yapi-web-dependency-modernization.md`
 
-- [ ] **Step 1: Select one low-risk package family**
+- [x] **Step 1: Select one low-risk package family**
 
   Start with packages that do not shape React rendering or HTTP contracts:
 
@@ -1175,7 +1175,7 @@ Verification and planning files:
   - One commit updates one package family.
   - No React, antd, axios, mockjs, ajv, or schema package is included in Wave 1.
 
-- [ ] **Step 2: Check current usage before upgrading**
+- [x] **Step 2: Check current usage before upgrading**
 
   Example for `qs`:
 
@@ -1188,7 +1188,7 @@ Verification and planning files:
 
   - All call sites are known before version changes.
 
-- [ ] **Step 3: Upgrade one package family**
+- [x] **Step 3: Upgrade one package family**
 
   Example:
 
@@ -1201,7 +1201,7 @@ Verification and planning files:
 
   - Only `package.json` and `package-lock.json` change unless call-site fixes are proven necessary.
 
-- [ ] **Step 4: Run verification**
+- [x] **Step 4: Run verification**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/yapi
@@ -1214,7 +1214,7 @@ Verification and planning files:
   - Unit tests pass or existing unrelated failures are documented with exact output.
   - Dependency smoke gate passes.
 
-- [ ] **Step 5: Update inventory and report**
+- [x] **Step 5: Update inventory and report**
 
   Update `apimind/docs/audits/yapi-web-dependency-inventory.md` row for the upgraded package and append:
 
@@ -1232,7 +1232,7 @@ Verification and planning files:
   Result: passed.
   ```
 
-- [ ] **Step 6: Commit the package family upgrade**
+- [x] **Step 6: Commit the package family upgrade**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/yapi
