@@ -156,8 +156,8 @@ type SwaggerUrlReq {
 }
 
 type SwaggerUrlResp {
-	YapiResp
-	data string // imported content or parsed result
+  YapiResp
+  data interface{} // imported content or parsed result
 }
 
 type CopyProjectReq {

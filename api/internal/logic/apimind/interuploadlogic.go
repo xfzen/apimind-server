@@ -25,7 +25,7 @@ func NewInterUploadLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Inter
 }
 
 func (l *InterUploadLogic) InterUpload(req *types.InterfaceUploadReq) (resp *types.InterfaceOpResp, err error) {
-	// todo: add your logic here and delete this line
+	out := okResp(nil)
 
-	return
+	return &types.InterfaceOpResp{YapiResp: out}, nil
 }

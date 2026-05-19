@@ -148,6 +148,23 @@ func interfaceList(list []domain.Interface) []types.InterfaceLite {
 	return out
 }
 
+func interfaceCategoryLite(cat domain.InterfaceCategory) types.InterfaceCategoryLite {
+	return types.InterfaceCategoryLite{
+		Id:        cat.ID,
+		Name:      cat.Name,
+		Desc:      cat.Desc,
+		ProjectId: cat.ProjectID,
+		Index:     cat.Index,
+	}
+}
+
+func interfaceOpenLite(iface domain.Interface, basePath string) types.InterfaceOpenLite {
+	return types.InterfaceOpenLite{
+		InterfaceLite: interfaceLite(iface),
+		Basepath:      basePath,
+	}
+}
+
 func pageReq(page, limit int64) (int64, int64) {
 	if page <= 0 {
 		page = 1

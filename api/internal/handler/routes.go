@@ -220,6 +220,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.GetInterfaceHandler(serverCtx),
 			},
 			{
+				// 获取接口分类列表
+				Method:  http.MethodGet,
+				Path:    "/interface/getCatMenu",
+				Handler: apimind.GetCatMenuHandler(serverCtx),
+			},
+			{
+				// 获取自定义接口字段数据
+				Method:  http.MethodGet,
+				Path:    "/interface/get_custom_field",
+				Handler: apimind.GetCustomFieldHandler(serverCtx),
+			},
+			{
 				// 上传接口数据文件
 				Method:  http.MethodPost,
 				Path:    "/interface/interUpload",
@@ -242,6 +254,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodGet,
 				Path:    "/interface/list_menu",
 				Handler: apimind.GetInterfaceMenuHandler(serverCtx),
+			},
+			{
+				// 获取开放接口列表
+				Method:  http.MethodGet,
+				Path:    "/interface/list_open",
+				Handler: apimind.ListOpenInterfacesHandler(serverCtx),
 			},
 			{
 				// 导入接口数据

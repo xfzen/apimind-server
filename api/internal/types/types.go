@@ -158,6 +158,12 @@ type CopyProjectResp struct {
 	YapiResp
 }
 
+type CustomFieldProject struct {
+	ProjectName string          `json:"project_name"`
+	ProjectId   int64           `json:"project_id"`
+	List        []InterfaceLite `json:"list"`
+}
+
 type DelCaseReq struct {
 	Caseid int64 // query
 }
@@ -203,6 +209,24 @@ type FollowOpReq struct {
 
 type FollowOpResp struct {
 	YapiResp
+}
+
+type GetCatMenuReq struct {
+	ProjectId int64 `form:"project_id,optional"`
+}
+
+type GetCatMenuResp struct {
+	YapiResp
+	Data []InterfaceCategoryLite `json:"data"`
+}
+
+type GetCustomFieldReq struct {
+	AppCode string `form:"app_code,optional"`
+}
+
+type GetCustomFieldResp struct {
+	YapiResp
+	Data []CustomFieldProject `json:"data"`
 }
 
 type GetEnvReq struct {
@@ -335,6 +359,14 @@ type InterfaceCatReq struct {
 	Desc      string `json:"desc,optional" form:"desc,optional"`
 }
 
+type InterfaceCategoryLite struct {
+	Id        int64  `json:"_id"`
+	Name      string `json:"name"`
+	Desc      string `json:"desc"`
+	ProjectId int64  `json:"project_id"`
+	Index     int64  `json:"index"`
+}
+
 type InterfaceCreateReq struct {
 	ProjectId int64  `json:"projectId,optional" form:"projectId,optional"`
 	Title     string `json:"title,optional" form:"title,optional"`
@@ -372,7 +404,27 @@ type InterfaceGetResp struct {
 }
 
 type InterfaceImportReq struct {
-	Data string // Compatibility note: import payload
+	ProjectId           int64                   `json:"project_id,optional" form:"project_id,optional"`
+	Catid               int64                   `json:"catid,optional" form:"catid,optional"`
+	Title               string                  `json:"title,optional" form:"title,optional"`
+	Path                string                  `json:"path,optional" form:"path,optional"`
+	Method              string                  `json:"method,optional" form:"method,optional"`
+	Desc                string                  `json:"desc,optional" form:"desc,optional"`
+	Markdown            string                  `json:"markdown,optional" form:"markdown,optional"`
+	Status              string                  `json:"status,optional" form:"status,optional"`
+	ReqParams           []InterfaceSaveParam    `json:"req_params,optional"`
+	ReqQuery            []InterfaceSaveKeyValue `json:"req_query,optional"`
+	ReqHeaders          []InterfaceSaveKeyValue `json:"req_headers,optional"`
+	ReqBodyType         string                  `json:"req_body_type,optional" form:"req_body_type,optional"`
+	ReqBodyIsJsonSchema bool                    `json:"req_body_is_json_schema,optional" form:"req_body_is_json_schema,optional"`
+	ReqBodyForm         []InterfaceSaveKeyValue `json:"req_body_form,optional"`
+	ReqBodyOther        string                  `json:"req_body_other,optional" form:"req_body_other,optional"`
+	ResBodyType         string                  `json:"res_body_type,optional" form:"res_body_type,optional"`
+	ResBody             string                  `json:"res_body,optional" form:"res_body,optional"`
+	ResBodyIsJsonSchema bool                    `json:"res_body_is_json_schema,optional" form:"res_body_is_json_schema,optional"`
+	ApiOpened           bool                    `json:"api_opened,optional" form:"api_opened,optional"`
+	Tag                 []string                `json:"tag,optional"`
+	DataSync            string                  `json:"dataSync,optional" form:"dataSync,optional"`
 }
 
 type InterfaceListReq struct {
@@ -415,6 +467,26 @@ type InterfaceOpResp struct {
 	YapiResp
 }
 
+type InterfaceOpenLite struct {
+	InterfaceLite
+	Basepath string `json:"basepath"`
+}
+
+type InterfaceSaveKeyValue struct {
+	Name     string `json:"name,optional"`
+	Value    string `json:"value,optional"`
+	Example  string `json:"example,optional"`
+	Desc     string `json:"desc,optional"`
+	Required string `json:"required,optional"`
+	Typ      string `json:"type,optional"`
+}
+
+type InterfaceSaveParam struct {
+	Name    string `json:"name,optional"`
+	Desc    string `json:"desc,optional"`
+	Example string `json:"example,optional"`
+}
+
 type InterfaceUpdateReq struct {
 	Id      int64  `json:"id,optional" form:"id,optional"`
 	Title   string `json:"title,optional" form:"title,optional"`
@@ -446,6 +518,15 @@ type ListByUpdateReq struct {
 type ListByUpdateResp struct {
 	YapiResp
 	Data PageRespLogItem
+}
+
+type ListOpenReq struct {
+	ProjectId int64 `form:"project_id,optional"`
+}
+
+type ListOpenResp struct {
+	YapiResp
+	Data []InterfaceOpenLite `json:"data"`
 }
 
 type LogItem struct {
@@ -613,7 +694,7 @@ type Schema2JsonReq struct {
 
 type Schema2JsonResp struct {
 	YapiResp
-	Data string // JSON example
+	Data interface{} // JSON example
 }
 
 type SwaggerUrlReq struct {
@@ -622,7 +703,7 @@ type SwaggerUrlReq struct {
 
 type SwaggerUrlResp struct {
 	YapiResp
-	Data string // imported content or parsed result
+	Data interface{} // imported content or parsed result
 }
 
 type UpCaseReq struct {

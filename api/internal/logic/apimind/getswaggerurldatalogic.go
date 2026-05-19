@@ -2,6 +2,10 @@ package apimind
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"net/url"
+	"time"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +29,24 @@ func NewGetSwaggerUrlDataLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 }
 
 func (l *GetSwaggerUrlDataLogic) GetSwaggerUrlData(req *types.SwaggerUrlReq) (resp *types.SwaggerUrlResp, err error) {
-	// todo: add your logic here and delete this line
+	if req.Url == "" {
+		return &types.SwaggerUrlResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "url不能为空", Data: nil}}, nil
+	}
+	target, err := url.QueryUnescape(req.Url)
+	if err != nil {
+		target = req.Url
+	}
+	client := &http.Client{Timeout: 10 * time.Second}
+	httpResp, err := client.Get(target)
+	if err != nil {
+		return &types.SwaggerUrlResp{YapiResp: types.YapiResp{Errcode: 402, Errmsg: err.Error(), Data: nil}}, nil
+	}
+	defer httpResp.Body.Close()
 
-	return
+	var data any
+	if err := json.NewDecoder(httpResp.Body).Decode(&data); err != nil {
+		return &types.SwaggerUrlResp{YapiResp: types.YapiResp{Errcode: 402, Errmsg: err.Error(), Data: nil}}, nil
+	}
+
+	return &types.SwaggerUrlResp{YapiResp: okResp(data), Data: data}, nil
 }

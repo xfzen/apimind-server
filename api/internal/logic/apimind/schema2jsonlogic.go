@@ -2,9 +2,11 @@ package apimind
 
 import (
 	"context"
+	"encoding/json"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/pkg/yapi/mockschema"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -25,7 +27,23 @@ func NewSchema2JsonLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Schem
 }
 
 func (l *Schema2JsonLogic) Schema2Json(req *types.Schema2JsonReq) (resp *types.Schema2JsonResp, err error) {
-	// todo: add your logic here and delete this line
+	if req.Schema == "" {
+		return &types.Schema2JsonResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "schema不能为空", Data: nil}}, nil
+	}
+	var schemaJSON []byte
+	if err := json.Unmarshal([]byte(req.Schema), new(any)); err == nil {
+		schemaJSON = []byte(req.Schema)
+	} else {
+		encoded, marshalErr := json.Marshal(req.Schema)
+		if marshalErr != nil {
+			return nil, marshalErr
+		}
+		schemaJSON = encoded
+	}
+	data, err := mockschema.MockDraft04(schemaJSON, 1)
+	if err != nil {
+		return &types.Schema2JsonResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: err.Error(), Data: nil}}, nil
+	}
 
-	return
+	return &types.Schema2JsonResp{YapiResp: okResp(data), Data: data}, nil
 }

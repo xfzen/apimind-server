@@ -253,6 +253,18 @@ service apimind {
 	@handler GetInterfaceMenu
 	get /interface/list_menu (InterfaceMenuReq) returns (InterfaceMenuResp)
 
+	@doc "获取接口分类列表"
+	@handler GetCatMenu
+	get /interface/getCatMenu (GetCatMenuReq) returns (GetCatMenuResp)
+
+	@doc "获取开放接口列表"
+	@handler ListOpenInterfaces
+	get /interface/list_open (ListOpenReq) returns (ListOpenResp)
+
+	@doc "获取自定义接口字段数据"
+	@handler GetCustomField
+	get /interface/get_custom_field (GetCustomFieldReq) returns (GetCustomFieldResp)
+
 	@doc "分页获取接口列表"
 	@handler ListInterfaces
 	get /interface/list (InterfaceListReq) returns (InterfaceListResp)
