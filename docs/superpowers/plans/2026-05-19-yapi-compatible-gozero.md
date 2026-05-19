@@ -708,11 +708,11 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Create: `pkg/yapi/mockschema/mockschema_test.go`
 - Create: `pkg/yapi/mockscript/mockscript.go`
 - Create: `pkg/yapi/mockscript/mockscript_test.go`
-- Create: `pkg/yapi/mockclient/runner.go`
-- Create: `pkg/yapi/mockclient/runner_test.go`
+- Create: `pkg/yapi/mockclient/mockclient.go`
+- Create: `pkg/yapi/mockclient/mockclient_test.go`
 - Modify: `go.mod`
 
-- [ ] **Step 1: Add P2 dependencies**
+- [x] **Step 1: Add P2 dependencies**
 
   Run:
 
@@ -723,7 +723,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Add JSON5 and schema mock libraries only after a fixture proves the selected package parses/generates the required old YApi payloads.
 
-- [ ] **Step 2: Build MockJS fixture from old Web**
+- [x] **Step 2: Build MockJS fixture from old Web**
 
   Copy the `MOCK_SOURCE` token list from `../yapi/client/constants/variable.js` into `pkg/yapi/mockjs/mockjs_test.go` as a test table.
 
@@ -741,7 +741,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 3: Implement MockJS adapter**
+- [x] **Step 3: Implement MockJS adapter**
 
   Required public API:
 
@@ -752,7 +752,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   The adapter maps faker primitives to gofakeit and implements template rules with standard library parsing. It must return deterministic output when a seed is provided so tests are stable.
 
-- [ ] **Step 4: Implement schema validation and mock**
+- [x] **Step 4: Implement schema validation and mock**
 
   Required public API:
 
@@ -763,7 +763,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Tests must cover object, array, required, enum, default, format, min/max, oneOf, and anyOf.
 
-- [ ] **Step 5: Implement script sandbox**
+- [x] **Step 5: Implement script sandbox**
 
   Required public API:
 
@@ -792,7 +792,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - timeout returns an error;
   - file and network host capabilities are unavailable.
 
-- [ ] **Step 6: Implement request runner core**
+- [x] **Step 6: Implement request runner core**
 
   Required public API:
 
@@ -821,7 +821,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Tests must use `httptest.Server` and assert pre-script request mutation and after-script response mutation.
 
-- [ ] **Step 7: Run P2 package tests**
+- [x] **Step 7: Run P2 package tests**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
@@ -830,7 +830,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: all P2 package tests pass without requiring Mongo or YApi Web.
 
-- [ ] **Step 8: Commit P2 runtime packages**
+- [x] **Step 8: Commit P2 runtime packages**
 
   ```bash
   git add go.mod go.sum pkg/yapi
