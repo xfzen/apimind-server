@@ -73,6 +73,18 @@ sed -n '1,80p' /tmp/yapi-web-deps.tsv
 
 Result: passed. The generated TSV contains every direct YApi Web dependency from `dependencies` and `devDependencies`, with the declared range and locally installed version. The snapshot and upgrade waves were recorded in `apimind/docs/audits/yapi-web-dependency-inventory.md`.
 
+## Dependency Smoke Gate
+
+Command:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:dev
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Result: passed. The gate passed through the default Vite proxy path and with explicit `APIMIND_API_BASE_URL=http://127.0.0.1:8889`. It checks local Vite Web readiness, backend YApi response envelope compatibility, and the maintained TOAST UI editor shim before each dependency upgrade wave.
+
 ## Existing YApi AVA Test Baseline
 
 Command:

@@ -1035,7 +1035,7 @@ Verification and planning files:
 - Modify: `apimind/docs/designs/live-smoke-test-plan.md`
 - Modify: `apimind/docs/test-reports/yapi-web-dependency-modernization.md`
 
-- [ ] **Step 1: Add the smoke command**
+- [x] **Step 1: Add the smoke command**
 
   Add to `yapi/package.json` scripts:
 
@@ -1049,7 +1049,7 @@ Verification and planning files:
 
   - The command exists before dependency waves begin.
 
-- [ ] **Step 2: Create the smoke script scaffold**
+- [x] **Step 2: Create the smoke script scaffold**
 
   Create `yapi/scripts/smoke/dependency-smoke.mjs`:
 
@@ -1097,7 +1097,7 @@ Verification and planning files:
   - The scaffold validates that the web app, API envelope, and editor shim are reachable.
   - Browser-level create-project/create-interface/click-save steps can be added with the Browser or Chrome plugin when that automation is formalized.
 
-- [ ] **Step 3: Extend live smoke plan with dependency gates**
+- [x] **Step 3: Extend live smoke plan with dependency gates**
 
   Add a section to `apimind/docs/designs/live-smoke-test-plan.md`:
 
@@ -1115,7 +1115,7 @@ Verification and planning files:
   Manual browser coverage for high-risk waves must include login, create project, enter project, create interface, edit interface, save interface, mock server URL, test collection/mock client execution, and one source edit that updates through Vite HMR without restarting the yapi container.
   ```
 
-- [ ] **Step 4: Run the smoke scaffold**
+- [x] **Step 4: Run the smoke scaffold**
 
   Run:
 
@@ -1135,7 +1135,7 @@ Verification and planning files:
   dependency smoke baseline passed
   ```
 
-- [ ] **Step 5: Commit smoke gate**
+- [x] **Step 5: Commit smoke gate**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/yapi

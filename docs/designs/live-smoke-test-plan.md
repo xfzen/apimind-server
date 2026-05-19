@@ -88,6 +88,20 @@ Browser smoke is part of the complete live smoke when a local browser automation
 React lifecycle warnings from old YApi components are recorded as warnings, not failures, unless they accompany a broken page or failed API call.
 External YApi Web version-check failures, such as the hard-coded FastMock version endpoint, are recorded separately from `/api/*` compatibility failures.
 
+## Dependency Upgrade Gate
+
+Before each YApi Web dependency upgrade commit, run:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:dev
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+This automatic gate checks local Vite Web readiness, the backend YApi envelope, and the maintained TOAST UI editor shim. If `APIMIND_API_BASE_URL` is omitted, `smoke:deps` checks the API through the local Vite proxy. It is intentionally cheaper than the complete browser smoke so it can run before every dependency wave.
+
+Manual browser coverage for high-risk waves must include login, create project, enter project, create interface, edit interface, save interface, mock server URL, test collection/mock client execution, and one source edit that updates through the local Vite dev server without restarting it.
+
 ## Proposed Files
 
 - Create `scripts/live-smoke.sh`
