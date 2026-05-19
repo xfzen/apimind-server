@@ -8,10 +8,13 @@ type MongoConf struct {
 }
 
 type YapiConf struct {
-	RegisterEnabled bool  `json:",default=true"`
-	LDAPEnabled     bool  `json:",default=false"`
-	ScriptEnable    bool  `json:",default=false"`
-	SequenceStep    int64 `json:",default=1"`
+	RegisterEnabled    bool   `json:",default=true"`
+	LDAPEnabled        bool   `json:",default=false"`
+	ScriptEnable       bool   `json:",default=false"`
+	SequenceStep       int64  `json:",default=1"`
+	DefaultUserEnabled bool   `json:",default=false"`
+	DefaultUsername    string `json:",optional"`
+	DefaultPassword    string `json:",optional"`
 }
 
 type Config struct {

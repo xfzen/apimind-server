@@ -121,9 +121,10 @@ func (r *UserRepository) Count(ctx context.Context) (int64, error) {
 	return r.coll.CountDocuments(ctx, bson.M{})
 }
 
-// FindByEmail fetches a user by email.
+// FindByEmail fetches a user by email. For YApi Web compatibility the login
+// field is still named "email", but dev users can also type the username.
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*domain.User, error) {
-	filter := bson.M{"email": email}
+	filter := bson.M{"$or": []bson.M{{"email": email}, {"username": email}}}
 	var user domain.User
 	err := r.coll.FindOne(ctx, filter).Decode(&user)
 	if err != nil {

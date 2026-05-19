@@ -448,6 +448,7 @@ repository 要从当前状态调整为兼容模式：
 ## 风险与约束
 
 - 2026-05-19 实施状态：P0/P1/P2 主链路已落地到 Go/go-zero 后端。已完成合同生成、YApi envelope/session/password、Mongo `identitycounters` 与硬删除兼容、用户/首页链路、group/project/interface 主链路、`pkg/yapi/mock*` runtime、`/mock/{project_id}{basepath}{api_path}` mock server、`col/run_script` 和最小 `/api/open/run_auto_test?mode=json` 服务端 runner。
+- 2026-05-19 开发账号：开发配置启用 `Yapi.DefaultUserEnabled=true`，启动时只在缺失时 seed 通用账号 `admin/admin`；登录表单可在原 `email` 字段直接输入 `admin`，已有用户不会被覆盖，非开发环境可关闭该开关。
 - 2026-05-19 验证记录：`make verify APIMIND_API_PORT=8889 YAPI_WEB_PORT=4001` 通过；`make api-generate` 后 `git diff -- api docs` 无 diff；`go test ./internal/mock ./internal/service/col ./api/internal/... ./api` 与 `go test ./...` 通过；Compose smoke 使用 `POST http://127.0.0.1:8889/mock/11/p2/hello2` 返回原始 `{"ok":true}`，未包 YApi envelope；`GET http://127.0.0.1:8889/api/user/status` 返回 `errcode=40011`、`ladp=false`、`canRegister=true`。
 - 2026-05-19 P3 延后项：WebSocket 多人协作/通知、LDAP 登录、旧插件加载与插件配置兼容、浏览器 cross-request 代理替代方案仍需单独评审，不进入本轮 P0/P1/P2 提交边界。
 

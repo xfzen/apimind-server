@@ -114,6 +114,37 @@ func (s *Service) Register(ctx context.Context, input RegisterInput) (Result, Co
 	return Result{ErrCode: ErrCodeOK, ErrMsg: "成功！", User: u}, cookies, nil
 }
 
+func (s *Service) EnsureDefaultUser(ctx context.Context, input RegisterInput) error {
+	input.Email = strings.TrimSpace(input.Email)
+	input.Username = strings.TrimSpace(input.Username)
+	if input.Email == "" || input.Username == "" || input.Password == "" {
+		return nil
+	}
+	count, err := s.Users.CountByEmail(ctx, input.Email)
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return nil
+	}
+	salt, err := password.NewSalt()
+	if err != nil {
+		return err
+	}
+	now := timeutil.NowUnixSeconds()
+	return s.Users.Create(ctx, &domain.User{
+		Username: input.Username,
+		Password: password.Hash(input.Password, salt),
+		Email:    input.Email,
+		Passsalt: salt,
+		Study:    true,
+		Role:     "admin",
+		AddTime:  now,
+		UpTime:   now,
+		Type:     "site",
+	})
+}
+
 func (s *Service) Login(ctx context.Context, input LoginInput) (Result, CookieSet, error) {
 	email := strings.TrimSpace(input.Email)
 	if email == "" || input.Password == "" {

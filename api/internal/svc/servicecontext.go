@@ -106,6 +106,16 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		LDAPEnabled:     c.Yapi.LDAPEnabled,
 		TokenTTL:        30 * 24 * time.Hour,
 	}
+	if c.Yapi.DefaultUserEnabled {
+		if err := userService.EnsureDefaultUser(ctx, usersvc.RegisterInput{
+			Email:    c.Yapi.DefaultUsername,
+			Username: c.Yapi.DefaultUsername,
+			Password: c.Yapi.DefaultPassword,
+		}); err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize default user: %v", err))
+		}
+	}
 	groupService := &groupsvc.Service{Groups: groupRepo}
 	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Interfaces: interfaceRepo}
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}

@@ -9,3 +9,6 @@ Yapi:
   LDAPEnabled: false
   ScriptEnable: false
   SequenceStep: 1
+  DefaultUserEnabled: true
+  DefaultUsername: admin
+  DefaultPassword: admin
