@@ -16,10 +16,497 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				// 新增用例
+				Method:  http.MethodPost,
+				Path:    "/col/add_case",
+				Handler: apimind.AddCaseHandler(serverCtx),
+			},
+			{
+				// 批量导入用例
+				Method:  http.MethodPost,
+				Path:    "/col/add_case_list",
+				Handler: apimind.AddCaseListHandler(serverCtx),
+			},
+			{
+				// 创建集合
+				Method:  http.MethodPost,
+				Path:    "/col/add_col",
+				Handler: apimind.AddColHandler(serverCtx),
+			},
+			{
+				// 获取用例详情
+				Method:  http.MethodGet,
+				Path:    "/col/case",
+				Handler: apimind.GetCaseHandler(serverCtx),
+			},
+			{
+				// 获取集合环境列表
+				Method:  http.MethodGet,
+				Path:    "/col/case_env_list",
+				Handler: apimind.ListCaseEnvsHandler(serverCtx),
+			},
+			{
+				// 获取集合用例列表
+				Method:  http.MethodGet,
+				Path:    "/col/case_list",
+				Handler: apimind.ListCasesHandler(serverCtx),
+			},
+			{
+				// 按变量依赖获取用例列表
+				Method:  http.MethodGet,
+				Path:    "/col/case_list_by_var_params",
+				Handler: apimind.ListCasesByVarParamsHandler(serverCtx),
+			},
+			{
+				// 克隆集合用例
+				Method:  http.MethodPost,
+				Path:    "/col/clone_case_list",
+				Handler: apimind.CloneCaseListHandler(serverCtx),
+			},
+			{
+				// 删除用例
+				Method:  http.MethodGet,
+				Path:    "/col/del_case",
+				Handler: apimind.DeleteCaseHandler(serverCtx),
+			},
+			{
+				// 删除集合
+				Method:  http.MethodGet,
+				Path:    "/col/del_col",
+				Handler: apimind.DeleteColHandler(serverCtx),
+			},
+			{
+				// 获取集合列表
+				Method:  http.MethodGet,
+				Path:    "/col/list",
+				Handler: apimind.ListCollectionsHandler(serverCtx),
+			},
+			{
+				// 运行断言脚本
+				Method:  http.MethodPost,
+				Path:    "/col/run_script",
+				Handler: apimind.RunScriptHandler(serverCtx),
+			},
+			{
+				// 更新用例
+				Method:  http.MethodPost,
+				Path:    "/col/up_case",
+				Handler: apimind.UpdateCaseHandler(serverCtx),
+			},
+			{
+				// 更新用例顺序
+				Method:  http.MethodPost,
+				Path:    "/col/up_case_index",
+				Handler: apimind.UpdateCaseIndexHandler(serverCtx),
+			},
+			{
+				// 更新集合
+				Method:  http.MethodPost,
+				Path:    "/col/up_col",
+				Handler: apimind.UpdateColHandler(serverCtx),
+			},
+			{
+				// 更新集合顺序
+				Method:  http.MethodPost,
+				Path:    "/col/up_col_index",
+				Handler: apimind.UpdateColIndexHandler(serverCtx),
+			},
+			{
+				// 添加关注
+				Method:  http.MethodPost,
+				Path:    "/follow/add",
+				Handler: apimind.AddFollowHandler(serverCtx),
+			},
+			{
+				// 删除关注
+				Method:  http.MethodPost,
+				Path:    "/follow/del",
+				Handler: apimind.DelFollowHandler(serverCtx),
+			},
+			{
+				// 获取关注列表
+				Method:  http.MethodGet,
+				Path:    "/follow/list",
+				Handler: apimind.GetFollowListHandler(serverCtx),
+			},
+			{
+				// 创建分组
+				Method:  http.MethodPost,
+				Path:    "/group/add",
+				Handler: apimind.AddGroupHandler(serverCtx),
+			},
+			{
+				// 添加分组成员
+				Method:  http.MethodPost,
+				Path:    "/group/add_member",
+				Handler: apimind.AddGroupMemberHandler(serverCtx),
+			},
+			{
+				// 修改分组成员角色
+				Method:  http.MethodPost,
+				Path:    "/group/change_member_role",
+				Handler: apimind.ChangeGroupMemberRoleHandler(serverCtx),
+			},
+			{
+				// 删除分组
+				Method:  http.MethodPost,
+				Path:    "/group/del",
+				Handler: apimind.DeleteGroupHandler(serverCtx),
+			},
+			{
+				// 删除分组成员
+				Method:  http.MethodPost,
+				Path:    "/group/del_member",
+				Handler: apimind.DelGroupMemberHandler(serverCtx),
+			},
+			{
+				// 获取分组信息
+				Method:  http.MethodGet,
+				Path:    "/group/get",
+				Handler: apimind.GetGroupHandler(serverCtx),
+			},
+			{
+				// 获取分组成员列表
+				Method:  http.MethodGet,
+				Path:    "/group/get_member_list",
+				Handler: apimind.GetGroupMembersHandler(serverCtx),
+			},
+			{
+				// 获取我的个人分组
+				Method:  http.MethodGet,
+				Path:    "/group/get_mygroup",
+				Handler: apimind.GetMyGroupHandler(serverCtx),
+			},
+			{
+				// 获取分组列表
+				Method:  http.MethodGet,
+				Path:    "/group/list",
+				Handler: apimind.ListGroupsHandler(serverCtx),
+			},
+			{
+				// 修改分组信息
+				Method:  http.MethodPost,
+				Path:    "/group/up",
+				Handler: apimind.UpdateGroupHandler(serverCtx),
+			},
+			{
+				// 新增接口
+				Method:  http.MethodPost,
+				Path:    "/interface/add",
+				Handler: apimind.AddInterfaceHandler(serverCtx),
+			},
+			{
+				// 新增接口分类
+				Method:  http.MethodPost,
+				Path:    "/interface/add_cat",
+				Handler: apimind.AddInterfaceCatHandler(serverCtx),
+			},
+			{
+				// 删除接口
+				Method:  http.MethodPost,
+				Path:    "/interface/del",
+				Handler: apimind.DeleteInterfaceHandler(serverCtx),
+			},
+			{
+				// 删除接口分类
+				Method:  http.MethodPost,
+				Path:    "/interface/del_cat",
+				Handler: apimind.DeleteInterfaceCatHandler(serverCtx),
+			},
+			{
+				// 获取接口详情
+				Method:  http.MethodGet,
+				Path:    "/interface/get",
+				Handler: apimind.GetInterfaceHandler(serverCtx),
+			},
+			{
+				// 上传接口数据文件
+				Method:  http.MethodPost,
+				Path:    "/interface/interUpload",
+				Handler: apimind.InterUploadHandler(serverCtx),
+			},
+			{
+				// 分页获取接口列表
+				Method:  http.MethodGet,
+				Path:    "/interface/list",
+				Handler: apimind.ListInterfacesHandler(serverCtx),
+			},
+			{
+				// 分页获取分类下接口列表
+				Method:  http.MethodGet,
+				Path:    "/interface/list_cat",
+				Handler: apimind.ListInterfacesByCatHandler(serverCtx),
+			},
+			{
+				// 获取接口菜单树
+				Method:  http.MethodGet,
+				Path:    "/interface/list_menu",
+				Handler: apimind.GetInterfaceMenuHandler(serverCtx),
+			},
+			{
+				// 导入接口数据
+				Method:  http.MethodPost,
+				Path:    "/interface/save",
+				Handler: apimind.SaveImportDataHandler(serverCtx),
+			},
+			{
+				// Schema 转示例 JSON
+				Method:  http.MethodPost,
+				Path:    "/interface/schema2json",
+				Handler: apimind.Schema2JsonHandler(serverCtx),
+			},
+			{
+				// 更新接口
+				Method:  http.MethodPost,
+				Path:    "/interface/up",
+				Handler: apimind.UpdateInterfaceHandler(serverCtx),
+			},
+			{
+				// 更新接口分类
+				Method:  http.MethodPost,
+				Path:    "/interface/up_cat",
+				Handler: apimind.UpdateInterfaceCatHandler(serverCtx),
+			},
+			{
+				// 分类排序更新
+				Method:  http.MethodPost,
+				Path:    "/interface/up_cat_index",
+				Handler: apimind.UpdateInterfaceCatOrderHandler(serverCtx),
+			},
+			{
+				// 接口排序更新
+				Method:  http.MethodPost,
+				Path:    "/interface/up_index",
+				Handler: apimind.UpdateInterfaceOrderHandler(serverCtx),
+			},
+			{
+				// 获取动态列表
+				Method:  http.MethodGet,
+				Path:    "/log/list",
+				Handler: apimind.ListLogsHandler(serverCtx),
+			},
+			{
+				// 增量更新动态列表
+				Method:  http.MethodPost,
+				Path:    "/log/list_by_update",
+				Handler: apimind.ListLogsByUpdateHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/ping",
 				Handler: apimind.ApimindPingHandler(serverCtx),
 			},
+			{
+				// 高级Mock用例列表
+				Method:  http.MethodGet,
+				Path:    "/plugin/advmock/case/list",
+				Handler: apimind.ListAdvMockCasesHandler(serverCtx),
+			},
+			{
+				// 创建项目
+				Method:  http.MethodPost,
+				Path:    "/project/add",
+				Handler: apimind.AddProjectHandler(serverCtx),
+			},
+			{
+				// 添加项目成员
+				Method:  http.MethodPost,
+				Path:    "/project/add_member",
+				Handler: apimind.AddProjectMemberHandler(serverCtx),
+			},
+			{
+				// 修改项目成员邮件通知
+				Method:  http.MethodPost,
+				Path:    "/project/change_member_email_notice",
+				Handler: apimind.ChangeProjectMemberEmailNoticeHandler(serverCtx),
+			},
+			{
+				// 修改项目成员角色
+				Method:  http.MethodPost,
+				Path:    "/project/change_member_role",
+				Handler: apimind.ChangeProjectMemberRoleHandler(serverCtx),
+			},
+			{
+				// 校验项目名
+				Method:  http.MethodGet,
+				Path:    "/project/check_project_name",
+				Handler: apimind.CheckProjectNameHandler(serverCtx),
+			},
+			{
+				// 复制项目
+				Method:  http.MethodPost,
+				Path:    "/project/copy",
+				Handler: apimind.CopyProjectHandler(serverCtx),
+			},
+			{
+				// 删除项目
+				Method:  http.MethodPost,
+				Path:    "/project/del",
+				Handler: apimind.DeleteProjectHandler(serverCtx),
+			},
+			{
+				// 删除项目成员
+				Method:  http.MethodPost,
+				Path:    "/project/del_member",
+				Handler: apimind.DelProjectMemberHandler(serverCtx),
+			},
+			{
+				// 获取项目详情
+				Method:  http.MethodGet,
+				Path:    "/project/get",
+				Handler: apimind.GetProjectHandler(serverCtx),
+			},
+			{
+				// 获取项目环境配置
+				Method:  http.MethodGet,
+				Path:    "/project/get_env",
+				Handler: apimind.GetEnvHandler(serverCtx),
+			},
+			{
+				// 获取项目成员列表
+				Method:  http.MethodGet,
+				Path:    "/project/get_member_list",
+				Handler: apimind.GetProjectMembersHandler(serverCtx),
+			},
+			{
+				// 获取分组下项目列表
+				Method:  http.MethodGet,
+				Path:    "/project/list",
+				Handler: apimind.ListProjectsHandler(serverCtx),
+			},
+			{
+				// 项目/分组/接口搜索
+				Method:  http.MethodGet,
+				Path:    "/project/search",
+				Handler: apimind.SearchHandler(serverCtx),
+			},
+			{
+				// 根据 Swagger URL 获取数据
+				Method:  http.MethodGet,
+				Path:    "/project/swagger_url",
+				Handler: apimind.GetSwaggerUrlDataHandler(serverCtx),
+			},
+			{
+				// 获取项目 Token
+				Method:  http.MethodGet,
+				Path:    "/project/token",
+				Handler: apimind.GetTokenHandler(serverCtx),
+			},
+			{
+				// 更新项目
+				Method:  http.MethodPost,
+				Path:    "/project/up",
+				Handler: apimind.UpdateProjectHandler(serverCtx),
+			},
+			{
+				// 更新项目环境配置
+				Method:  http.MethodPost,
+				Path:    "/project/up_env",
+				Handler: apimind.UpdateEnvHandler(serverCtx),
+			},
+			{
+				// 更新项目标签
+				Method:  http.MethodPost,
+				Path:    "/project/up_tag",
+				Handler: apimind.UpdateProjectTagHandler(serverCtx),
+			},
+			{
+				// 更新项目 Token
+				Method:  http.MethodGet,
+				Path:    "/project/update_token",
+				Handler: apimind.UpdateTokenHandler(serverCtx),
+			},
+			{
+				// 修改项目头像/设置
+				Method:  http.MethodPost,
+				Path:    "/project/upset",
+				Handler: apimind.UpsetProjectHandler(serverCtx),
+			},
+			{
+				// 获取用户头像
+				Method:  http.MethodGet,
+				Path:    "/user/avatar",
+				Handler: apimind.GetAvatarHandler(serverCtx),
+			},
+			{
+				// 修改密码
+				Method:  http.MethodPost,
+				Path:    "/user/change_password",
+				Handler: apimind.ChangePasswordHandler(serverCtx),
+			},
+			{
+				// 删除用户
+				Method:  http.MethodPost,
+				Path:    "/user/del",
+				Handler: apimind.DeleteUserHandler(serverCtx),
+			},
+			{
+				// 获取用户详情
+				Method:  http.MethodGet,
+				Path:    "/user/find",
+				Handler: apimind.FindUserHandler(serverCtx),
+			},
+			{
+				// 用户列表
+				Method:  http.MethodGet,
+				Path:    "/user/list",
+				Handler: apimind.ListUsersHandler(serverCtx),
+			},
+			{
+				// 用户登录
+				Method:  http.MethodPost,
+				Path:    "/user/login",
+				Handler: apimind.LoginHandler(serverCtx),
+			},
+			{
+				// LDAP 用户登录
+				Method:  http.MethodPost,
+				Path:    "/user/login_by_ldap",
+				Handler: apimind.LoginByLdapHandler(serverCtx),
+			},
+			{
+				// 用户登出
+				Method:  http.MethodGet,
+				Path:    "/user/logout",
+				Handler: apimind.LogoutHandler(serverCtx),
+			},
+			{
+				// 用户注册
+				Method:  http.MethodPost,
+				Path:    "/user/reg",
+				Handler: apimind.RegisterHandler(serverCtx),
+			},
+			{
+				// 查询用户
+				Method:  http.MethodGet,
+				Path:    "/user/search",
+				Handler: apimind.SearchUsersHandler(serverCtx),
+			},
+			{
+				// 获取登录状态
+				Method:  http.MethodGet,
+				Path:    "/user/status",
+				Handler: apimind.CheckLoginStateHandler(serverCtx),
+			},
+			{
+				// 完成学习引导
+				Method:  http.MethodGet,
+				Path:    "/user/up_study",
+				Handler: apimind.FinishStudyHandler(serverCtx),
+			},
+			{
+				// 更新用户信息
+				Method:  http.MethodPost,
+				Path:    "/user/update",
+				Handler: apimind.UpdateUserHandler(serverCtx),
+			},
+			{
+				// 上传头像
+				Method:  http.MethodPost,
+				Path:    "/user/upload_avatar",
+				Handler: apimind.UploadAvatarHandler(serverCtx),
+			},
 		},
+		rest.WithPrefix("/api"),
 	)
 }

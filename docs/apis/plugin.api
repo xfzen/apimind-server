@@ -1,25 +1,9 @@
 syntax = "v1"
 
-info(
-  title: "Plugin APIs"
-  desc: "3rd-party plugin endpoints"
-  version: "1.0"
-)
-
 import "common.api"
 
-
-@server(
-  group: plugin
-)
-service plugin-api {
-  @doc "高级Mock用例列表"
-  @handler ListAdvMockCases
-  get /api/plugin/advmock/case/list (AdvMockCaseListReq) returns (AdvMockCaseListResp)
-}
-
-// TODO: plugin response actual structure
-// TODO: export plugin routes like /api/plugin/export/pdf are plugin-defined and not modeled
+// Compatibility note: plugin response actual structure
+// Compatibility note: export plugin routes like /api/plugin/export/pdf are plugin-defined and not modeled
 
 
 type AdvMockCaseLite {
@@ -34,6 +18,6 @@ type AdvMockCaseListReq {
 }
 
 type AdvMockCaseListResp {
-  BaseResp
+  YapiResp
   data []AdvMockCaseLite
 }

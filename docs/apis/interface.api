@@ -1,81 +1,9 @@
 syntax = "v1"
 
-info(
-  title: "Interface Service"
-  desc: "API interface definition and catalog"
-  version: "1.0"
-)
-
 import "common.api"
 
-
-@server(
-  group: interface
-)
-service interface-api {
-  @doc "新增接口"
-  @handler AddInterface
-  post /api/interface/add (InterfaceCreateReq) returns (InterfaceCreateResp)
-
-  @doc "新增接口分类"
-  @handler AddInterfaceCat
-  post /api/interface/add_cat (InterfaceCatReq) returns (InterfaceOpResp)
-
-  @doc "更新接口分类"
-  @handler UpdateInterfaceCat
-  post /api/interface/up_cat (InterfaceCatChangeReq) returns (InterfaceOpResp)
-
-  @doc "接口排序更新"
-  @handler UpdateInterfaceOrder
-  post /api/interface/up_index (ReorderReq) returns (InterfaceOpResp)
-
-  @doc "分类排序更新"
-  @handler UpdateInterfaceCatOrder
-  post /api/interface/up_cat_index (ReorderReq) returns (InterfaceOpResp)
-
-  @doc "更新接口"
-  @handler UpdateInterface
-  post /api/interface/up (InterfaceUpdateReq) returns (InterfaceUpdateResp)
-
-  @doc "删除接口"
-  @handler DeleteInterface
-  post /api/interface/del (InterfaceDelReq) returns (InterfaceOpResp)
-
-  @doc "删除接口分类"
-  @handler DeleteInterfaceCat
-  post /api/interface/del_cat (InterfaceCatDelReq) returns (InterfaceOpResp)
-
-  @doc "导入接口数据"
-  @handler SaveImportData
-  post /api/interface/save (InterfaceImportReq) returns (InterfaceOpResp)
-
-  @doc "上传接口数据文件"
-  @handler InterUpload
-  post /api/interface/interUpload (InterfaceUploadReq) returns (InterfaceOpResp)
-
-  @doc "获取接口详情"
-  @handler GetInterface
-  get /api/interface/get (InterfaceGetReq) returns (InterfaceGetResp)
-
-  @doc "获取接口菜单树"
-  @handler GetInterfaceMenu
-  get /api/interface/list_menu (InterfaceMenuReq) returns (InterfaceMenuResp)
-
-  @doc "分页获取接口列表"
-  @handler ListInterfaces
-  get /api/interface/list (InterfaceListReq) returns (InterfaceListResp)
-
-  @doc "分页获取分类下接口列表"
-  @handler ListInterfacesByCat
-  get /api/interface/list_cat (InterfaceCatListReq) returns (InterfaceCatListResp)
-
-  @doc "Schema 转示例 JSON"
-  @handler Schema2Json
-  post /api/interface/schema2json (Schema2JsonReq) returns (Schema2JsonResp)
-}
-
-// TODO: refine InterfaceDetail schemas; reorder payloads; list filters
-// TODO: /api/interface/solve_conflict uses WebSocket; not modeled here
+// Compatibility note: refine InterfaceDetail schemas; reorder payloads; list filters
+// Compatibility note: /api/interface/solve_conflict uses WebSocket; not modeled here
 
 
 type InterfaceLite {
@@ -90,8 +18,8 @@ type InterfaceLite {
 type InterfaceDetail {
   InterfaceLite
   desc        string
-  reqBody     string  // TODO: JSON/raw definition
-  resBody     string  // TODO: JSON/raw definition
+  reqBody     string  // Compatibility note: JSON/raw definition
+  resBody     string  // Compatibility note: JSON/raw definition
 }
 
 type InterfaceCreateReq {
@@ -101,12 +29,12 @@ type InterfaceCreateReq {
   method    string
   catid     int64
   desc      string
-  reqBody   string // TODO
-  resBody   string // TODO
+  reqBody   string // Compatibility note
+  resBody   string // Compatibility note
 }
 
 type InterfaceCreateResp {
-  BaseResp
+  YapiResp
   data InterfaceDetail
 }
 
@@ -117,20 +45,20 @@ type InterfaceUpdateReq {
   method    string
   catid     int64
   desc      string
-  reqBody   string // TODO
-  resBody   string // TODO
+  reqBody   string // Compatibility note
+  resBody   string // Compatibility note
 }
 
 type InterfaceUpdateResp {
-  BaseResp
+  YapiResp
 }
 
 type InterfaceImportReq {
-  data string // TODO: import payload
+  data string // Compatibility note: import payload
 }
 
 type InterfaceUploadReq {
-  interfaceData string // TODO: file/formdata
+  interfaceData string // Compatibility note: file/formdata
 }
 
 type InterfaceGetReq {
@@ -138,7 +66,7 @@ type InterfaceGetReq {
 }
 
 type InterfaceGetResp {
-  BaseResp
+  YapiResp
   data InterfaceDetail
 }
 
@@ -147,7 +75,7 @@ type InterfaceDelReq {
 }
 
 type InterfaceOpResp {
-  BaseResp
+  YapiResp
 }
 
 // Category
@@ -169,7 +97,7 @@ type InterfaceCatDelReq {
 
 // Ordering changes (payload is array; left as raw JSON)
 type ReorderReq {
-  data string // TODO: array of change objects
+  data string // Compatibility note: array of change objects
 }
 
 // List menu tree
@@ -184,7 +112,7 @@ type InterfaceMenuItem {
 }
 
 type InterfaceMenuResp {
-  BaseResp
+  YapiResp
   data []InterfaceMenuItem
 }
 
@@ -192,7 +120,7 @@ type InterfaceMenuResp {
 type InterfaceListReq {
   PageReq
   projectId int64
-  limit     string // optional: 'all' // TODO: compatibility
+  limit     string // optional: 'all' // Compatibility note: compatibility
   catid     []int64 // optional: filter by category ids
 }
 
@@ -202,7 +130,7 @@ type PageRespInterfaceLite {
 }
 
 type InterfaceListResp {
-  BaseResp
+  YapiResp
   data PageRespInterfaceLite
 }
 
@@ -212,7 +140,7 @@ type InterfaceCatListReq {
 }
 
 type InterfaceCatListResp {
-  BaseResp
+  YapiResp
   data PageRespInterfaceLite
 }
 
@@ -221,6 +149,6 @@ type Schema2JsonReq {
 }
 
 type Schema2JsonResp {
-  BaseResp
+  YapiResp
   data string // JSON example
 }

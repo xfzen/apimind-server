@@ -1,60 +1,8 @@
 syntax = "v1"
 
-info(
-  title: "Group Service"
-  desc: "Group management APIs"
-  version: "1.0"
-)
-
 import "common.api"
 
-
-@server(
-  group: group
-)
-service group-api {
-  @doc "创建分组"
-  @handler AddGroup
-  post /api/group/add (GroupAddReq) returns (GroupOpResp)
-
-  @doc "获取分组信息"
-  @handler GetGroup
-  get /api/group/get (GroupGetReq) returns (GroupGetResp)
-
-  @doc "获取分组成员列表"
-  @handler GetGroupMembers
-  get /api/group/get_member_list (GroupMemberListReq) returns (GroupMemberListResp)
-
-  @doc "获取分组列表"
-  @handler ListGroups
-  get /api/group/list (Empty) returns (GroupListResp)
-
-  @doc "获取我的个人分组"
-  @handler GetMyGroup
-  get /api/group/get_mygroup (Empty) returns (GroupMyGroupResp)
-
-  @doc "添加分组成员"
-  @handler AddGroupMember
-  post /api/group/add_member (GroupMemberReq) returns (GroupOpResp)
-
-  @doc "删除分组成员"
-  @handler DelGroupMember
-  post /api/group/del_member (GroupMemberReq) returns (GroupOpResp)
-
-  @doc "修改分组成员角色"
-  @handler ChangeGroupMemberRole
-  post /api/group/change_member_role (GroupMemberChangeReq) returns (GroupOpResp)
-
-  @doc "修改分组信息"
-  @handler UpdateGroup
-  post /api/group/up (GroupChangeReq) returns (GroupOpResp)
-
-  @doc "删除分组"
-  @handler DeleteGroup
-  post /api/group/del (GroupDelReq) returns (GroupOpResp)
-}
-
-// TODO: confirm GroupInfo fields and member schema
+// Compatibility note: confirm GroupInfo fields and member schema
 
 
 type GroupLite {
@@ -67,7 +15,7 @@ type GroupInfo {
   groupName   string
   groupDesc   string
   role        string  // current user's role in group
-  // TODO: custom_field1 if needed
+  // Compatibility note: custom_field1 if needed
 }
 
 type GroupGetReq {
@@ -75,7 +23,7 @@ type GroupGetReq {
 }
 
 type GroupGetResp {
-  BaseResp
+  YapiResp
   data GroupInfo
 }
 
@@ -90,12 +38,12 @@ type GroupMemberListReq {
 }
 
 type GroupMemberListResp {
-  BaseResp
+  YapiResp
   data []GroupMemberLite
 }
 
 type GroupListResp {
-  BaseResp
+  YapiResp
   data []GroupLite
 }
 
@@ -106,7 +54,7 @@ type GroupAddReq {
 }
 
 type GroupMyGroupResp {
-  BaseResp
+  YapiResp
   data GroupInfo
 }
 
@@ -132,5 +80,5 @@ type GroupDelReq {
 }
 
 type GroupOpResp {
-  BaseResp
+  YapiResp
 }

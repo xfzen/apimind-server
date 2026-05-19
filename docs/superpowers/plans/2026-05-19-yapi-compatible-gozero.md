@@ -151,12 +151,12 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
-  goctl api go -api docs/apis/project.api -dir /private/tmp/apimind-project-api-check
-  rm -rf /private/tmp/apimind-project-api-check
+  goctl api go -api docs/apimind.api -dir /private/tmp/apimind-root-api-check
+  rm -rf /private/tmp/apimind-root-api-check
   ./scripts/genapi.sh
   ```
 
-  Expected: no `duplicate path expression`; `api/internal/handler/routes.go` contains generated `/api/user/status`, `/api/group/list`, `/api/project/list`, `/api/log/list`, and `/api/interface/list_menu` routes. It must not contain `/api/api/`.
+  Expected: no `duplicate path expression`, no `multiple service names`, and no `missing service`; `api/internal/handler/routes.go` contains `rest.WithPrefix("/api")` plus generated paths such as `/user/status`, `/group/list`, `/project/list`, `/log/list`, and `/interface/list_menu`. It must not contain `/api/api/`.
 
 - [ ] **Step 5: Commit contract baseline**
 

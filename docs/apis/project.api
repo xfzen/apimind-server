@@ -1,296 +1,200 @@
 syntax = "v1"
 
-info(
-  title: "Project Service"
-  desc: "Project management APIs"
-  version: "1.0"
-)
-
 import "common.api"
 
-
-@server(
-  group: project
-)
-service project-api {
-  @doc "获取分组下项目列表"
-  @handler ListProjects
-  get /api/project/list (ProjectListReq) returns (ProjectListResp)
-
-  @doc "复制项目"
-  @handler CopyProject
-  post /api/project/copy (CopyProjectReq) returns (CopyProjectResp)
-
-  @doc "添加项目成员"
-  @handler AddProjectMember
-  post /api/project/add_member (MemberOpReq) returns (ProjectOpResp)
-
-  @doc "删除项目成员"
-  @handler DelProjectMember
-  post /api/project/del_member (MemberOpReq) returns (ProjectOpResp)
-
-  @doc "修改项目成员角色"
-  @handler ChangeProjectMemberRole
-  post /api/project/change_member_role (MemberOpReq) returns (ProjectOpResp)
-
-  @doc "修改项目成员邮件通知"
-  @handler ChangeProjectMemberEmailNotice
-  post /api/project/change_member_email_notice (MemberOpReq) returns (ProjectOpResp)
-
-  @doc "获取项目成员列表"
-  @handler GetProjectMembers
-  get /api/project/get_member_list (MemberListReq) returns (MemberListResp)
-
-  @doc "创建项目"
-  @handler AddProject
-  post /api/project/add (AddProjectReq) returns (AddProjectResp)
-
-  @doc "更新项目"
-  @handler UpdateProject
-  post /api/project/up (UpdateProjectReq) returns (UpdateProjectResp)
-
-  @doc "更新项目脚本/Mock/配置"
-  @handler UpdateProjectScript
-  post /api/project/up (UpdateProjectReq) returns (UpdateProjectResp)
-
-  @doc "更新项目环境配置"
-  @handler UpdateEnv
-  post /api/project/up_env (UpdateEnvReq) returns (UpdateEnvResp)
-
-  @doc "获取项目环境配置"
-  @handler GetEnv
-  get /api/project/get_env (GetEnvReq) returns (GetEnvResp)
-
-  @doc "修改项目头像/设置"
-  @handler UpsetProject
-  post /api/project/upset (UpsetProjectReq) returns (ProjectOpResp)
-
-  @doc "删除项目"
-  @handler DeleteProject
-  post /api/project/del (DelProjectReq) returns (ProjectOpResp)
-
-  @doc "获取项目详情"
-  @handler GetProject
-  get /api/project/get (GetProjectReq) returns (GetProjectResp)
-
-  @doc "获取项目 Token"
-  @handler GetToken
-  get /api/project/token (GetTokenReq) returns (GetTokenResp)
-
-  @doc "更新项目 Token"
-  @handler UpdateToken
-  get /api/project/update_token (UpdateTokenReq) returns (UpdateTokenResp)
-
-  @doc "校验项目名"
-  @handler CheckProjectName
-  get /api/project/check_project_name (CheckProjectNameReq) returns (CheckProjectNameResp)
-
-  @doc "根据 Swagger URL 获取数据"
-  @handler GetSwaggerUrlData
-  get /api/project/swagger_url (SwaggerUrlReq) returns (SwaggerUrlResp)
-
-  @doc "更新项目标签"
-  @handler UpdateProjectTag
-  post /api/project/up_tag (UpdateProjectReq) returns (ProjectOpResp)
-
-  @doc "项目/分组/接口搜索"
-  @handler Search
-  get /api/project/search (ProjectSearchReq) returns (ProjectSearchResp)
-}
-
-// TODO: confirm env/tag/permission schemas; SearchResp shape is mixed
-
+// Compatibility note: confirm env/tag/permission schemas; SearchResp shape is mixed
 type ProjectLite {
-  id       int64   // from server: _id
-  name     string
-  groupId  int64
-  desc     string
-  icon     string
-  color    string
+	id      int64 // from server: _id
+	name    string
+	groupId int64
+	desc    string
+	icon    string
+	color   string
 }
 
 type ProjectDetail {
-  id          int64
-  name        string
-  basepath    string
-  projectType string  // enum: public|private // TODO
-  prdHost     string
-  desc        string
-  groupId     int64
-  groupName   string
-  protocol    string  // http|https // TODO
-  icon        string
-  color       string
-  switchNotice bool
-  tag         []ProjectTag
+	id           int64
+	name         string
+	basepath     string
+	projectType  string // enum: public|private // Compatibility note
+	prdHost      string
+	desc         string
+	groupId      int64
+	groupName    string
+	protocol     string // http|https // Compatibility note
+	icon         string
+	color        string
+	switchNotice bool
+	tag          []ProjectTag
 }
 
 type ProjectTag {
-  name  string
-  color string
+	name  string
+	color string
 }
 
 type ProjectListReq {
-  PageReq
-  groupId int64
+	PageReq
+	groupId int64
 }
 
 type PageRespProjectLite {
-  list  []ProjectLite
-  total int64
+	list  []ProjectLite
+	total int64
 }
 
 type ProjectListResp {
-  BaseResp
-  data PageRespProjectLite
+	YapiResp
+	data PageRespProjectLite
 }
 
 type AddProjectReq {
-  name        string
-  prdHost     string
-  basepath    string
-  desc        string
-  groupId     int64
-  groupName   string
-  protocol    string
-  icon        string
-  color       string
-  projectType string
+	name        string
+	prdHost     string
+	basepath    string
+	desc        string
+	groupId     int64
+	groupName   string
+	protocol    string
+	icon        string
+	color       string
+	projectType string
 }
 
 type AddProjectResp {
-  BaseResp
-  data ProjectDetail
+	YapiResp
+	data ProjectDetail
 }
 
 type UpdateProjectReq {
-  id           int64
-  name         string
-  projectType  string
-  basepath     string
-  switchNotice bool
-  desc         string
-  env          string  // TODO: JSON string from server
-  groupId      int64
-  strice       bool    // TODO: verify
-  isJson5      bool    // TODO: verify
-  tag          []ProjectTag
+	id           int64
+	name         string
+	projectType  string
+	basepath     string
+	switchNotice bool
+	desc         string
+	env          string // Compatibility note: JSON string from server
+	groupId      int64
+	strice       bool // Compatibility note: verify
+	isJson5      bool // Compatibility note: verify
+	tag          []ProjectTag
 }
 
 type UpdateProjectResp {
-  BaseResp
+	YapiResp
 }
 
 type UpdateEnvReq {
-  id  int64
-  env string // TODO: JSON string
+	id  int64
+	env string // Compatibility note: JSON string
 }
 
 type UpdateEnvResp {
-  BaseResp
+	YapiResp
 }
 
 type GetEnvReq {
-  projectId int64 // query
+	projectId int64 // query
 }
 
 type GetEnvResp {
-  BaseResp
-  data string // TODO: env config JSON
+	YapiResp
+	data string // Compatibility note: env config JSON
 }
 
 type UpsetProjectReq {
-  id     int64
-  avatar string // TODO: file/url
+	id     int64
+	avatar string // Compatibility note: file/url
 }
 
 type ProjectOpResp {
-  BaseResp
+	YapiResp
 }
 
 type DelProjectReq {
-  id int64
+	id int64
 }
 
 type GetProjectReq {
-  id int64 // query
+	id int64 // query
 }
 
 type GetProjectResp {
-  BaseResp
-  data ProjectDetail
+	YapiResp
+	data ProjectDetail
 }
 
 type GetTokenReq {
-  projectId int64 // query
+	projectId int64 // query
 }
 
 type GetTokenResp {
-  BaseResp
-  data string
+	YapiResp
+	data string
 }
 
 type UpdateTokenReq {
-  projectId int64 // query
+	projectId int64 // query
 }
 
 type UpdateTokenResp {
-  BaseResp
-  data string
+	YapiResp
+	data string
 }
 
 type CheckProjectNameReq {
-  name    string
-  groupId int64
+	name    string
+	groupId int64
 }
 
 type CheckProjectNameResp {
-  BaseResp
+	YapiResp
 }
 
 type SwaggerUrlReq {
-  url string // query: encoded
+	url string // query: encoded
 }
 
 type SwaggerUrlResp {
-  BaseResp
-  data string // imported content or parsed result
+	YapiResp
+	data string // imported content or parsed result
 }
 
 type CopyProjectReq {
-  id int64
+	id int64
 }
 
 type CopyProjectResp {
-  BaseResp
+	YapiResp
 }
 
 type MemberOpReq {
-  id     int64  // project id
-  userId int64
-  role   string // for change role
+	id     int64 // project id
+	userId int64
+	role   string // for change role
 }
 
 type MemberListReq {
-  id int64 // project id
+	id int64 // project id
 }
 
 type MemberLite {
-  id       int64
-  username string
-  role     string
+	id       int64
+	username string
+	role     string
 }
 
 type MemberListResp {
-  BaseResp
-  data []MemberLite
+	YapiResp
+	data []MemberLite
 }
 
 type ProjectSearchReq {
-  q string // query keyword
+	q string // query keyword
 }
 
 type ProjectSearchResp {
-  BaseResp
-  data string // TODO: mixed group/project/interface results
+	YapiResp
+	data string // Compatibility note: mixed group/project/interface results
 }
+

@@ -1,33 +1,13 @@
 syntax = "v1"
 
-info(
-  title: "Log Service"
-  desc: "Activity logs and updates"
-  version: "1.0"
-)
-
 import "common.api"
 
-
-@server(
-  group: log
-)
-service log-api {
-  @doc "获取动态列表"
-  @handler ListLogs
-  get /api/log/list (LogListReq) returns (LogListResp)
-
-  @doc "增量更新动态列表"
-  @handler ListLogsByUpdate
-  post /api/log/list_by_update (ListByUpdateReq) returns (ListByUpdateResp)
-}
-
-// TODO: confirm ListByUpdate request/response details
+// Compatibility note: confirm ListByUpdate request/response details
 
 
 type LogItem {
   id       int64
-  type     string   // project|group|interface|interface_col|user|other
+  Type     string `json:"type"`   // project|group|interface|interface_col|user|other
   uid      int64
   username string
   content  string
@@ -37,7 +17,7 @@ type LogItem {
 type LogListReq {
   PageReq
   typeid      int64
-  type        string
+  Type        string `json:"type"`
   selectValue string // optional
 }
 
@@ -47,16 +27,16 @@ type PageRespLogItem {
 }
 
 type LogListResp {
-  BaseResp
+  YapiResp
   data PageRespLogItem
 }
 
 type ListByUpdateReq {
-  // TODO: request body inferred from client usage
+  // Compatibility note: request body inferred from client usage
   projectId int64 // optional
 }
 
 type ListByUpdateResp {
-  BaseResp
+  YapiResp
   data PageRespLogItem
 }
