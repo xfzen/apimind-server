@@ -3,7 +3,6 @@ package apimind
 import (
 	"net/http"
 
-	"apimind/api/internal/logic/apimind"
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,11 +17,24 @@ func UploadAvatarHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := apimind.NewUploadAvatarLogic(r.Context(), svcCtx)
-		resp, err := l.UploadAvatar(&req)
-		if err != nil {
+		uid, ok := uidFromRequest(r)
+		if !ok {
+			httpx.OkJsonCtx(r.Context(), w, &types.UserOpResp{
+				YapiResp: types.YapiResp{Errcode: 40011, Errmsg: "请登录...", Data: nil},
+			})
+			return
+		}
+		basecode, contentType, ok := parseAvatarBasecode(req.Basecode)
+		if !ok {
+			httpx.OkJsonCtx(r.Context(), w, &types.UserOpResp{
+				YapiResp: types.YapiResp{Errcode: 400, Errmsg: "仅支持jpeg和png格式的图片", Data: nil},
+			})
+			return
+		}
+		if err := svcCtx.Avatars.Upsert(r.Context(), uid, basecode, contentType); err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
+			resp := &types.UserOpResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: nil}}
 			httpx.OkJsonCtx(r.Context(), w, resp)
 		}
 	}

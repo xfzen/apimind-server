@@ -25,7 +25,5 @@ func NewLogoutLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LogoutLogi
 }
 
 func (l *LogoutLogic) Logout(req *types.Empty) (resp *types.LogoutResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.LogoutResp{YapiResp: okResp(nil)}, nil
 }

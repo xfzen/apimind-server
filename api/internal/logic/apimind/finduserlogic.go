@@ -25,7 +25,16 @@ func NewFindUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *FindUser
 }
 
 func (l *FindUserLogic) FindUser(req *types.UserFindReq) (resp *types.UserFindResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if req.Id <= 0 {
+		return &types.UserFindResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "uid不能为空", Data: nil}}, nil
+	}
+	user, err := l.svcCtx.Users.FindByID(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return &types.UserFindResp{YapiResp: types.YapiResp{Errcode: 402, Errmsg: "不存在的用户", Data: nil}}, nil
+	}
+	data := userInfoDetail(user)
+	return &types.UserFindResp{YapiResp: okResp(data), Data: data}, nil
 }

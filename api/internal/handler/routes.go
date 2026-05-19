@@ -471,6 +471,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.LogoutHandler(serverCtx),
 			},
 			{
+				// 根据 group/project/interface 初始化用户项目上下文
+				Method:  http.MethodGet,
+				Path:    "/user/project",
+				Handler: apimind.GetUserProjectHandler(serverCtx),
+			},
+			{
 				// 用户注册
 				Method:  http.MethodPost,
 				Path:    "/user/reg",

@@ -81,6 +81,10 @@ service apimind {
 	@handler GetAvatar
 	get /user/avatar (AvatarReq) returns (Empty)
 
+	@doc "根据 group/project/interface 初始化用户项目上下文"
+	@handler GetUserProject
+	get /user/project (UserProjectReq) returns (UserProjectResp)
+
 	@doc "创建分组"
 	@handler AddGroup
 	post /group/add (GroupAddReq) returns (GroupOpResp)

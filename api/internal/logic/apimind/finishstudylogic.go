@@ -25,7 +25,5 @@ func NewFinishStudyLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Finis
 }
 
 func (l *FinishStudyLogic) FinishStudy(req *types.Empty) (resp *types.FinishStudyResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.FinishStudyResp{YapiResp: okResp(nil)}, nil
 }

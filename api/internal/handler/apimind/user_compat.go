@@ -1,8 +1,10 @@
 package apimind
 
 import (
+	"encoding/base64"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"apimind/api/internal/types"
@@ -17,11 +19,54 @@ func userInfo(u *domain.User) any {
 	}
 	return types.UserInfo{
 		Id:       u.ID,
+		Uid:      u.ID,
 		Username: u.Username,
+		Email:    u.Email,
 		Role:     u.Role,
 		Type:     u.Type,
 		Study:    u.Study,
+		AddTime:  u.AddTime,
+		UpTime:   u.UpTime,
 	}
+}
+
+func uidFromRequest(r *http.Request) (int64, bool) {
+	for _, name := range []string{session.UIDCookieName, "_uid"} {
+		cookie, err := r.Cookie(name)
+		if err != nil || cookie.Value == "" {
+			continue
+		}
+		uid, err := strconv.ParseInt(cookie.Value, 10, 64)
+		if err == nil && uid > 0 {
+			return uid, true
+		}
+	}
+	return 0, false
+}
+
+func parseAvatarBasecode(input string) (basecode string, contentType string, ok bool) {
+	input = strings.TrimSpace(input)
+	for _, prefix := range []struct {
+		value       string
+		contentType string
+	}{
+		{value: "data:image/png;base64,", contentType: "image/png"},
+		{value: "data:image/jpeg;base64,", contentType: "image/jpeg"},
+	} {
+		if strings.HasPrefix(input, prefix.value) {
+			return strings.TrimPrefix(input, prefix.value), prefix.contentType, true
+		}
+	}
+	return "", "", false
+}
+
+func decodeAvatarBasecode(input string) ([]byte, error) {
+	return base64.StdEncoding.DecodeString(input)
+}
+
+func defaultAvatarPNG() []byte {
+	data, _ := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=")
+	return data
 }
 
 func setYapiCookies(w http.ResponseWriter, cookies usersvc.CookieSet) {

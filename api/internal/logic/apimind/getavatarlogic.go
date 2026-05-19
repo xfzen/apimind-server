@@ -25,7 +25,5 @@ func NewGetAvatarLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetAvat
 }
 
 func (l *GetAvatarLogic) GetAvatar(req *types.AvatarReq) (resp *types.Empty, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.Empty{}, nil
 }

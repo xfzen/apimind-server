@@ -9,10 +9,14 @@ import "common.api"
 // Basic user info inferred from client usage
 type UserInfo {
   id       int64  `json:"id"` // from server: _id
+  uid      int64  `json:"uid"` // legacy field used by old YApi pages
   username string `json:"username"`
+  email    string `json:"email,optional"`
   role     string `json:"role"`
   Type     string `json:"type"`  // legacy user type
   study    bool   `json:"study"` // learning guide finished
+  addTime  int64  `json:"add_time,optional"`
+  upTime   int64  `json:"up_time,optional"`
 }
 
 type LoginReq {
@@ -56,10 +60,13 @@ type FinishStudyResp {
 }
 
 type UserLite {
-  id       int64
-  username string
-  email    string
-  role     string
+  id       int64  `json:"id"`
+  uid      int64  `json:"uid"`
+  username string `json:"username"`
+  email    string `json:"email"`
+  role     string `json:"role"`
+  addTime  int64  `json:"addTime,optional"`
+  upTime   int64  `json:"upTime,optional"`
 }
 
 type UserListReq {
@@ -68,6 +75,7 @@ type UserListReq {
 }
 
 type PageRespUserLite {
+  count int64
   list  []UserLite
   total int64 // count
 }
@@ -109,7 +117,7 @@ type UserOpResp {
 type ChangePasswordReq {
   uid         int64
   password    string
-  oldPassword string
+  oldPassword string `json:"old_password,optional" form:"old_password,optional"`
 }
 
 type UploadAvatarReq {
@@ -118,4 +126,14 @@ type UploadAvatarReq {
 
 type AvatarReq {
   uid int64 // query
+}
+
+type UserProjectReq {
+  id   int64  // query
+  Type string `form:"type,optional"` // query: group|project|interface
+}
+
+type UserProjectResp {
+  YapiResp
+  data interface{}
 }

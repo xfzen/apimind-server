@@ -112,7 +112,7 @@ type CaseLite struct {
 type ChangePasswordReq struct {
 	Uid         int64
 	Password    string
-	OldPassword string
+	OldPassword string `json:"old_password,optional" form:"old_password,optional"`
 }
 
 type CheckProjectNameReq struct {
@@ -525,6 +525,7 @@ type PageRespProjectLite struct {
 }
 
 type PageRespUserLite struct {
+	Count int64
 	List  []UserLite
 	Total int64 // count
 }
@@ -701,11 +702,15 @@ type UserFindResp struct {
 }
 
 type UserInfo struct {
-	Id       int64  `json:"id"` // from server: _id
+	Id       int64  `json:"id"`  // from server: _id
+	Uid      int64  `json:"uid"` // legacy field used by old YApi pages
 	Username string `json:"username"`
+	Email    string `json:"email,optional"`
 	Role     string `json:"role"`
 	Type     string `json:"type"`  // legacy user type
 	Study    bool   `json:"study"` // learning guide finished
+	AddTime  int64  `json:"add_time,optional"`
+	UpTime   int64  `json:"up_time,optional"`
 }
 
 type UserListReq struct {
@@ -719,14 +724,27 @@ type UserListResp struct {
 }
 
 type UserLite struct {
-	Id       int64
-	Username string
-	Email    string
-	Role     string
+	Id       int64  `json:"id"`
+	Uid      int64  `json:"uid"`
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Role     string `json:"role"`
+	AddTime  int64  `json:"addTime,optional"`
+	UpTime   int64  `json:"upTime,optional"`
 }
 
 type UserOpResp struct {
 	YapiResp
+}
+
+type UserProjectReq struct {
+	Id   int64  // query
+	Type string `form:"type,optional"` // query: group|project|interface
+}
+
+type UserProjectResp struct {
+	YapiResp
+	Data interface{}
 }
 
 type UserSearchReq struct {

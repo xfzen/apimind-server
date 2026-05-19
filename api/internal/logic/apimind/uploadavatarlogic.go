@@ -25,7 +25,5 @@ func NewUploadAvatarLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Uplo
 }
 
 func (l *UploadAvatarLogic) UploadAvatar(req *types.UploadAvatarReq) (resp *types.UserOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.UserOpResp{YapiResp: okResp(nil)}, nil
 }

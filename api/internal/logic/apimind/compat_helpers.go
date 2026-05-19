@@ -43,6 +43,35 @@ func projectLite(p domain.Project) types.ProjectLite {
 	}
 }
 
+func userLite(u domain.User) types.UserLite {
+	return types.UserLite{
+		Id:       u.ID,
+		Uid:      u.ID,
+		Username: u.Username,
+		Email:    u.Email,
+		Role:     u.Role,
+		AddTime:  u.AddTime,
+		UpTime:   u.UpTime,
+	}
+}
+
+func userInfoDetail(u *domain.User) types.UserInfo {
+	if u == nil {
+		return types.UserInfo{}
+	}
+	return types.UserInfo{
+		Id:       u.ID,
+		Uid:      u.ID,
+		Username: u.Username,
+		Email:    u.Email,
+		Role:     u.Role,
+		Type:     u.Type,
+		Study:    u.Study,
+		AddTime:  u.AddTime,
+		UpTime:   u.UpTime,
+	}
+}
+
 func projectDetail(p *domain.Project) types.ProjectDetail {
 	if p == nil {
 		return types.ProjectDetail{}

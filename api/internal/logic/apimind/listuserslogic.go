@@ -2,6 +2,7 @@ package apimind
 
 import (
 	"context"
+	"math"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +26,20 @@ func NewListUsersLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListUse
 }
 
 func (l *ListUsersLogic) ListUsers(req *types.UserListReq) (resp *types.UserListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	page, limit := pageReq(req.Page, req.Limit)
+	users, err := l.svcCtx.Users.ListWithPaging(l.ctx, page, limit)
+	if err != nil {
+		return nil, err
+	}
+	count, err := l.svcCtx.Users.Count(l.ctx)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]types.UserLite, 0, len(users))
+	for _, item := range users {
+		list = append(list, userLite(item))
+	}
+	totalPages := int64(math.Ceil(float64(count) / float64(limit)))
+	data := types.PageRespUserLite{Count: count, List: list, Total: totalPages}
+	return &types.UserListResp{YapiResp: okResp(data), Data: data}, nil
 }

@@ -24,6 +24,7 @@ type ServiceContext struct {
 	MongoDB          *mongo.Database
 	Sequences        *mongocompat.SequenceStore
 	Users            *persist.UserRepository
+	Avatars          *persist.AvatarRepository
 	Groups           *persist.GroupRepository
 	Projects         *persist.ProjectRepository
 	Interfaces       *persist.InterfaceRepository
@@ -62,6 +63,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	if err != nil {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize group repository: %v", err))
+	}
+	avatarRepo, err := persist.NewAvatarRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize avatar repository: %v", err))
 	}
 	projectRepo, err := persist.NewProjectRepository(db, sequences)
 	if err != nil {
@@ -130,6 +136,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		MongoDB:          db,
 		Sequences:        sequences,
 		Users:            userRepo,
+		Avatars:          avatarRepo,
 		Groups:           groupRepo,
 		Projects:         projectRepo,
 		Interfaces:       interfaceRepo,

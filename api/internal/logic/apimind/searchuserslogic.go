@@ -2,6 +2,7 @@ package apimind
 
 import (
 	"context"
+	"strings"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +26,19 @@ func NewSearchUsersLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Searc
 }
 
 func (l *SearchUsersLogic) SearchUsers(req *types.UserSearchReq) (resp *types.UserSearchResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	q := strings.TrimSpace(req.Q)
+	if q == "" {
+		return &types.UserSearchResp{
+			YapiResp: types.YapiResp{Errcode: 400, Errmsg: "No keyword.", Data: nil},
+		}, nil
+	}
+	users, err := l.svcCtx.Users.Search(l.ctx, q, 10)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]types.UserLite, 0, len(users))
+	for _, item := range users {
+		list = append(list, userLite(item))
+	}
+	return &types.UserSearchResp{YapiResp: okResp(list), Data: list}, nil
 }

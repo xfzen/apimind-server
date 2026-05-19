@@ -25,7 +25,16 @@ func NewDeleteUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Delete
 }
 
 func (l *DeleteUserLogic) DeleteUser(req *types.UserFindReq) (resp *types.UserOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if req.Id <= 0 {
+		return &types.UserOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "uid不能为空", Data: nil}}, nil
+	}
+	if err := l.svcCtx.Users.SoftDelete(l.ctx, req.Id); err != nil {
+		return nil, err
+	}
+	if l.svcCtx.Avatars != nil {
+		if err := l.svcCtx.Avatars.SoftDelete(l.ctx, req.Id); err != nil {
+			return nil, err
+		}
+	}
+	return &types.UserOpResp{YapiResp: okResp(true)}, nil
 }
