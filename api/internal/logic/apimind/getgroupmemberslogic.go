@@ -25,7 +25,16 @@ func NewGetGroupMembersLogic(ctx context.Context, svcCtx *svc.ServiceContext) *G
 }
 
 func (l *GetGroupMembersLogic) GetGroupMembers(req *types.GroupMemberListReq) (resp *types.GroupMemberListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	group, err := l.svcCtx.Groups.Get(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if group == nil {
+		return &types.GroupMemberListResp{YapiResp: types.YapiResp{Errcode: 404, Errmsg: "分组不存在", Data: nil}}, nil
+	}
+	list := make([]types.GroupMemberLite, 0, len(group.Members))
+	for _, item := range group.Members {
+		list = append(list, groupMemberLite(item))
+	}
+	return &types.GroupMemberListResp{YapiResp: okResp(list), Data: list}, nil
 }

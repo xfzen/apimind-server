@@ -25,7 +25,16 @@ func NewGetProjectMembersLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 }
 
 func (l *GetProjectMembersLogic) GetProjectMembers(req *types.MemberListReq) (resp *types.MemberListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	project, err := l.svcCtx.Projects.Get(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if project == nil {
+		return &types.MemberListResp{YapiResp: types.YapiResp{Errcode: 404, Errmsg: "项目不存在", Data: nil}}, nil
+	}
+	list := make([]types.MemberLite, 0, len(project.Members))
+	for _, item := range project.Members {
+		list = append(list, projectMemberLite(item))
+	}
+	return &types.MemberListResp{YapiResp: okResp(list), Data: list}, nil
 }

@@ -2,6 +2,7 @@ package apimind
 
 import (
 	"context"
+	"encoding/json"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +26,14 @@ func NewGetEnvLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetEnvLogi
 }
 
 func (l *GetEnvLogic) GetEnv(req *types.GetEnvReq) (resp *types.GetEnvResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	env, err := l.svcCtx.Projects.GetEnv(l.ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	payload, err := json.Marshal(env)
+	if err != nil {
+		return nil, err
+	}
+	data := string(payload)
+	return &types.GetEnvResp{YapiResp: okResp(data), Data: data}, nil
 }

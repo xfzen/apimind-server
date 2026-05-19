@@ -25,7 +25,13 @@ func NewGetTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetToken
 }
 
 func (l *GetTokenLogic) GetToken(req *types.GetTokenReq) (resp *types.GetTokenResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	token, err := l.svcCtx.Tokens.GetByProjectID(l.ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	data := ""
+	if token != nil {
+		data = token.Token
+	}
+	return &types.GetTokenResp{YapiResp: okResp(data), Data: data}, nil
 }

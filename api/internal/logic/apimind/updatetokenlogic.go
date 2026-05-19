@@ -5,6 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/pkg/yapi/password"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -25,7 +26,12 @@ func NewUpdateTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Updat
 }
 
 func (l *UpdateTokenLogic) UpdateToken(req *types.UpdateTokenReq) (resp *types.UpdateTokenResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	token, err := password.NewSalt()
+	if err != nil {
+		return nil, err
+	}
+	if err := l.svcCtx.Tokens.UpdateToken(l.ctx, req.ProjectId, token); err != nil {
+		return nil, err
+	}
+	return &types.UpdateTokenResp{YapiResp: okResp(token), Data: token}, nil
 }

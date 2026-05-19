@@ -2,6 +2,8 @@ package apimind
 
 import (
 	"context"
+	"fmt"
+	"time"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +27,20 @@ func NewCopyProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CopyP
 }
 
 func (l *CopyProjectLogic) CopyProject(req *types.CopyProjectReq) (resp *types.CopyProjectResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	project, err := l.svcCtx.Projects.Get(l.ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if project == nil {
+		return &types.CopyProjectResp{YapiResp: types.YapiResp{Errcode: 404, Errmsg: "项目不存在", Data: nil}}, nil
+	}
+	now := time.Now().Unix()
+	project.ID = 0
+	project.Name = fmt.Sprintf("%s Copy", project.Name)
+	project.AddTime = now
+	project.UpTime = now
+	if err := l.svcCtx.Projects.Create(l.ctx, project); err != nil {
+		return nil, err
+	}
+	return &types.CopyProjectResp{YapiResp: okResp(projectDetail(project))}, nil
 }

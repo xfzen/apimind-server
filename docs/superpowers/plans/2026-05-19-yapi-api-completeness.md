@@ -279,7 +279,7 @@ Expected before Task 1: old open routes are found in `router.js`, missing or inc
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
   go test ./api/internal/handler/apimind -run 'Group|Project|Token|Env' -count=1
-  rg -n "todo: add your logic" api/internal/logic/apimind/*group*logic.go api/internal/logic/apimind/*project*logic.go api/internal/logic/apimind/*token*logic.go api/internal/logic/apimind/*env*logic.go
+  rg -n "todo: add your logic" api/internal/logic/apimind/*group*logic.go api/internal/logic/apimind/*project*logic.go api/internal/logic/apimind/*token*logic.go api/internal/logic/apimind/getenvlogic.go api/internal/logic/apimind/updateenvlogic.go
   ```
 
   Expected: tests pass; search has no matches for the target files.

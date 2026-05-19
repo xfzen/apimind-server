@@ -72,6 +72,14 @@ func userInfoDetail(u *domain.User) types.UserInfo {
 	}
 }
 
+func groupMemberLite(m domain.GroupMember) types.GroupMemberLite {
+	return types.GroupMemberLite{Id: m.UID, Username: m.Username, Role: m.Role}
+}
+
+func projectMemberLite(m domain.ProjectMember) types.MemberLite {
+	return types.MemberLite{Id: m.UID, Username: m.Username, Role: m.Role}
+}
+
 func projectDetail(p *domain.Project) types.ProjectDetail {
 	if p == nil {
 		return types.ProjectDetail{}

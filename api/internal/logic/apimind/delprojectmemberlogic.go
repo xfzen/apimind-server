@@ -25,7 +25,11 @@ func NewDelProjectMemberLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *DelProjectMemberLogic) DelProjectMember(req *types.MemberOpReq) (resp *types.ProjectOpResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if req.Id <= 0 || req.UserId <= 0 {
+		return &types.ProjectOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "请求参数不完整", Data: nil}}, nil
+	}
+	if err := l.svcCtx.Projects.RemoveMember(l.ctx, req.Id, req.UserId); err != nil {
+		return nil, err
+	}
+	return &types.ProjectOpResp{YapiResp: okResp(true)}, nil
 }
