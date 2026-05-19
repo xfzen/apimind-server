@@ -327,7 +327,8 @@ P1 的验收标准是：在 YApi Web 中可以创建分组、创建项目、创�
 - `mock server`: `/mock/{project_id}{basepath}{api_path}`、动态路径、query_path、严格模式、MockJS/JSON Schema 响应、项目 mock script、CORS、cookie、delay、HTTP status。
 - `mock client`: 服务端 request runner、pre-script、after-script、storage、utils、response schema 校验、测试集合运行。
 - `schema/mock`: `/api/interface/schema2json` 和接口编辑页 mock preview 所依赖的 JSON Schema mock 语义。
-- plugin/export 类接口按当前 Web 实际触发路径另列。
+- `plugin/advmock/case/list`: 作为内置高级 Mock 兼容路由实现，读取 `interface_case` 中指定 `interface_id` 的用例。
+- plugin/export/import 类动态接口按 P3 处理：旧 Web 插件机制允许插件注册任意 `/api/plugin/export/*` 路由，Go 核心不承载任意 Node 插件运行时，只保留显式建模的核心导入/导出能力。
 
 P2 不要求重写 Node 插件生态，但必须保证 Web 端已有 mock、接口调试、测试集合和导入导出按钮不会因为 404 或缺少运行时能力而失效。
 

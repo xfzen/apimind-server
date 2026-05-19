@@ -25,7 +25,8 @@ func NewLoginByLdapLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Login
 }
 
 func (l *LoginByLdapLogic) LoginByLdap(req *types.LdapLoginReq) (resp *types.LoginResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if !l.svcCtx.Config.Yapi.LDAPEnabled {
+		return &types.LoginResp{YapiResp: types.YapiResp{Errcode: 401, Errmsg: "LDAP 登录未开启", Data: nil}}, nil
+	}
+	return &types.LoginResp{YapiResp: types.YapiResp{Errcode: 401, Errmsg: "LDAP 登录未配置", Data: nil}}, nil
 }

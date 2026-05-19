@@ -42,7 +42,7 @@ Status values:
 | user | GET | `/api/user/status` | `user.getLoginStatus` | `controllers/user.js` | app bootstrap | present | custom handler | implemented | P0 login status |
 | user | GET | `/api/user/logout` | `user.logout` | `controllers/user.js` | header/logout | present | custom handler | implemented | cookie clearing path |
 | user | ALL | `/api/user/login_by_token` | `user.loginByToken` | `controllers/user.js` | commented QSSO hook | missing | missing | p3-deferred-with-compatible-response | third-party login hook |
-| user | ALL | `/api/user/login_by_ldap` | `user.getLdapAuth` | `controllers/user.js` | login reducer | present as POST | generated logic stub | p3-deferred-with-compatible-response | LDAP real binding is P3 |
+| user | ALL | `/api/user/login_by_ldap` | `user.getLdapAuth` | `controllers/user.js` | login reducer | present as POST | compatible disabled response | p3-deferred-with-compatible-response | LDAP real binding is P3; route returns YApi envelope instead of empty 200 |
 | user | GET | `/api/user/up_study` | `user.upStudy` | `controllers/user.js` | guide flow | present | generated logic stub | implement | study flag path |
 | user | POST | `/api/user/change_password` | `user.changePassword` | `controllers/user.js` | profile page | present | generated logic stub | implement | profile password path |
 | user | GET | `/api/user/search` | `user.search` | `controllers/user.js` | member autocomplete | present | generated logic stub | implement | user lookup path |
@@ -124,5 +124,6 @@ Status values:
 | open | GET | `/api/open/project_interface_data` | `open.projectInterfaceData` | `controllers/open.js` | external/open API | missing | missing | implement | old router exposes open API |
 | open | GET | `/api/open/run_auto_test` | `open.runAutoTest` | `controllers/open.js` | collection auto-test URL | missing | missing | implement | old router exposes open API |
 | open | POST | `/api/open/import_data` | `open.importData` | `controllers/open.js` | external/open API | missing | missing | implement | old router exposes open API |
-| plugin | GET | `/api/plugin/advmock/case/list` | bundled plugin route | bundled advanced mock | advanced mock reducer | present | generated logic stub | implement | current Go contract includes bundled plugin route |
-| plugin | ANY | `/api/plugin/export/*` | dynamic plugin route | plugin registration | export plugin modules | not modeled | missing | p3-deferred-with-compatible-response | arbitrary plugin runtime is P3 |
+| plugin | GET | `/api/plugin/advmock/case/list` | bundled plugin route | bundled advanced mock | advanced mock reducer | present | implemented | implemented | current Go contract includes bundled plugin route; backed by `interface_case` lookup |
+| plugin | ANY | `/api/plugin/export/*` | dynamic plugin route | plugin registration | export plugin modules | not modeled | missing | removed-with-evidence | arbitrary Node plugin runtime is P3; client plugin examples register dynamic export routes, not static core routes |
+| plugin | ANY | `/api/plugin/import/*` | dynamic plugin route | plugin registration | import plugin modules | not modeled | missing | removed-with-evidence | arbitrary Node plugin runtime is P3; current Go core keeps explicit import paths only |

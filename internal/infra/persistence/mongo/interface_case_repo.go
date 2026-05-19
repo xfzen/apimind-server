@@ -86,6 +86,26 @@ func (r *InterfaceCaseRepository) ListByCollection(ctx context.Context, collecti
 	return list, nil
 }
 
+// ListByInterface returns cases tied to one interface.
+func (r *InterfaceCaseRepository) ListByInterface(ctx context.Context, interfaceID int64, projection bson.M) ([]domain.InterfaceCase, error) {
+	filter := bson.M{"interface_id": interfaceID}
+	opts := options.Find().SetSort(bson.D{{Key: "index", Value: 1}})
+	if len(projection) > 0 {
+		opts.SetProjection(projection)
+	}
+	cursor, err := r.coll.Find(ctx, filter, opts)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var list []domain.InterfaceCase
+	if err := cursor.All(ctx, &list); err != nil {
+		return nil, err
+	}
+	return list, nil
+}
+
 // SoftDelete removes a case.
 func (r *InterfaceCaseRepository) SoftDelete(ctx context.Context, id int64) error {
 	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
