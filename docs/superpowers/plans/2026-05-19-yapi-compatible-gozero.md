@@ -83,7 +83,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Generated: `api/internal/logic/**`
 - Generated: `api/internal/types/types.go`
 
-- [ ] **Step 1: Replace common response contract**
+- [x] **Step 1: Replace common response contract**
 
   In `docs/apis/common.api`, replace `BaseResp` with:
 
@@ -104,7 +104,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   type Empty {}
   ```
 
-- [ ] **Step 2: Normalize route paths before importing contracts**
+- [x] **Step 2: Normalize route paths before importing contracts**
 
   Use exactly one `/api` prefix rule. This plan uses root-level prefixing:
 
@@ -118,7 +118,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - Resolve existing `TODO` comments in `docs/apis/*.api` by reading old controllers and Web usage. If a field is intentionally deferred, replace `TODO` with an explicit P3 note or remove the field from P0/P1 contracts.
   - Keep binary endpoints such as avatar out of JSON-envelope validation or model them with a dedicated non-JSON route note.
 
-- [ ] **Step 3: Make `docs/apimind.api` the single goctl entry**
+- [x] **Step 3: Make `docs/apimind.api` the single goctl entry**
 
   Replace the current `/ping`-only contract with imports and `/api` prefix. Do not leave `/api` inside imported route paths after Step 2:
 
@@ -145,7 +145,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   If goctl rejects imported service fragments, inline the service route blocks into `docs/apimind.api` while leaving type definitions in imported files.
 
-- [ ] **Step 4: Verify individual contracts and regenerate route code**
+- [x] **Step 4: Verify individual contracts and regenerate route code**
 
   Run:
 
@@ -158,7 +158,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: no `duplicate path expression`, no `multiple service names`, and no `missing service`; `api/internal/handler/routes.go` contains `rest.WithPrefix("/api")` plus generated paths such as `/user/status`, `/group/list`, `/project/list`, `/log/list`, and `/interface/list_menu`. It must not contain `/api/api/`.
 
-- [ ] **Step 5: Commit contract baseline**
+- [x] **Step 5: Commit contract baseline**
 
   Run:
 
@@ -183,7 +183,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Create: `pkg/yapi/timeutil/timeutil.go`
 - Modify: `go.mod`
 
-- [ ] **Step 1: Write response tests**
+- [x] **Step 1: Write response tests**
 
   Create `pkg/yapi/response/response_test.go`:
 
@@ -210,7 +210,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 2: Implement response envelope**
+- [x] **Step 2: Implement response envelope**
 
   Create `pkg/yapi/response/response.go`:
 
@@ -232,7 +232,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 3: Write password tests**
+- [x] **Step 3: Write password tests**
 
   Create `pkg/yapi/password/password_test.go`:
 
@@ -260,7 +260,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 4: Implement password hashing**
+- [x] **Step 4: Implement password hashing**
 
   Create `pkg/yapi/password/password.go`:
 
@@ -292,7 +292,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 5: Write and implement session tests**
+- [x] **Step 5: Write and implement session tests**
 
   Add `github.com/golang-jwt/jwt/v4` as a direct dependency if it is still indirect, then create session tests for `_yapi_token` and `_yapi_uid`.
 
@@ -305,7 +305,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: `uid == 11`; changing the passsalt fails verification.
 
-- [ ] **Step 6: Run core package tests**
+- [x] **Step 6: Run core package tests**
 
   Run:
 
@@ -316,7 +316,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: all tests pass.
 
-- [ ] **Step 7: Commit core packages**
+- [x] **Step 7: Commit core packages**
 
   ```bash
   git add go.mod go.sum pkg/yapi

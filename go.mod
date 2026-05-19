@@ -4,7 +4,10 @@ go 1.24.2
 
 require github.com/zeromicro/go-zero v1.9.2
 
-require go.mongodb.org/mongo-driver v1.16.0
+require (
+	github.com/golang-jwt/jwt/v4 v4.5.2
+	go.mongodb.org/mongo-driver v1.16.0
+)
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
@@ -13,7 +16,6 @@ require (
 	github.com/fatih/color v1.18.0 // indirect
 	github.com/go-logr/logr v1.4.2 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
-	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/grafana/pyroscope-go v1.2.7 // indirect
