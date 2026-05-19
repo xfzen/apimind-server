@@ -3,6 +3,8 @@ package svc
 import (
 	"apimind/config"
 	persist "apimind/internal/infra/persistence/mongo"
+	mockruntime "apimind/internal/mock"
+	colsvc "apimind/internal/service/col"
 	groupsvc "apimind/internal/service/group"
 	ifacesvc "apimind/internal/service/interface"
 	projectsvc "apimind/internal/service/project"
@@ -26,12 +28,17 @@ type ServiceContext struct {
 	Projects         *persist.ProjectRepository
 	Interfaces       *persist.InterfaceRepository
 	Categories       *persist.InterfaceCategoryRepository
+	Collections      *persist.InterfaceCollectionRepository
+	Cases            *persist.InterfaceCaseRepository
+	Tokens           *persist.TokenRepository
 	Logs             *persist.LogRepository
+	MockServer       *mockruntime.Dependencies
 	Sessions         *yapisession.Codec
 	UserService      *usersvc.Service
 	GroupService     *groupsvc.Service
 	ProjectService   *projectsvc.Service
 	InterfaceService *ifacesvc.Service
+	ColService       *colsvc.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -76,6 +83,21 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize interface category repository: %v", err))
 	}
+	collectionRepo, err := persist.NewInterfaceCollectionRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize interface collection repository: %v", err))
+	}
+	caseRepo, err := persist.NewInterfaceCaseRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize interface case repository: %v", err))
+	}
+	tokenRepo, err := persist.NewTokenRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize token repository: %v", err))
+	}
 	sessionCodec := yapisession.NewCodec(30 * 24 * time.Hour)
 	userService := &usersvc.Service{
 		Users:           userRepo,
@@ -87,6 +109,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	groupService := &groupsvc.Service{Groups: groupRepo}
 	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Interfaces: interfaceRepo}
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
+	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
+	mockDeps := &mockruntime.Dependencies{
+		Projects:   projectRepo,
+		Interfaces: interfaceRepo,
+	}
 	return &ServiceContext{
 		Config:           c,
 		MongoClient:      client,
@@ -97,11 +124,16 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Projects:         projectRepo,
 		Interfaces:       interfaceRepo,
 		Categories:       categoryRepo,
+		Collections:      collectionRepo,
+		Cases:            caseRepo,
+		Tokens:           tokenRepo,
 		Logs:             logRepo,
+		MockServer:       mockDeps,
 		Sessions:         sessionCodec,
 		UserService:      userService,
 		GroupService:     groupService,
 		ProjectService:   projectService,
 		InterfaceService: interfaceService,
+		ColService:       colService,
 	}
 }

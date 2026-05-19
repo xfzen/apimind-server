@@ -854,7 +854,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Modify: `internal/service/col/service.go`
 - Modify: generated logic files for `col/run_script`, `col/run_auto_test`, and case routes.
 
-- [ ] **Step 1: Define mock pipeline types**
+- [x] **Step 1: Define mock pipeline types**
 
   Create `internal/mock/hooks.go`:
 
@@ -884,7 +884,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 2: Write mock HTTP tests first**
+- [x] **Step 2: Write mock HTTP tests first**
 
   In `internal/mock/server_test.go`, create fixtures for:
 
@@ -898,7 +898,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - multiple matched APIs old error body;
   - CORS `OPTIONS` preflight.
 
-- [ ] **Step 3: Implement mock server**
+- [x] **Step 3: Implement mock server**
 
   Required public constructor:
 
@@ -908,11 +908,11 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   `api/apimind.go` must mount this handler before or alongside go-zero routes so `/mock/*` is not wrapped in `errcode/errmsg/data` on success.
 
-- [ ] **Step 4: Implement strict validator**
+- [x] **Step 4: Implement strict validator**
 
   `internal/mock/validator.go` must validate required query/form/body fields and JSON schema. It returns old YApi error envelopes on validation failure, while successful mock responses stay raw.
 
-- [ ] **Step 5: Implement collection runner**
+- [x] **Step 5: Implement collection runner**
 
   `internal/mock/runner.go` and `internal/service/col/service.go` must support server-side `run_auto_test` and `col/run_script` using `pkg/yapi/mockclient`.
 
@@ -932,7 +932,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   }
   ```
 
-- [ ] **Step 6: Run P2 integration tests**
+- [x] **Step 6: Run P2 integration tests**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
@@ -941,7 +941,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: mock server and collection runner tests pass.
 
-- [ ] **Step 7: Compose smoke for mock route**
+- [x] **Step 7: Compose smoke for mock route**
 
   Start dev stack and call one seeded mock route:
 
@@ -953,7 +953,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: response is the mock body, not a YApi envelope, unless the route intentionally returns an old error body.
 
-- [ ] **Step 8: Commit P2 server**
+- [x] **Step 8: Commit P2 server**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind

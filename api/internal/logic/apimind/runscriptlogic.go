@@ -25,7 +25,10 @@ func NewRunScriptLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RunScri
 }
 
 func (l *RunScriptLogic) RunScript(req *types.RunScriptReq) (resp *types.YapiResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	data, err := l.svcCtx.ColService.RunScript(l.ctx, req.Response, req.Records, req.Script, req.Params, req.ColId, req.InterfaceId)
+	if err != nil {
+		return &types.YapiResp{Errcode: 400, Errmsg: err.Error(), Data: nil}, nil
+	}
+	out := okResp(data)
+	return &out, nil
 }
