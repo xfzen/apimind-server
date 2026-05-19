@@ -4,6 +4,8 @@
 
 **Goal:** Complete the Go/go-zero implementation for the original YApi API surface used by bundled YApi Web, open API callers, mock/test runner flows, and the original MongoDB data model, excluding only explicitly documented P3 features.
 
+**Execution status (2026-05-19):** Implemented and committed through `6712963 feat: complete bundled yapi plugin compatibility`. Completed route families include user, group/project, collection/case, interface helpers/import/schema/swagger, search/follow/log, open API baseline, test utility routes, LDAP disabled response, and bundled `plugin/advmock/case/list`. Verified with `go test ./...`, `make api-generate` with no drift, and `make verify APIMIND_API_PORT=8889 YAPI_WEB_PORT=4001`. Remaining P3 scope is limited to real LDAP binding, arbitrary old Node plugin runtime/export/import routes, WebSocket conflict collaboration, and deeper OpenAPI `import_data` plugin-specific import parsing.
+
 **Architecture:** Use `apimind/js-server/router.js` plus `apimind/js-server/controllers/*.js` as the route and behavior source of truth. Use `yapi/client/**` and `apimind/js-client/**` only to identify Web-critical flows, not to remove API routes. Keep go-zero contracts in `apimind/docs/apis/*.api`, generated output in `apimind/api`, business behavior in `apimind/internal/service/*`, repositories in `apimind/internal/infra/persistence/mongo`, and reusable YApi compatibility code in `apimind/pkg/yapi/*`.
 
 **Tech Stack:** Go 1.24, go-zero 1.9, MongoDB Go driver, existing `pkg/yapi/*` compatibility packages, original YApi Web client, Docker Compose dev stack.
