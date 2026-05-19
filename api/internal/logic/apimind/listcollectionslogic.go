@@ -25,7 +25,14 @@ func NewListCollectionsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *L
 }
 
 func (l *ListCollectionsLogic) ListCollections(req *types.ColListReq) (resp *types.ColListResp, err error) {
-	// todo: add your logic here and delete this line
+	cols, err := l.svcCtx.Collections.ListByProject(l.ctx, req.ProjectId, nil)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	data := make([]types.ColLite, 0, len(cols))
+	for _, col := range cols {
+		data = append(data, colLite(col))
+	}
+	return &types.ColListResp{YapiResp: okResp(data), Data: data}, nil
 }

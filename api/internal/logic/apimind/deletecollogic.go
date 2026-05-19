@@ -25,7 +25,16 @@ func NewDeleteColLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteC
 }
 
 func (l *DeleteColLogic) DeleteCol(req *types.DelColReq) (resp *types.YapiResp, err error) {
-	// todo: add your logic here and delete this line
+	if req.ColId <= 0 {
+		return &types.YapiResp{Errcode: 400, Errmsg: "colId不能为空", Data: nil}, nil
+	}
+	if err := l.svcCtx.Cases.SoftDeleteByCollection(l.ctx, req.ColId); err != nil {
+		return nil, err
+	}
+	if err := l.svcCtx.Collections.SoftDelete(l.ctx, req.ColId); err != nil {
+		return nil, err
+	}
 
-	return
+	out := okResp(true)
+	return &out, nil
 }

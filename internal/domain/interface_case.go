@@ -26,6 +26,7 @@ type InterfaceCase struct {
 	ReqParams     []CaseKeyValue `bson:"req_params,omitempty" json:"req_params,omitempty"`
 	ReqHeaders    []CaseKeyValue `bson:"req_headers,omitempty" json:"req_headers,omitempty"`
 	ReqQuery      []CaseKeyValue `bson:"req_query,omitempty" json:"req_query,omitempty"`
+	ReqBodyType   string         `bson:"req_body_type,omitempty" json:"req_body_type,omitempty"`
 	ReqBodyForm   []CaseKeyValue `bson:"req_body_form,omitempty" json:"req_body_form,omitempty"`
 	ReqBodyOther  string         `bson:"req_body_other,omitempty" json:"req_body_other,omitempty"`
 	TestResBody   string         `bson:"test_res_body,omitempty" json:"test_res_body,omitempty"`

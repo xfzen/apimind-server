@@ -25,7 +25,14 @@ func NewListCasesByVarParamsLogic(ctx context.Context, svcCtx *svc.ServiceContex
 }
 
 func (l *ListCasesByVarParamsLogic) ListCasesByVarParams(req *types.CaseListByVarParamsReq) (resp *types.CaseListByVarParamsResp, err error) {
-	// todo: add your logic here and delete this line
+	cases, err := l.svcCtx.Cases.ListByCollection(l.ctx, req.ColId, nil)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	data := make([]types.CaseLite, 0, len(cases))
+	for _, item := range cases {
+		data = append(data, caseLite(item))
+	}
+	return &types.CaseListByVarParamsResp{YapiResp: okResp(data), Data: data}, nil
 }

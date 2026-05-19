@@ -25,7 +25,16 @@ func NewUpdateColIndexLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Up
 }
 
 func (l *UpdateColIndexLogic) UpdateColIndex(req *types.ColReorderReq) (resp *types.YapiResp, err error) {
-	// todo: add your logic here and delete this line
+	items, err := parseReorderData(req.Data)
+	if err != nil {
+		return &types.YapiResp{Errcode: 400, Errmsg: err.Error(), Data: nil}, nil
+	}
+	for _, item := range items {
+		if err := l.svcCtx.Collections.UpdateIndex(l.ctx, item.ID, item.Index); err != nil {
+			return nil, err
+		}
+	}
 
-	return
+	out := okResp(true)
+	return &out, nil
 }

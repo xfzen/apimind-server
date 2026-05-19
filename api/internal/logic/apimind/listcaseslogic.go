@@ -25,7 +25,14 @@ func NewListCasesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListCas
 }
 
 func (l *ListCasesLogic) ListCases(req *types.CaseListReq) (resp *types.CaseListResp, err error) {
-	// todo: add your logic here and delete this line
+	cases, err := l.svcCtx.Cases.ListByCollection(l.ctx, req.ColId, nil)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	data := make([]types.CaseLite, 0, len(cases))
+	for _, item := range cases {
+		data = append(data, caseLite(item))
+	}
+	return &types.CaseListResp{YapiResp: okResp(data), Data: data}, nil
 }

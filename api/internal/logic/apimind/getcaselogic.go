@@ -25,7 +25,14 @@ func NewGetCaseLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetCaseLo
 }
 
 func (l *GetCaseLogic) GetCase(req *types.CaseGetReq) (resp *types.CaseGetResp, err error) {
-	// todo: add your logic here and delete this line
+	item, err := l.svcCtx.Cases.Get(l.ctx, req.Caseid)
+	if err != nil {
+		return nil, err
+	}
+	if item == nil {
+		return &types.CaseGetResp{YapiResp: notFoundResp("用例不存在")}, nil
+	}
 
-	return
+	data := caseLite(*item)
+	return &types.CaseGetResp{YapiResp: okResp(data), Data: data}, nil
 }

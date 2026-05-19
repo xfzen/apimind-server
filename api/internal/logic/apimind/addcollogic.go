@@ -2,9 +2,12 @@ package apimind
 
 import (
 	"context"
+	"strings"
+	"time"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/internal/domain"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -25,7 +28,22 @@ func NewAddColLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddColLogi
 }
 
 func (l *AddColLogic) AddCol(req *types.AddColReq) (resp *types.YapiResp, err error) {
-	// todo: add your logic here and delete this line
+	if req.ProjectId <= 0 || strings.TrimSpace(req.Name) == "" {
+		return &types.YapiResp{Errcode: 400, Errmsg: "请求参数不完整", Data: nil}, nil
+	}
 
-	return
+	now := time.Now().Unix()
+	col := &domain.InterfaceCollection{
+		Name:      strings.TrimSpace(req.Name),
+		ProjectID: req.ProjectId,
+		Desc:      req.Desc,
+		AddTime:   now,
+		UpTime:    now,
+	}
+	if err := l.svcCtx.Collections.Create(l.ctx, col); err != nil {
+		return nil, err
+	}
+
+	out := okResp(colLite(*col))
+	return &out, nil
 }
