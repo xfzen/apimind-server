@@ -14,7 +14,7 @@ This is a runtime confidence check. It complements `make verify`, but does not r
 
 ## Current Baseline
 
-- Root `make dev` starts `mongo`, `apimind`, and `yapi` with Docker Compose.
+- Root `make dev` starts `mongo` and `apimind` with Docker Compose; YApi Web is started locally with `make web-dev`.
 - Root `make verify` validates Compose config and runs `cd apimind && go test ./...`.
 - `apimind/etc/apimind.docker.yaml` enables the default development account:
   - username/email: `admin`
@@ -29,9 +29,10 @@ This is a runtime confidence check. It complements `make verify`, but does not r
 1. Stack readiness:
    - `docker compose config`
    - `make dev`
+   - `make web-dev`
    - `docker compose ps`
    - backend accepts HTTP on `APIMIND_API_PORT`
-   - Web accepts HTTP on `YAPI_WEB_PORT`
+   - local YApi Web accepts HTTP on `YAPI_WEB_PORT`
 
 2. Session and Web bootstrap API:
    - `GET /api/user/status` before login returns YApi-shaped JSON and does not 404.

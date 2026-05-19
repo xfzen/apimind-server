@@ -1,12 +1,14 @@
 # YApi Web Dependency Modernization Implementation Plan
 
+> **2026-05-20 update:** YApi Web development now runs on the host with `make web-dev`. Docker Compose is reserved for MongoDB and apimind. Historical commands in this plan that reference `apimind-yapi-web-dev` are superseded by the local dev workflow unless explicitly called out as old evidence.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Modernize the bundled YApi Web dependencies in small, verified steps while continuing to maintain the existing YApi Web codebase instead of rebuilding `webui`.
 
 **Architecture:** Keep YApi Web as the maintained frontend and isolate dependency upgrades behind thin compatibility wrappers where old class components or old APIs still exist. Stabilize the build toolchain before broad library upgrades, and protect each upgrade with live smoke coverage for login, project, interface edit/save, mock server, and mock client/test collection flows.
 
-**Tech Stack:** YApi Web, React 16 initially, antd 3 initially, Vite 5, npm lockfile, `@toast-ui/editor`, Docker Compose dev stack, apimind Go/go-zero backend, MongoDB.
+**Tech Stack:** YApi Web, React 16 initially, antd 3 initially, Vite 5, npm lockfile, `@toast-ui/editor`, local host YApi Web dev server, Docker Compose for MongoDB and apimind, apimind Go/go-zero backend, MongoDB.
 
 ---
 
@@ -16,7 +18,7 @@ Included:
 
 - Replace the temporary empty TUI editor shim with the official `@toast-ui/editor` package.
 - Make `make dev`, `npm run dev`, Vite HMR, and a repository-approved `npm run build` path reliable for YApi Web.
-- Improve Docker-based developer experience so package-lock changes are detected automatically and normal source edits hot-reload without rebuilding images.
+- Improve developer experience so package-lock changes are handled by local `npm ci` and normal source edits hot-reload through local Vite without rebuilding images.
 - Add a frontend smoke harness that covers the current YApi Web critical flows.
 - Create a dependency inventory with upgrade waves and decision gates.
 - Upgrade low-risk runtime packages first, then medium-risk frontend utility packages, then React/antd only after compatibility evidence exists.
@@ -31,12 +33,12 @@ Out of scope:
 
 ## Current Baseline
 
-- Current runtime frontend is the `yapi` submodule, mounted by `docker-compose.yml` into `/workspace/yapi`.
+- Current runtime frontend is the `yapi` submodule, developed locally with `make web-dev`.
 - Current root status may show `m yapi` because YApi Web changes live inside the submodule.
 - The old YApi editor implementation came from vendored `common/tui-editor/dist/tui-editor-Editor-all.min.js`.
 - The temporary `client/shims/tui-editor.js` empty class breaks interface save because `InterfaceEditForm` calls editor methods before posting `/api/interface/up`.
 - Dev server is the first supported path. Production build currently exposes old Vite/CJS interoperability risks from packages such as `json-schema-editor-visual`, `react-is`, `moment`, and antd 3 imports.
-- Current Docker Compose command installs dependencies only when `node_modules/.bin` is missing. After dependency changes, the named `node_modules` volume can become stale unless the container installs again or the volume is reset.
+- Current Docker Compose stack intentionally runs only MongoDB and apimind. YApi dependencies are installed on the host with `make yapi-install` or `npm ci` inside `yapi`.
 
 Baseline commands:
 
@@ -45,14 +47,14 @@ cd /Users/xguo/jsgroup/apimind-dev
 git status --short --branch
 git -C yapi status --short --branch
 docker compose ps
-docker logs --tail=120 apimind-yapi-web-dev
+npm --prefix yapi run smoke:dev
 ```
 
 Expected baseline:
 
 - Root status shows the parent repository branch.
 - `git -C yapi status` shows the active YApi submodule branch and pending YApi Web changes.
-- `apimind-yapi-web-dev` is running when live dev verification is needed.
+- `make web-dev` is running when live frontend verification is needed.
 
 ---
 
@@ -522,20 +524,20 @@ Verification and planning files:
 
   ```make
   dev: ## Start the Docker Compose development stack.
-  	APIMIND_API_PORT=$(APIMIND_API_PORT) APIMIND_MONGO_PORT=$(APIMIND_MONGO_PORT) YAPI_WEB_PORT=$(YAPI_WEB_PORT) $(COMPOSE) up -d --remove-orphans mongo apimind yapi
+    APIMIND_API_PORT=$(APIMIND_API_PORT) APIMIND_MONGO_PORT=$(APIMIND_MONGO_PORT) $(COMPOSE) up -d --remove-orphans mongo apimind
 
   dev-logs: ## Follow development logs with a bounded initial tail.
-  	$(COMPOSE) logs -f --tail=200 mongo apimind yapi
+    $(COMPOSE) logs -f --tail=200 mongo apimind
 
   yapi-dev-local: ## Run YApi Web on the host against local apimind.
-  	cd yapi && YAPI_API_TARGET=http://127.0.0.1:$(APIMIND_API_PORT) YAPI_WEB_PORT=$(YAPI_WEB_PORT) npm run dev
+    cd yapi && YAPI_API_TARGET=http://127.0.0.1:$(APIMIND_API_PORT) YAPI_WEB_PORT=$(YAPI_WEB_PORT) npm run dev
   ```
 
   Expected:
 
-  - `make dev` is the default Docker development entrypoint.
-  - `make dev-logs` is enough to follow HMR and backend logs.
-  - `make yapi-dev-local` remains available for host-only frontend debugging.
+  - `make dev` is the default Docker entrypoint for MongoDB and apimind only.
+  - `make dev-logs` follows backend and MongoDB logs.
+  - `make web-dev` or `make yapi-dev-local` starts YApi Web locally with Vite HMR.
 
 - [ ] **Step 4: Add a dev server smoke script**
 

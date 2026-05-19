@@ -17,35 +17,57 @@ Runbook: `yapi/scripts/smoke/editor-save-smoke.md`
 
 Result: pending manual browser verification. The module-level smoke has passed; this live runbook still needs an interactive browser pass before high-risk editor or React/antd upgrade waves.
 
-## Docker Dev And HMR Readiness
+## Local YApi Dev And HMR Readiness
 
 Command:
 
 ```bash
-APIMIND_API_PORT=8889 YAPI_WEB_PORT=4001 make dev
-cd yapi
+make dev APIMIND_API_PORT=8889 YAPI_WEB_PORT=4001
+make web-dev APIMIND_API_PORT=8889 YAPI_WEB_PORT=4001
+cd /Users/xguo/jsgroup/apimind-dev/yapi
 YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:dev
+curl -sS http://127.0.0.1:4001/api/user/status
 ```
 
 HMR check:
 
-```bash
-Apply a temporary `/* hmr-smoke */` comment to `yapi/client/styles/public-sass.scss`, then verify:
+Apply a temporary `/* hmr-smoke-local */` comment to `yapi/client/styles/public-sass.scss`, then verify:
 
 ```bash
-docker inspect -f '{{.State.StartedAt}}' apimind-yapi-web-dev
-curl -sS 'http://127.0.0.1:4001/client/styles/public-sass.scss' | rg 'hmr-smoke|updateStyle|sourceMappingURL'
+curl -sS 'http://127.0.0.1:4001/client/styles/public-sass.scss' | rg 'hmr-smoke-local|updateStyle|sourceMappingURL'
 git -C yapi diff -- client/styles/public-sass.scss
 ```
 
-Result: passed for dev server readiness. `npm ci` ran after the lockfile hash changed, `node_modules/.package-lock.hash` matches `package-lock.json`, `smoke:dev` passed, Vite served the changed Sass module with `import.meta.hot` and `updateStyle`, and the container `StartedAt` value stayed `2026-05-19T20:18:54.877467433Z`. With no attached browser WebSocket client, `docker logs --since=10s` did not emit an `hmr update` line, so the evidence is the served transformed module plus unchanged container start time.
+Result: passed. This supersedes the older Docker Web dev path. `make dev` now starts only MongoDB and apimind, `make web-dev` starts YApi Web locally with Vite on `127.0.0.1:4001`, and `docker compose ps` lists only `mongo` and `apimind`. The dev smoke passed, `/api/user/status` returned the backend unauthenticated response `{"errcode":40011,...}`, and the temporary Sass edit was served as a Vite hot module containing `updateStyle`.
+
+## Vite Build Stabilization
+
+Command:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+```
+
+Result: passed. Build output was written under `/tmp/yapi-vite-build`.
+
+Compatibility decisions:
+
+- Upgraded `json-schema-editor-visual` from `1.0.23` to `1.1.1`.
+- Evaluated `json-schema-editor-visual@2.0.0`, but did not keep it because it introduces nested `antd@4.24.16` while its own code still imports the removed `Icon` API.
+- Upgraded `antd` within the current major line from `3.2.2` to `3.26.20`.
+- Evaluated antd4 feasibility. It requires React `>=16.9.0`, which the lockfile can satisfy with React `16.14.0`, but YApi Web still uses antd3 APIs such as `Form.create`, `Icon type`, and `LocaleProvider`; antd4 should be handled as a separate UI migration gate rather than a build stabilization patch.
+- Upgraded `react-redux` from `5.1.2` to `6.0.1`, which is still compatible with React16.
+- Added explicit build interop for legacy mixed modules that still combine ESM imports with `module.exports`: `json-schema-editor-visual/package/*.js` and `exts/yapi-plugin-advanced-mock/AdvMock.js`.
+- Kept `react-is` and `moment` shims because React Redux and antd3 still import named exports from CommonJS packages during Rollup production build.
 
 ## Existing YApi AVA Test Baseline
 
 Command:
 
 ```bash
-docker exec apimind-yapi-web-dev npm test
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+npm test
 ```
 
 Result: failed before running assertions. AVA loads `babel-core@6.26.3`, while the current Babel 7 plugins require `@babel/core` version `^7.0.0-0`; the error is `Requires Babel "^7.0.0-0", but was loaded with "6.26.3"`. This is an existing test-toolchain compatibility issue and is not fixed by the dev/HMR smoke work.
