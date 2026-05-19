@@ -3,8 +3,10 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net/http"
 
 	"apimind/api/internal/handler"
+	apimindhandler "apimind/api/internal/handler/apimind"
 	"apimind/api/internal/svc"
 	"apimind/config"
 	mockruntime "apimind/internal/mock"
@@ -26,8 +28,46 @@ func main() {
 
 	ctx := svc.NewServiceContext(c)
 	mockruntime.RegisterRoutes(server, mockruntime.NewServer(*ctx.MockServer))
+	addManualCompatRoutes(server)
+	server.AddRoute(rest.Route{
+		Method:  http.MethodGet,
+		Path:    "/api/interface/solve_conflict",
+		Handler: apimindhandler.SolveConflictHandler(ctx),
+	})
 	handler.RegisterHandlers(server, ctx)
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()
+}
+
+func addManualCompatRoutes(server *rest.Server) {
+	for _, method := range []string{
+		http.MethodGet,
+		http.MethodPost,
+		http.MethodPut,
+		http.MethodDelete,
+		http.MethodPatch,
+		http.MethodOptions,
+		http.MethodHead,
+	} {
+		server.AddRoute(rest.Route{
+			Method:  method,
+			Path:    "/api/user/login_by_token",
+			Handler: apimindhandler.LoginByTokenCompatHandler(),
+		})
+	}
+	for _, method := range []string{
+		http.MethodGet,
+		http.MethodPut,
+		http.MethodDelete,
+		http.MethodPatch,
+		http.MethodOptions,
+		http.MethodHead,
+	} {
+		server.AddRoute(rest.Route{
+			Method:  method,
+			Path:    "/api/user/login_by_ldap",
+			Handler: apimindhandler.LoginByLdapCompatHandler(),
+		})
+	}
 }

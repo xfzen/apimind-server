@@ -2,10 +2,10 @@ package apimind
 
 import (
 	"context"
+	"sort"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
-	"apimind/internal/domain"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -33,47 +33,24 @@ func (l *ListCasesLogic) ListCases(req *types.CaseListReq) (resp *types.CaseList
 
 	data := make([]types.CaseLite, 0, len(cases))
 	for _, item := range cases {
-		caseItem := caseLite(item)
-		if iface, err := l.svcCtx.Interfaces.Get(l.ctx, item.InterfaceID); err == nil && iface != nil {
-			caseItem.Method = iface.Method
-			caseItem.Title = iface.Title
-			caseItem.ReqBodyType = iface.ReqBodyType
-			caseItem.ResBodyType = iface.ResBodyType
-			caseItem.ReqHeaders = mergeCaseHeaders(iface.ReqHeaders, caseItem.ReqHeaders)
-			if project, err := l.svcCtx.Projects.Get(l.ctx, iface.ProjectID); err == nil && project != nil {
-				caseItem.Path = project.BasePath + iface.Path
-			} else {
-				caseItem.Path = iface.Path
-			}
+		iface, err := l.svcCtx.Interfaces.Get(l.ctx, item.InterfaceID)
+		if err != nil {
+			return nil, err
 		}
-		data = append(data, caseItem)
+		if iface == nil {
+			_ = l.svcCtx.Cases.SoftDelete(l.ctx, item.ID)
+			continue
+		}
+		project, err := l.svcCtx.Projects.Get(l.ctx, iface.ProjectID)
+		if err != nil {
+			return nil, err
+		}
+		data = append(data, enrichCaseWithInterface(item, iface, project))
 	}
+	sort.SliceStable(data, func(i, j int) bool { return data[i].Index < data[j].Index })
 	colData := types.ColLite{}
 	if col, err := l.svcCtx.Collections.Get(l.ctx, req.ColId); err == nil && col != nil {
 		colData = colLite(*col)
 	}
 	return &types.CaseListResp{YapiResp: okResp(data), Data: data, ColData: colData}, nil
-}
-
-func mergeCaseHeaders(defaults []domain.InterfaceKeyValue, current []types.CaseKeyValue) []types.CaseKeyValue {
-	if len(defaults) == 0 {
-		return current
-	}
-	byName := make(map[string]types.CaseKeyValue, len(current))
-	for _, item := range current {
-		byName[item.Name] = item
-	}
-	out := make([]types.CaseKeyValue, 0, len(defaults))
-	for _, item := range defaults {
-		if existing, ok := byName[item.Name]; ok {
-			out = append(out, existing)
-			continue
-		}
-		enable := true
-		if item.Enable != nil {
-			enable = *item.Enable
-		}
-		out = append(out, types.CaseKeyValue{Name: item.Name, Value: item.Value, Enable: enable})
-	}
-	return out
 }

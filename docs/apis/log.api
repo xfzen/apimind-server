@@ -44,5 +44,5 @@ type ListByUpdateReq {
 
 type ListByUpdateResp {
   YapiResp
-  data []LogItem
+  data []LogItem `json:"data"`
 }

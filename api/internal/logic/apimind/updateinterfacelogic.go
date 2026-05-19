@@ -34,15 +34,20 @@ func (l *UpdateInterfaceLogic) UpdateInterface(req *types.InterfaceUpdateReq) (r
 	if resBody == "" {
 		resBody = req.ResBodyLegacy
 	}
+	fields := interfaceUpdateFields(req)
+	if req.Raw == "" {
+		fields = nil
+	}
 	code, msg, err := l.svcCtx.InterfaceService.Update(l.ctx, ifacesvc.UpdateInput{
-		ID:      req.Id,
-		Title:   req.Title,
-		Path:    req.Path,
-		Method:  req.Method,
-		CatID:   parseFlexibleInt64(req.Catid),
-		Desc:    req.Desc,
-		ReqBody: reqBody,
-		ResBody: resBody,
+		ID:           req.Id,
+		Title:        req.Title,
+		Path:         req.Path,
+		Method:       req.Method,
+		CatID:        parseFlexibleInt64(req.Catid),
+		Desc:         req.Desc,
+		ReqBodyOther: reqBody,
+		ResBody:      resBody,
+		Fields:       fields,
 	})
 	if err != nil {
 		return nil, err

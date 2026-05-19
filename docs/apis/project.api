@@ -56,8 +56,8 @@ type ProjectEnv {
 }
 
 type ProjectTag {
-	name  string
-	color string
+	name  string `json:"name"`
+	color string `json:"color"`
 }
 
 type ProjectListReq {
@@ -122,8 +122,8 @@ type UpdateProjectResp {
 }
 
 type UpdateEnvReq {
-	id  int64
-	env string // Compatibility note: JSON string
+	id  int64  `json:"id,optional" form:"id,optional"`
+	env string `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string
 }
 
 type UpdateEnvResp {
@@ -131,7 +131,7 @@ type UpdateEnvResp {
 }
 
 type GetEnvReq {
-	projectId int64 // query
+	projectId int64 `form:"project_id,optional"` // query
 }
 
 type GetEnvResp {
@@ -140,8 +140,8 @@ type GetEnvResp {
 }
 
 type UpsetProjectReq {
-	id     int64
-	avatar string // Compatibility note: file/url
+	id     int64  `json:"id,optional" form:"id,optional"`
+	avatar string `json:"avatar,optional" form:"avatar,optional"` // Compatibility note: file/url
 }
 
 type ProjectOpResp {
@@ -180,8 +180,8 @@ type UpdateTokenResp {
 }
 
 type CheckProjectNameReq {
-	name    string
-	groupId int64
+	name    string `form:"name,optional"`
+	groupId int64  `form:"group_id,optional"`
 }
 
 type CheckProjectNameResp {
@@ -189,7 +189,7 @@ type CheckProjectNameResp {
 }
 
 type SwaggerUrlReq {
-	url string // query: encoded
+	url string `form:"url,optional"` // query: encoded
 }
 
 type SwaggerUrlResp {
@@ -198,7 +198,7 @@ type SwaggerUrlResp {
 }
 
 type CopyProjectReq {
-	id int64
+	id int64 `json:"_id,optional" form:"_id,optional"`
 }
 
 type CopyProjectResp {
@@ -206,19 +206,24 @@ type CopyProjectResp {
 }
 
 type MemberOpReq {
-	id     int64 // project id
-	userId int64
-	role   string // for change role
+	id         int64   `json:"id,optional" form:"id,optional"` // project id
+	memberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
+	memberUids []int64 `json:"member_uids,optional"`
+	userId     int64   `json:"userId,optional" form:"userId,optional"`
+	role       string  `json:"role,optional" form:"role,optional"` // for change role
+	notice     bool    `json:"notice,optional" form:"notice,optional"`
 }
 
 type MemberListReq {
-	id int64 // project id
+	id int64 `form:"id,optional"` // project id
 }
 
 type MemberLite {
-	id       int64
-	username string
-	role     string
+	id          int64  `json:"uid"`
+	username    string `json:"username"`
+	email       string `json:"email,optional"`
+	role        string `json:"role"`
+	emailNotice bool   `json:"email_notice"`
 }
 
 type MemberListResp {
@@ -227,7 +232,7 @@ type MemberListResp {
 }
 
 type ProjectSearchReq {
-	q string // query keyword
+	q string `form:"q,optional"` // query keyword
 }
 
 type ProjectSearchResp {

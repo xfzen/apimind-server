@@ -23,6 +23,14 @@ func LoginByLdapHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
+			if resp.Errcode != 0 {
+				httpx.OkJsonCtx(r.Context(), w, types.YapiResp{
+					Errcode: resp.Errcode,
+					Errmsg:  resp.Errmsg,
+					Data:    nil,
+				})
+				return
+			}
 			httpx.OkJsonCtx(r.Context(), w, resp)
 		}
 	}

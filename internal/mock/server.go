@@ -25,6 +25,7 @@ type ProjectStore interface {
 
 type InterfaceStore interface {
 	FindByPath(ctx context.Context, projectID int64, path, method string, projection bson.M) ([]domain.Interface, error)
+	FindByQueryPath(ctx context.Context, projectID int64, path, method string) ([]domain.Interface, error)
 	ListByProject(ctx context.Context, projectID int64, projection bson.M) ([]domain.Interface, error)
 }
 
@@ -151,6 +152,26 @@ func (s *server) matchInterface(ctx context.Context, projectID int64, path, meth
 		return &exact[0], nil, nil
 	}
 
+	queryPathMatches, err := s.deps.Interfaces.FindByQueryPath(ctx, projectID, path, method)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(queryPathMatches) > 0 {
+		var matched []domain.Interface
+		for _, item := range queryPathMatches {
+			if queryPathParamsMatch(item.QueryPath.Params, query) {
+				matched = append(matched, item)
+			}
+		}
+		if len(matched) > 1 {
+			errResp := response.Error(405, "存在多个api，请检查数据库")
+			return nil, &errResp, nil
+		}
+		if len(matched) == 1 {
+			return &matched[0], nil, nil
+		}
+	}
+
 	list, err := s.deps.Interfaces.ListByProject(ctx, projectID, nil)
 	if err != nil {
 		return nil, nil, err
@@ -184,6 +205,18 @@ func (s *server) matchInterface(ctx context.Context, projectID int64, path, meth
 	}
 	errResp := response.Error(404, fmt.Sprintf("不存在的api, 当前请求path为 %s， 请求方法为 %s ，请确认是否定义此请求。", path, method))
 	return nil, &errResp, nil
+}
+
+func queryPathParamsMatch(params []domain.InterfaceQueryParam, query map[string]string) bool {
+	if len(params) == 0 {
+		return false
+	}
+	for _, item := range params {
+		if query[item.Name] != item.Value {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *server) runProjectScript(ctx context.Context, script string, mc *Context, req requestData) error {

@@ -25,7 +25,9 @@ func NewCheckLoginStateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *C
 }
 
 func (l *CheckLoginStateLogic) CheckLoginState(req *types.Empty) (resp *types.UserStatusResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.UserStatusResp{
+		YapiResp:    types.YapiResp{Errcode: 40011, Errmsg: "请登录...", Data: nil},
+		CanRegister: l.svcCtx.Config.Yapi.RegisterEnabled,
+		Ladp:        l.svcCtx.Config.Yapi.LDAPEnabled,
+	}, nil
 }

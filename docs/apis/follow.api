@@ -5,22 +5,22 @@ import "common.api"
 // Compatibility note: FollowItem fields from server
 
 type FollowItem {
-  id        int64
-  projectId int64
-  name      string
+  id        int64  `json:"_id"`
+  projectId int64  `json:"projectid"`
+  name      string `json:"name"`
 }
 
 type FollowListReq {
-  uid int64 // query
+  uid int64 `form:"uid,optional"` // query
 }
 
 type FollowListResp {
   YapiResp
-  data []FollowItem
+  data []FollowItem `json:"data"`
 }
 
 type FollowOpReq {
-  projectId int64
+  projectId int64 `json:"projectid,optional" form:"projectid,optional"`
   uid       int64 `json:"uid,optional" form:"uid,optional"`
 }
 

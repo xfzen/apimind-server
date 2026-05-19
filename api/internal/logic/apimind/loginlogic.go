@@ -25,7 +25,5 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 }
 
 func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	return &types.LoginResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "login uses custom cookie handler", Data: nil}}, nil
 }

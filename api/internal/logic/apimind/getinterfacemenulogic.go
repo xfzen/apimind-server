@@ -36,9 +36,12 @@ func (l *GetInterfaceMenuLogic) GetInterfaceMenu(req *types.InterfaceMenuReq) (r
 	data := make([]types.InterfaceMenuItem, 0, len(menu))
 	for _, item := range menu {
 		data = append(data, types.InterfaceMenuItem{
-			Id:   item.Category.ID,
-			Name: item.Category.Name,
-			List: interfaceList(item.Interfaces),
+			Id:        item.Category.ID,
+			Name:      item.Category.Name,
+			Desc:      item.Category.Desc,
+			ProjectId: item.Category.ProjectID,
+			Index:     item.Category.Index,
+			List:      interfaceList(item.Interfaces),
 		})
 	}
 	return &types.InterfaceMenuResp{YapiResp: okResp(data), Data: data}, nil

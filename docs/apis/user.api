@@ -8,6 +8,7 @@ import "common.api"
 
 // Basic user info inferred from client usage
 type UserInfo {
+  yapiId   int64  `json:"_id"` // YApi Web reads _id from /api/user/status
   id       int64  `json:"id"` // from server: _id
   uid      int64  `json:"uid"` // legacy field used by old YApi pages
   username string `json:"username"`
@@ -30,8 +31,8 @@ type LoginResp {
 }
 
 type LdapLoginReq {
-  username string
-  password string
+  email    string `json:"email,optional" form:"email,optional"`
+  password string `json:"password,optional" form:"password,optional"`
 }
 
 type RegisterReq {
@@ -70,44 +71,44 @@ type UserLite {
 }
 
 type UserListReq {
-  page  int64
-  limit int64
+  page  int64 `form:"page,optional"`
+  limit int64 `form:"limit,optional"`
 }
 
 type PageRespUserLite {
-  count int64
-  list  []UserLite
-  total int64 // count
+  count int64      `json:"count"`
+  list  []UserLite `json:"list"`
+  total int64      `json:"total"` // count
 }
 
 type UserListResp {
   YapiResp
-  data PageRespUserLite
+  data PageRespUserLite `json:"data"`
 }
 
 type UserFindReq {
-  id int64 // query
+  id int64 `form:"id,optional"` // query
 }
 
 type UserFindResp {
   YapiResp
-  data UserInfo
+  data UserInfo `json:"data"`
 }
 
 type UserSearchReq {
-  q string // query
+  q string `form:"q,optional"` // query
 }
 
 type UserSearchResp {
   YapiResp
-  data []UserLite
+  data []UserLite `json:"data"`
 }
 
 type UserUpdateReq {
-  uid      int64
-  username string // optional
-  email    string // optional
-  role     string // optional
+  uid      int64  `json:"uid,optional" form:"uid,optional"`
+  username string `json:"username,optional" form:"username,optional"`
+  email    string `json:"email,optional" form:"email,optional"`
+  role     string `json:"role,optional" form:"role,optional"`
 }
 
 type UserOpResp {
@@ -115,13 +116,13 @@ type UserOpResp {
 }
 
 type ChangePasswordReq {
-  uid         int64
-  password    string
+  uid         int64  `json:"uid,optional" form:"uid,optional"`
+  password    string `json:"password,optional" form:"password,optional"`
   oldPassword string `json:"old_password,optional" form:"old_password,optional"`
 }
 
 type UploadAvatarReq {
-  basecode string // base64 image
+  basecode string `json:"basecode,optional" form:"basecode,optional"` // base64 image
 }
 
 type AvatarReq {
@@ -129,11 +130,11 @@ type AvatarReq {
 }
 
 type UserProjectReq {
-  id   int64  // query
+  id   int64  `form:"id,optional"` // query
   Type string `form:"type,optional"` // query: group|project|interface
 }
 
 type UserProjectResp {
   YapiResp
-  data interface{}
+  data interface{} `json:"data"`
 }

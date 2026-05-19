@@ -38,9 +38,10 @@ type GroupGetResp {
 }
 
 type GroupMemberLite {
-  id       int64   // from server
-  username string
-  role     string
+  id       int64  `json:"uid"` // from server
+  username string `json:"username"`
+  email    string `json:"email,optional"`
+  role     string `json:"role"`
 }
 
 type GroupMemberListReq {
@@ -49,7 +50,7 @@ type GroupMemberListReq {
 
 type GroupMemberListResp {
   YapiResp
-  data []GroupMemberLite
+  data []GroupMemberLite `json:"data"`
 }
 
 type GroupListResp {
@@ -69,14 +70,20 @@ type GroupMyGroupResp {
 }
 
 type GroupMemberChangeReq {
-  groupId int64  `json:"groupId,optional" form:"groupId,optional"`
-  userId  int64  `json:"userId,optional" form:"userId,optional"`
-  role    string `json:"role,optional" form:"role,optional"`
+  id        int64  `json:"id,optional" form:"id,optional"`
+  memberUid int64  `json:"member_uid,optional" form:"member_uid,optional"`
+  groupId   int64  `json:"groupId,optional" form:"groupId,optional"`
+  userId    int64  `json:"userId,optional" form:"userId,optional"`
+  role      string `json:"role,optional" form:"role,optional"`
 }
 
 type GroupMemberReq {
-  groupId int64 `json:"groupId,optional" form:"groupId,optional"`
-  userId  int64 `json:"userId,optional" form:"userId,optional"`
+  id         int64   `json:"id,optional" form:"id,optional"`
+  memberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
+  memberUids []int64 `json:"member_uids,optional"`
+  groupId    int64   `json:"groupId,optional" form:"groupId,optional"`
+  userId     int64   `json:"userId,optional" form:"userId,optional"`
+  role       string  `json:"role,optional" form:"role,optional"`
 }
 
 type GroupChangeReq {

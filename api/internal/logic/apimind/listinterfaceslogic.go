@@ -37,10 +37,10 @@ func (l *ListInterfacesLogic) ListInterfaces(req *types.InterfaceListReq) (resp 
 	if projectID == 0 {
 		projectID = parseInt64String(req.ProjectIdLegacy)
 	}
-	list, total, err := l.svcCtx.InterfaceService.List(l.ctx, projectID, page, limit)
+	list, count, err := l.svcCtx.InterfaceService.List(l.ctx, projectID, page, limit, req.Status, req.Tag)
 	if err != nil {
 		return nil, err
 	}
-	data := types.PageRespInterfaceLite{List: interfaceList(list), Total: total}
+	data := types.PageRespInterfaceLite{List: interfaceList(list), Count: count, Total: pageTotal(count, limit)}
 	return &types.InterfaceListResp{YapiResp: okResp(data), Data: data}, nil
 }

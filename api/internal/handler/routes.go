@@ -214,6 +214,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.DeleteInterfaceCatHandler(serverCtx),
 			},
 			{
+				// 下载 cross-request 扩展
+				Method:  http.MethodGet,
+				Path:    "/interface/download_crx",
+				Handler: apimind.DownloadCrxHandler(serverCtx),
+			},
+			{
 				// 获取接口详情
 				Method:  http.MethodGet,
 				Path:    "/interface/get",

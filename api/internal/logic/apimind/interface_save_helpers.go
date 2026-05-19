@@ -1,6 +1,7 @@
 package apimind
 
 import (
+	"encoding/json"
 	"strings"
 	"time"
 
@@ -85,6 +86,76 @@ func interfaceSaveFields(req *types.InterfaceImportReq) bson.M {
 	}
 }
 
+func interfaceUpdateFields(req *types.InterfaceUpdateReq) bson.M {
+	keys := rawFieldSet(req.Raw)
+	fields := bson.M{}
+	if hasRaw(keys, "title") {
+		fields["title"] = strings.TrimSpace(req.Title)
+	}
+	if hasRaw(keys, "path") {
+		fields["path"] = strings.TrimSpace(req.Path)
+	}
+	if hasRaw(keys, "method") {
+		fields["method"] = strings.ToUpper(strings.TrimSpace(req.Method))
+	}
+	if hasRaw(keys, "catid") {
+		fields["catid"] = parseFlexibleInt64(req.Catid)
+	}
+	if hasRaw(keys, "desc") {
+		fields["desc"] = req.Desc
+	}
+	if hasRaw(keys, "markdown") {
+		fields["markdown"] = req.Markdown
+	}
+	if hasRaw(keys, "status") {
+		fields["status"] = req.Status
+	}
+	if hasRaw(keys, "req_query") {
+		fields["req_query"] = domainInterfaceKeyValues(req.ReqQuery)
+	}
+	if hasRaw(keys, "req_headers") {
+		fields["req_headers"] = domainInterfaceKeyValues(req.ReqHeaders)
+	}
+	if hasRaw(keys, "req_params") {
+		fields["req_params"] = domainInterfaceParams(req.ReqParams)
+	}
+	if hasRaw(keys, "req_body_type") {
+		fields["req_body_type"] = strings.ToLower(strings.TrimSpace(req.ReqBodyType))
+	}
+	if hasRaw(keys, "req_body_form") {
+		fields["req_body_form"] = domainInterfaceKeyValues(req.ReqBodyForm)
+	}
+	if hasRaw(keys, "req_body_other") {
+		fields["req_body_other"] = req.ReqBodyOther
+	} else if hasRaw(keys, "reqBody") {
+		fields["req_body_other"] = req.ReqBody
+	}
+	if hasRaw(keys, "req_body_is_json_schema") {
+		fields["req_body_is_json_schema"] = req.ReqBodyIsJsonSchema
+	}
+	if hasRaw(keys, "res_body_type") {
+		fields["res_body_type"] = strings.ToLower(strings.TrimSpace(req.ResBodyType))
+	}
+	if hasRaw(keys, "res_body") {
+		fields["res_body"] = req.ResBodyLegacy
+	} else if hasRaw(keys, "resBody") {
+		fields["res_body"] = req.ResBody
+	}
+	if hasRaw(keys, "res_body_is_json_schema") {
+		fields["res_body_is_json_schema"] = req.ResBodyIsJsonSchema
+	}
+	if hasRaw(keys, "api_opened") {
+		fields["api_opened"] = req.ApiOpened
+	}
+	if hasRaw(keys, "custom_field_value") {
+		fields["custom_field_value"] = req.CustomFieldValue
+	}
+	if hasRaw(keys, "tag") {
+		fields["tag"] = req.Tag
+	}
+	return fields
+}
+
 func interfaceFromSaveReq(req *types.InterfaceImportReq) domain.Interface {
 	fields := interfaceSaveFields(req)
 	now := time.Now().Unix()
@@ -114,4 +185,23 @@ func interfaceFromSaveReq(req *types.InterfaceImportReq) domain.Interface {
 		APIOpened:           req.ApiOpened,
 		Tag:                 req.Tag,
 	}
+}
+
+func rawFieldSet(raw string) map[string]bool {
+	fields := map[string]bool{}
+	if strings.TrimSpace(raw) == "" {
+		return fields
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &obj); err != nil {
+		return fields
+	}
+	for key := range obj {
+		fields[key] = true
+	}
+	return fields
+}
+
+func hasRaw(fields map[string]bool, key string) bool {
+	return fields[key]
 }

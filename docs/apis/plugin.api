@@ -7,17 +7,17 @@ import "common.api"
 
 
 type AdvMockCaseLite {
-  id          int64
-  interfaceId int64
-  name        string
-  desc        string
+  id          int64  `json:"_id"`
+  interfaceId int64  `json:"interface_id"`
+  name        string `json:"name"`
+  desc        string `json:"desc"`
 }
 
 type AdvMockCaseListReq {
-  interfaceId int64 // query
+  interfaceId int64 `form:"interface_id,optional"` // query
 }
 
 type AdvMockCaseListResp {
   YapiResp
-  data []AdvMockCaseLite
+  data []AdvMockCaseLite `json:"data"`
 }

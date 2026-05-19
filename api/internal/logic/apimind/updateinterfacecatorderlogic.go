@@ -25,7 +25,18 @@ func NewUpdateInterfaceCatOrderLogic(ctx context.Context, svcCtx *svc.ServiceCon
 }
 
 func (l *UpdateInterfaceCatOrderLogic) UpdateInterfaceCatOrder(req *types.ReorderReq) (resp *types.InterfaceOpResp, err error) {
-	// todo: add your logic here and delete this line
+	items, err := parseReorderData(req.Data)
+	if err != nil {
+		return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: err.Error(), Data: nil}}, nil
+	}
+	for _, item := range items {
+		if item.ID <= 0 {
+			continue
+		}
+		if err := l.svcCtx.InterfaceService.UpdateCategoryIndex(l.ctx, item.ID, item.Index); err != nil {
+			return nil, err
+		}
+	}
 
-	return
+	return &types.InterfaceOpResp{YapiResp: okResp("成功！")}, nil
 }

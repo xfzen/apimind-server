@@ -2,6 +2,7 @@ package apimind
 
 import (
 	"context"
+	"sort"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -29,6 +30,7 @@ func (l *ListCollectionsLogic) ListCollections(req *types.ColListReq) (resp *typ
 	if err != nil {
 		return nil, err
 	}
+	sort.SliceStable(cols, func(i, j int) bool { return cols[i].Index < cols[j].Index })
 
 	data := make([]types.ColLite, 0, len(cols))
 	for _, col := range cols {
@@ -37,6 +39,7 @@ func (l *ListCollectionsLogic) ListCollections(req *types.ColListReq) (resp *typ
 		if err != nil {
 			return nil, err
 		}
+		sort.SliceStable(cases, func(i, j int) bool { return cases[i].Index < cases[j].Index })
 		item.CaseList = make([]types.CaseLite, 0, len(cases))
 		for _, c := range cases {
 			caseItem := caseLite(c)

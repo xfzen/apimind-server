@@ -251,6 +251,10 @@ service apimind {
 	@handler GetInterface
 	get /interface/get (InterfaceGetReq) returns (InterfaceGetResp)
 
+	@doc "下载 cross-request 扩展"
+	@handler DownloadCrx
+	get /interface/download_crx (Empty) returns (Empty)
+
 	@doc "获取接口菜单树"
 	@handler GetInterfaceMenu
 	get /interface/list_menu (InterfaceMenuReq) returns (InterfaceMenuResp)

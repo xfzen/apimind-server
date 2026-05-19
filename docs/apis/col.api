@@ -12,7 +12,23 @@ type ColLite {
   addTime   int64      `json:"add_time"`
   upTime    int64      `json:"up_time"`
   index     int64      `json:"index"`
+  testReport string    `json:"test_report"`
+  checkHttpCodeIs200 bool `json:"checkHttpCodeIs200"`
+  checkResponseSchema bool `json:"checkResponseSchema"`
+  checkResponseField ColCheckResponseField `json:"checkResponseField"`
+  checkScript ColCheckScript `json:"checkScript"`
   caseList  []CaseLite `json:"caseList"`
+}
+
+type ColCheckResponseField {
+  name   string `json:"name"`
+  value  string `json:"value"`
+  enable bool   `json:"enable"`
+}
+
+type ColCheckScript {
+  content string `json:"content"`
+  enable  bool   `json:"enable"`
 }
 
 type CaseLite {
@@ -34,8 +50,13 @@ type CaseLite {
   reqBodyForm []CaseKeyValue `json:"req_body_form"`
   reqBodyOther string `json:"req_body_other"`
   resBodyType string `json:"res_body_type"`
+  resBody     string `json:"res_body"`
+  reqBodyIsJsonSchema bool `json:"req_body_is_json_schema"`
+  resBodyIsJsonSchema bool `json:"res_body_is_json_schema"`
+  interfaceUpTime int64 `json:"interface_up_time"`
   testStatus  string `json:"test_status"`
   testResBody string `json:"test_res_body"`
+  testResHeader interface{} `json:"test_res_header"`
   mockVerify  bool   `json:"mock_verify"`
   enableScript bool  `json:"enable_script"`
   testScript  string `json:"test_script"`
@@ -44,9 +65,13 @@ type CaseLite {
 }
 
 type CaseKeyValue {
-  name   string `json:"name"`
-  value  string `json:"value,optional"`
-  enable bool   `json:"enable,optional"`
+  name     string `json:"name"`
+  value    string `json:"value,optional"`
+  enable   bool   `json:"enable,optional"`
+  example  string `json:"example,optional"`
+  desc     string `json:"desc,optional"`
+  required string `json:"required,optional"`
+  typ      string `json:"type,optional"`
 }
 
 // Add/Update collection
@@ -158,14 +183,28 @@ type CaseEnvListReq {
   colId int64 `form:"col_id,optional"` // query
 }
 
-type EnvLite {
-  id   int64
-  name string
+type CaseProjectEnvGlobal {
+  name  string `json:"name"`
+  value string `json:"value"`
+}
+
+type CaseProjectEnvItem {
+  id     int64                  `json:"_id"`
+  name   string                 `json:"name"`
+  domain string                 `json:"domain"`
+  header []interface{}          `json:"header"`
+  global []CaseProjectEnvGlobal `json:"global"`
+}
+
+type CaseProjectEnv {
+  id   int64                `json:"_id"`
+  name string               `json:"name"`
+  env  []CaseProjectEnvItem `json:"env"`
 }
 
 type CaseEnvListResp {
   YapiResp
-  data []EnvLite `json:"data"`
+  data []CaseProjectEnv `json:"data"`
 }
 
 type CaseListByVarParamsReq {
@@ -174,5 +213,13 @@ type CaseListByVarParamsReq {
 
 type CaseListByVarParamsResp {
   YapiResp
-  data []CaseLite `json:"data"`
+  data []CaseVarParamLite `json:"data"`
+}
+
+type CaseVarParamLite {
+  id       int64       `json:"_id"`
+  casename string      `json:"casename"`
+  body     interface{} `json:"body"`
+  params   interface{} `json:"params"`
+  index    int64       `json:"index"`
 }

@@ -8,6 +8,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/config"
+	"apimind/internal/domain"
 	usersvc "apimind/internal/service/user"
 )
 
@@ -44,5 +45,24 @@ func TestCheckLoginStateUnauthenticatedYapiEnvelope(t *testing.T) {
 	}
 	if body["data"] != nil {
 		t.Fatalf("data=%v want nil", body["data"])
+	}
+}
+
+func TestUserInfoIncludesYApiStatusID(t *testing.T) {
+	info, ok := userInfo(&domain.User{ID: 12, Username: "admin", Email: "admin@example.com", Role: "admin", Type: "site"}).(interface {
+	})
+	if !ok {
+		t.Fatalf("unexpected userInfo type")
+	}
+	raw, err := json.Marshal(info)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(raw, &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["_id"] != float64(12) || body["id"] != float64(12) || body["uid"] != float64(12) {
+		t.Fatalf("status user ids not compatible: %v", body)
 	}
 }

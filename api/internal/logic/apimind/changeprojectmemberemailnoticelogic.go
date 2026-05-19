@@ -25,10 +25,21 @@ func NewChangeProjectMemberEmailNoticeLogic(ctx context.Context, svcCtx *svc.Ser
 }
 
 func (l *ChangeProjectMemberEmailNoticeLogic) ChangeProjectMemberEmailNotice(req *types.MemberOpReq) (resp *types.ProjectOpResp, err error) {
-	if req.Id <= 0 || req.UserId <= 0 {
+	memberUID := req.MemberUid
+	if memberUID == 0 {
+		memberUID = req.UserId
+	}
+	if req.Id <= 0 || memberUID <= 0 {
 		return &types.ProjectOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "请求参数不完整", Data: nil}}, nil
 	}
-	if err := l.svcCtx.Projects.ChangeMemberEmailNotice(l.ctx, req.Id, req.UserId, true); err != nil {
+	count, err := l.svcCtx.Projects.CountMemberOccurrences(l.ctx, req.Id, memberUID)
+	if err != nil {
+		return nil, err
+	}
+	if count == 0 {
+		return &types.ProjectOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "项目成员不存在", Data: nil}}, nil
+	}
+	if err := l.svcCtx.Projects.ChangeMemberEmailNotice(l.ctx, req.Id, memberUID, req.Notice); err != nil {
 		return nil, err
 	}
 	return &types.ProjectOpResp{YapiResp: okResp(true)}, nil

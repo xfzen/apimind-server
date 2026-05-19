@@ -54,6 +54,23 @@ func TestServerMockExtraInterpolation(t *testing.T) {
 	}
 }
 
+func TestServerQueryPathMatch(t *testing.T) {
+	h := testServer([]domain.Interface{{
+		ID:          1,
+		ProjectID:   11,
+		Method:      "GET",
+		Path:        "/echo?mode=ok",
+		QueryPath:   domain.InterfaceQueryPath{Path: "/echo", Params: []domain.InterfaceQueryParam{{Name: "mode", Value: "ok"}}},
+		ResBodyType: "json",
+		ResBody:     `{"mode":"${query.mode}"}`,
+	}})
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/mock/11/api/echo?mode=ok", nil))
+	if !strings.Contains(rr.Body.String(), `"mode":"ok"`) {
+		t.Fatalf("query_path match failed: %s", rr.Body.String())
+	}
+}
+
 func TestServerDynamicPath(t *testing.T) {
 	h := testServer([]domain.Interface{{
 		ID:          1,
@@ -179,6 +196,16 @@ func (s fakeInterfaceStore) FindByPath(ctx context.Context, projectID int64, pat
 	var out []domain.Interface
 	for _, item := range s.items {
 		if item.ProjectID == projectID && item.Path == path && strings.EqualFold(item.Method, method) {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s fakeInterfaceStore) FindByQueryPath(ctx context.Context, projectID int64, path, method string) ([]domain.Interface, error) {
+	var out []domain.Interface
+	for _, item := range s.items {
+		if item.ProjectID == projectID && item.QueryPath.Path == path && strings.EqualFold(item.Method, method) {
 			out = append(out, item)
 		}
 	}

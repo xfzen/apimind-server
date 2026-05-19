@@ -18,6 +18,7 @@ func userInfo(u *domain.User) any {
 		return nil
 	}
 	return types.UserInfo{
+		YapiId:   u.ID,
 		Id:       u.ID,
 		Uid:      u.ID,
 		Username: u.Username,

@@ -40,17 +40,33 @@ func (l *AddInterfaceLogic) AddInterface(req *types.InterfaceCreateReq) (resp *t
 		resBody = req.ResBodyLegacy
 	}
 	iface, code, msg, err := l.svcCtx.InterfaceService.Add(l.ctx, ifacesvc.AddInput{
-		ProjectID: projectID,
-		Title:     req.Title,
-		Path:      req.Path,
-		Method:    req.Method,
-		CatID:     catID,
-		Desc:      req.Desc,
-		ReqBody:   reqBody,
-		ResBody:   resBody,
+		ProjectID:           projectID,
+		Title:               req.Title,
+		Path:                req.Path,
+		Method:              req.Method,
+		CatID:               catID,
+		Desc:                req.Desc,
+		Markdown:            req.Markdown,
+		Status:              req.Status,
+		ReqQuery:            domainInterfaceKeyValues(req.ReqQuery),
+		ReqHeaders:          domainInterfaceKeyValues(req.ReqHeaders),
+		ReqParams:           domainInterfaceParams(req.ReqParams),
+		ReqBodyType:         req.ReqBodyType,
+		ReqBodyForm:         domainInterfaceKeyValues(req.ReqBodyForm),
+		ReqBodyOther:        reqBody,
+		ReqBodyIsJSONSchema: req.ReqBodyIsJsonSchema,
+		ResBodyType:         req.ResBodyType,
+		ResBody:             resBody,
+		ResBodyIsJSONSchema: req.ResBodyIsJsonSchema,
+		CustomFieldValue:    req.CustomFieldValue,
+		APIOpened:           req.ApiOpened,
+		Tag:                 req.Tag,
 	})
 	if err != nil {
 		return nil, err
+	}
+	if code != 0 {
+		return &types.InterfaceCreateResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}, Data: nil}, nil
 	}
 	data := interfaceDetail(iface)
 	return &types.InterfaceCreateResp{

@@ -22,7 +22,5 @@ func NewApimindPingLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Apimi
 }
 
 func (l *ApimindPingLogic) ApimindPing() error {
-	// todo: add your logic here and delete this line
-
 	return nil
 }

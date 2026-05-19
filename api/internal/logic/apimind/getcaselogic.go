@@ -30,9 +30,20 @@ func (l *GetCaseLogic) GetCase(req *types.CaseGetReq) (resp *types.CaseGetResp, 
 		return nil, err
 	}
 	if item == nil {
-		return &types.CaseGetResp{YapiResp: notFoundResp("用例不存在")}, nil
+		return &types.CaseGetResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "不存在的case", Data: nil}}, nil
 	}
 
-	data := caseLite(*item)
+	iface, err := l.svcCtx.Interfaces.Get(l.ctx, item.InterfaceID)
+	if err != nil {
+		return nil, err
+	}
+	if iface == nil {
+		return &types.CaseGetResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "找不到对应的接口，请联系管理员", Data: nil}}, nil
+	}
+	project, err := l.svcCtx.Projects.Get(l.ctx, iface.ProjectID)
+	if err != nil {
+		return nil, err
+	}
+	data := enrichCaseWithInterface(*item, iface, project)
 	return &types.CaseGetResp{YapiResp: okResp(data), Data: data}, nil
 }

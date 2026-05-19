@@ -75,6 +75,7 @@ func userInfoDetail(u *domain.User) types.UserInfo {
 		return types.UserInfo{}
 	}
 	return types.UserInfo{
+		YapiId:   u.ID,
 		Id:       u.ID,
 		Uid:      u.ID,
 		Username: u.Username,
@@ -88,11 +89,11 @@ func userInfoDetail(u *domain.User) types.UserInfo {
 }
 
 func groupMemberLite(m domain.GroupMember) types.GroupMemberLite {
-	return types.GroupMemberLite{Id: m.UID, Username: m.Username, Role: m.Role}
+	return types.GroupMemberLite{Id: m.UID, Username: m.Username, Email: m.Email, Role: m.Role}
 }
 
 func projectMemberLite(m domain.ProjectMember) types.MemberLite {
-	return types.MemberLite{Id: m.UID, Username: m.Username, Role: m.Role}
+	return types.MemberLite{Id: m.UID, Username: m.Username, Email: m.Email, Role: m.Role, EmailNotice: m.EmailNotice}
 }
 
 func projectDetail(p *domain.Project) types.ProjectDetail {
@@ -132,9 +133,18 @@ func projectDetail(p *domain.Project) types.ProjectDetail {
 func projectMembers(members []domain.ProjectMember) []types.MemberLite {
 	out := make([]types.MemberLite, 0, len(members))
 	for _, member := range members {
-		out = append(out, types.MemberLite{Id: member.UID, Username: member.Username, Role: member.Role})
+		out = append(out, projectMemberLite(member))
 	}
 	return out
+}
+
+func yapiMemberRole(role string) string {
+	switch role {
+	case "owner", "dev", "guest":
+		return role
+	default:
+		return "dev"
+	}
 }
 
 func projectEnv(envs []domain.ProjectEnv) []types.ProjectEnv {
@@ -170,6 +180,10 @@ func domainProjectTags(tags []types.ProjectTag) []domain.ProjectTag {
 }
 
 func interfaceLite(iface domain.Interface) types.InterfaceLite {
+	tags := iface.Tag
+	if tags == nil {
+		tags = []string{}
+	}
 	return types.InterfaceLite{
 		Id:        iface.ID,
 		Title:     iface.Title,
@@ -179,6 +193,9 @@ func interfaceLite(iface domain.Interface) types.InterfaceLite {
 		ProjectId: iface.ProjectID,
 		Uid:       iface.UID,
 		Status:    iface.Status,
+		Tag:       tags,
+		ApiOpened: iface.APIOpened,
+		Index:     iface.Index,
 		AddTime:   iface.AddTime,
 		UpTime:    iface.UpTime,
 	}
@@ -189,20 +206,24 @@ func interfaceDetail(iface *domain.Interface) types.InterfaceDetail {
 		return types.InterfaceDetail{}
 	}
 	return types.InterfaceDetail{
-		InterfaceLite: interfaceLite(*iface),
-		Desc:          iface.Desc,
-		Markdown:      iface.Markdown,
-		ReqQuery:      interfaceKeyValues(iface.ReqQuery),
-		ReqHeaders:    interfaceKeyValues(iface.ReqHeaders),
-		ReqParams:     interfaceParams(iface.ReqParams),
-		ReqBodyType:   iface.ReqBodyType,
-		ReqBody:       iface.ReqBodyOther,
-		ReqBodyOther:  iface.ReqBodyOther,
-		ResBodyType:   iface.ResBodyType,
-		ResBody:       iface.ResBody,
-		QueryPath:     iface.QueryPath,
-		Typ:           iface.Type,
-		ApiOpened:     iface.APIOpened,
+		InterfaceLite:       interfaceLite(*iface),
+		Desc:                iface.Desc,
+		Markdown:            iface.Markdown,
+		ReqQuery:            interfaceKeyValues(iface.ReqQuery),
+		ReqHeaders:          interfaceKeyValues(iface.ReqHeaders),
+		ReqParams:           interfaceParams(iface.ReqParams),
+		ReqBodyType:         iface.ReqBodyType,
+		ReqBody:             iface.ReqBodyOther,
+		ReqBodyForm:         interfaceKeyValues(iface.ReqBodyForm),
+		ReqBodyOther:        iface.ReqBodyOther,
+		ReqBodyIsJsonSchema: iface.ReqBodyIsJSONSchema,
+		ResBodyType:         iface.ResBodyType,
+		ResBody:             iface.ResBody,
+		ResBodyIsJsonSchema: iface.ResBodyIsJSONSchema,
+		QueryPath:           iface.QueryPath,
+		Typ:                 iface.Type,
+		ApiOpened:           iface.APIOpened,
+		CustomFieldValue:    iface.CustomFieldValue,
 	}
 }
 
@@ -262,6 +283,17 @@ func pageReq(page, limit int64) (int64, int64) {
 		limit = 20
 	}
 	return page, limit
+}
+
+func pageTotal(count, limit int64) int64 {
+	if limit <= 0 {
+		return 0
+	}
+	total := count / limit
+	if count%limit != 0 {
+		total++
+	}
+	return total
 }
 
 func parseFlexibleInt64(value any) int64 {

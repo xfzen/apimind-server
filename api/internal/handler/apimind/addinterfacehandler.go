@@ -41,17 +41,30 @@ func parseAddInterfaceReq(r *http.Request) (*types.InterfaceCreateReq, error) {
 			return nil, err
 		}
 		var raw struct {
-			ProjectId       int64  `json:"projectId"`
-			ProjectIdLegacy any    `json:"project_id"`
-			Title           string `json:"title"`
-			Path            string `json:"path"`
-			Method          string `json:"method"`
-			Catid           any    `json:"catid"`
-			Desc            string `json:"desc"`
-			ReqBody         string `json:"reqBody"`
-			ReqBodyOther    string `json:"req_body_other"`
-			ResBody         string `json:"resBody"`
-			ResBodyLegacy   string `json:"res_body"`
+			ProjectId           int64                         `json:"projectId"`
+			ProjectIdLegacy     any                           `json:"project_id"`
+			Title               string                        `json:"title"`
+			Path                string                        `json:"path"`
+			Method              string                        `json:"method"`
+			Catid               any                           `json:"catid"`
+			Desc                string                        `json:"desc"`
+			ReqBody             string                        `json:"reqBody"`
+			ReqBodyOther        string                        `json:"req_body_other"`
+			ResBody             string                        `json:"resBody"`
+			ResBodyLegacy       string                        `json:"res_body"`
+			ReqQuery            []types.InterfaceSaveKeyValue `json:"req_query"`
+			ReqHeaders          []types.InterfaceSaveKeyValue `json:"req_headers"`
+			ReqParams           []types.InterfaceSaveParam    `json:"req_params"`
+			ReqBodyType         string                        `json:"req_body_type"`
+			ReqBodyForm         []types.InterfaceSaveKeyValue `json:"req_body_form"`
+			ReqBodyIsJSONSchema bool                          `json:"req_body_is_json_schema"`
+			ResBodyType         string                        `json:"res_body_type"`
+			ResBodyIsJSONSchema bool                          `json:"res_body_is_json_schema"`
+			Markdown            string                        `json:"markdown"`
+			Status              string                        `json:"status"`
+			APIOpened           bool                          `json:"api_opened"`
+			CustomFieldValue    string                        `json:"custom_field_value"`
+			Tag                 []string                      `json:"tag"`
 		}
 		if err := json.Unmarshal(body, &raw); err != nil {
 			return nil, err
@@ -61,16 +74,29 @@ func parseAddInterfaceReq(r *http.Request) (*types.InterfaceCreateReq, error) {
 			projectID = parseHandlerInt64(raw.ProjectIdLegacy)
 		}
 		return &types.InterfaceCreateReq{
-			ProjectId:     projectID,
-			Title:         raw.Title,
-			Path:          raw.Path,
-			Method:        raw.Method,
-			Catid:         strconv.FormatInt(parseHandlerInt64(raw.Catid), 10),
-			Desc:          raw.Desc,
-			ReqBody:       raw.ReqBody,
-			ReqBodyOther:  raw.ReqBodyOther,
-			ResBody:       raw.ResBody,
-			ResBodyLegacy: raw.ResBodyLegacy,
+			ProjectId:           projectID,
+			Title:               raw.Title,
+			Path:                raw.Path,
+			Method:              raw.Method,
+			Catid:               strconv.FormatInt(parseHandlerInt64(raw.Catid), 10),
+			Desc:                raw.Desc,
+			ReqBody:             raw.ReqBody,
+			ReqQuery:            raw.ReqQuery,
+			ReqHeaders:          raw.ReqHeaders,
+			ReqParams:           raw.ReqParams,
+			ReqBodyType:         raw.ReqBodyType,
+			ReqBodyIsJsonSchema: raw.ReqBodyIsJSONSchema,
+			ReqBodyForm:         raw.ReqBodyForm,
+			ReqBodyOther:        raw.ReqBodyOther,
+			ResBody:             raw.ResBody,
+			ResBodyLegacy:       raw.ResBodyLegacy,
+			ResBodyType:         raw.ResBodyType,
+			ResBodyIsJsonSchema: raw.ResBodyIsJSONSchema,
+			Markdown:            raw.Markdown,
+			Status:              raw.Status,
+			ApiOpened:           raw.APIOpened,
+			CustomFieldValue:    raw.CustomFieldValue,
+			Tag:                 raw.Tag,
 		}, nil
 	}
 

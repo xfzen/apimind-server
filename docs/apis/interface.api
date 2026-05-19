@@ -15,6 +15,9 @@ type InterfaceLite {
   projectId int64  `json:"project_id"`
   uid       int64  `json:"uid"`
   status    string `json:"status"`
+  tag       []string `json:"tag"`
+  apiOpened bool   `json:"api_opened"`
+  index     int64  `json:"index"`
   addTime   int64  `json:"add_time"`
   upTime    int64  `json:"up_time"`
 }
@@ -28,12 +31,16 @@ type InterfaceDetail {
   reqParams   []InterfaceSaveParam    `json:"req_params"`
   reqBodyType string              `json:"req_body_type"`
   reqBody     string              `json:"req_body"` // Compatibility note: JSON/raw definition
+  reqBodyForm []InterfaceSaveKeyValue `json:"req_body_form"`
   reqBodyOther string             `json:"req_body_other"`
+  reqBodyIsJsonSchema bool        `json:"req_body_is_json_schema"`
   resBodyType string              `json:"res_body_type"`
   resBody     string              `json:"res_body"` // Compatibility note: JSON/raw definition
+  resBodyIsJsonSchema bool        `json:"res_body_is_json_schema"`
   queryPath   interface{}         `json:"query_path"`
   typ         string              `json:"type"`
   apiOpened   bool                `json:"api_opened"`
+  customFieldValue string         `json:"custom_field_value"`
 }
 
 type InterfaceCreateReq {
@@ -45,14 +52,27 @@ type InterfaceCreateReq {
   catid     string  `json:"catid,optional" form:"catid,optional"`
   desc      string `json:"desc,optional" form:"desc,optional"`
   reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  reqQuery            []InterfaceSaveKeyValue `json:"req_query,optional"`
+  reqHeaders          []InterfaceSaveKeyValue `json:"req_headers,optional"`
+  reqParams           []InterfaceSaveParam    `json:"req_params,optional"`
+  reqBodyType         string                  `json:"req_body_type,optional" form:"req_body_type,optional"`
+  reqBodyIsJsonSchema bool                    `json:"req_body_is_json_schema,optional" form:"req_body_is_json_schema,optional"`
+  reqBodyForm         []InterfaceSaveKeyValue `json:"req_body_form,optional"`
   reqBodyOther string `json:"req_body_other,optional" form:"req_body_other,optional"`
   resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
   resBodyLegacy string `json:"res_body,optional" form:"res_body,optional"`
+  resBodyType         string                  `json:"res_body_type,optional" form:"res_body_type,optional"`
+  resBodyIsJsonSchema bool                    `json:"res_body_is_json_schema,optional" form:"res_body_is_json_schema,optional"`
+  markdown            string                  `json:"markdown,optional" form:"markdown,optional"`
+  status              string                  `json:"status,optional" form:"status,optional"`
+  apiOpened           bool                    `json:"api_opened,optional" form:"api_opened,optional"`
+  customFieldValue    string                  `json:"custom_field_value,optional" form:"custom_field_value,optional"`
+  tag                 []string                `json:"tag,optional"`
 }
 
 type InterfaceCreateResp {
   YapiResp
-  data InterfaceDetail `json:"data"`
+  data interface{} `json:"data"`
 }
 
 type InterfaceUpdateReq {
@@ -63,9 +83,23 @@ type InterfaceUpdateReq {
   catid     string  `json:"catid,optional" form:"catid,optional"`
   desc      string `json:"desc,optional" form:"desc,optional"`
   reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  reqQuery            []InterfaceSaveKeyValue `json:"req_query,optional"`
+  reqHeaders          []InterfaceSaveKeyValue `json:"req_headers,optional"`
+  reqParams           []InterfaceSaveParam    `json:"req_params,optional"`
+  reqBodyType         string                  `json:"req_body_type,optional" form:"req_body_type,optional"`
+  reqBodyIsJsonSchema bool                    `json:"req_body_is_json_schema,optional" form:"req_body_is_json_schema,optional"`
+  reqBodyForm         []InterfaceSaveKeyValue `json:"req_body_form,optional"`
   reqBodyOther string `json:"req_body_other,optional" form:"req_body_other,optional"`
   resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
   resBodyLegacy string `json:"res_body,optional" form:"res_body,optional"`
+  resBodyType         string                  `json:"res_body_type,optional" form:"res_body_type,optional"`
+  resBodyIsJsonSchema bool                    `json:"res_body_is_json_schema,optional" form:"res_body_is_json_schema,optional"`
+  markdown            string                  `json:"markdown,optional" form:"markdown,optional"`
+  status              string                  `json:"status,optional" form:"status,optional"`
+  apiOpened           bool                    `json:"api_opened,optional" form:"api_opened,optional"`
+  customFieldValue    string                  `json:"custom_field_value,optional" form:"custom_field_value,optional"`
+  tag                 []string                `json:"tag,optional"`
+  raw                 string                  `json:"-,optional"`
 }
 
 type InterfaceUpdateResp {
@@ -112,7 +146,7 @@ type InterfaceImportReq {
 }
 
 type InterfaceUploadReq {
-  interfaceData string // Compatibility note: file/formdata
+  interfaceData string `json:"interfaceData,optional" form:"interfaceData,optional"` // Compatibility note: file/formdata
 }
 
 type InterfaceGetReq {
@@ -152,7 +186,7 @@ type InterfaceCatDelReq {
 
 // Ordering changes (payload is array; left as raw JSON)
 type ReorderReq {
-  data string // Compatibility note: array of change objects
+  data string `json:"data,optional" form:"data,optional"` // Compatibility note: array of change objects
 }
 
 // List menu tree
@@ -162,9 +196,12 @@ type InterfaceMenuReq {
 }
 
 type InterfaceMenuItem {
-  id    int64           `json:"id"`
-  name  string          `json:"name"`
-  list  []InterfaceLite `json:"list"`
+  id        int64           `json:"_id"`
+  name      string          `json:"name"`
+  desc      string          `json:"desc"`
+  projectId int64           `json:"project_id"`
+  index     int64           `json:"index"`
+  list      []InterfaceLite `json:"list"`
 }
 
 type InterfaceMenuResp {
@@ -224,13 +261,14 @@ type InterfaceListReq {
   projectId int64   `form:"projectId,optional"`
   projectIdLegacy string `form:"project_id,optional"`
   limit     string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
-  status    string  `form:"status,optional"`
-  tag       string  `form:"tag,optional"`
+  status    []string  `form:"status,optional"`
+  tag       []string  `form:"tag,optional"`
   catid     []int64 `form:"catid,optional"` // optional: filter by category ids
 }
 
 type PageRespInterfaceLite {
   list  []InterfaceLite `json:"list"`
+  count int64           `json:"count"`
   total int64           `json:"total"`
 }
 
@@ -242,6 +280,9 @@ type InterfaceListResp {
 type InterfaceCatListReq {
   PageReq
   catid []int64 `form:"catid,optional"`
+  limit string `form:"limit,optional"`
+  status []string `form:"status,optional"`
+  tag []string `form:"tag,optional"`
 }
 
 type InterfaceCatListResp {
@@ -250,10 +291,10 @@ type InterfaceCatListResp {
 }
 
 type Schema2JsonReq {
-  schema string // JSON schema
+  schema string `json:"schema,optional" form:"schema,optional"` // JSON schema
 }
 
 type Schema2JsonResp {
   YapiResp
-  data interface{} // JSON example
+  data interface{} `json:"data"` // JSON example
 }
