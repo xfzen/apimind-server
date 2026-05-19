@@ -70,7 +70,7 @@ node scripts/check-deps.mjs > /tmp/yapi-web-deps.tsv
 | runtime | markdown-it | ^8.4.2 | 8.4.2 |
 | runtime | markdown-it-anchor | 4.0.0 | 4.0.0 |
 | runtime | markdown-it-table-of-contents | 0.3.2 | 0.3.2 |
-| runtime | md5 | 2.2.1 | 2.2.1 |
+| runtime | md5 | ^2.3.0 | 2.3.0 |
 | runtime | mockjs | 1.0.1-beta3 | 1.0.1-beta3 |
 | runtime | moment | ^2.19.3 | 2.30.1 |
 | runtime | qs | ^6.7.0 | 6.14.0 |

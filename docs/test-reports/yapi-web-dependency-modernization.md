@@ -108,6 +108,28 @@ APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
 
 Result: Vite build, dev smoke, and dependency smoke passed. `npm test` still fails before assertions on the existing AVA/Babel baseline: AVA loads `babel-core@6.26.3`, while current Babel 7 plugins require `@babel/core` `^7.0.0-0`.
 
+## Wave 1 Package Upgrade: md5
+
+Changed package: `md5` from `2.2.1` to `2.3.0`.
+
+Usage checked:
+
+- `common/power-string.js`
+- `exts/yapi-plugin-swagger-auto-sync/interfaceSyncUtils.js`
+
+Both call sites use the existing function API: `md5(value)`. A direct Node check confirmed `md5('abc')` still returns `900150983cd24fb0d6963f7d28e17f72`.
+
+Verification:
+
+```bash
+npm test
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+npm run smoke:dev
+APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Result: Vite build, dev smoke, and dependency smoke passed. `npm test` still fails before assertions on the existing AVA/Babel baseline: AVA loads `babel-core@6.26.3`, while current Babel 7 plugins require `@babel/core` `^7.0.0-0`.
+
 ## Existing YApi AVA Test Baseline
 
 Command:
