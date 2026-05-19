@@ -1,0 +1,136 @@
+syntax = "v1"
+
+info(
+  title: "Group Service"
+  desc: "Group management APIs"
+  version: "1.0"
+)
+
+import "common.api"
+
+
+@server(
+  group: group
+)
+service group-api {
+  @doc "创建分组"
+  @handler AddGroup
+  post /api/group/add (GroupAddReq) returns (GroupOpResp)
+
+  @doc "获取分组信息"
+  @handler GetGroup
+  get /api/group/get (GroupGetReq) returns (GroupGetResp)
+
+  @doc "获取分组成员列表"
+  @handler GetGroupMembers
+  get /api/group/get_member_list (GroupMemberListReq) returns (GroupMemberListResp)
+
+  @doc "获取分组列表"
+  @handler ListGroups
+  get /api/group/list (Empty) returns (GroupListResp)
+
+  @doc "获取我的个人分组"
+  @handler GetMyGroup
+  get /api/group/get_mygroup (Empty) returns (GroupMyGroupResp)
+
+  @doc "添加分组成员"
+  @handler AddGroupMember
+  post /api/group/add_member (GroupMemberReq) returns (GroupOpResp)
+
+  @doc "删除分组成员"
+  @handler DelGroupMember
+  post /api/group/del_member (GroupMemberReq) returns (GroupOpResp)
+
+  @doc "修改分组成员角色"
+  @handler ChangeGroupMemberRole
+  post /api/group/change_member_role (GroupMemberChangeReq) returns (GroupOpResp)
+
+  @doc "修改分组信息"
+  @handler UpdateGroup
+  post /api/group/up (GroupChangeReq) returns (GroupOpResp)
+
+  @doc "删除分组"
+  @handler DeleteGroup
+  post /api/group/del (GroupDelReq) returns (GroupOpResp)
+}
+
+// TODO: confirm GroupInfo fields and member schema
+
+
+type GroupLite {
+  id        int64   // from server: _id
+  groupName string  // 分组名
+}
+
+type GroupInfo {
+  id          int64   // from server: _id
+  groupName   string
+  groupDesc   string
+  role        string  // current user's role in group
+  // TODO: custom_field1 if needed
+}
+
+type GroupGetReq {
+  id int64 // query
+}
+
+type GroupGetResp {
+  BaseResp
+  data GroupInfo
+}
+
+type GroupMemberLite {
+  id       int64   // from server
+  username string
+  role     string
+}
+
+type GroupMemberListReq {
+  id int64 // query
+}
+
+type GroupMemberListResp {
+  BaseResp
+  data []GroupMemberLite
+}
+
+type GroupListResp {
+  BaseResp
+  data []GroupLite
+}
+
+type GroupAddReq {
+  groupName  string
+  groupDesc  string
+  ownerUids  []int64
+}
+
+type GroupMyGroupResp {
+  BaseResp
+  data GroupInfo
+}
+
+type GroupMemberChangeReq {
+  groupId int64
+  userId  int64
+  role    string
+}
+
+type GroupMemberReq {
+  groupId int64
+  userId  int64
+}
+
+type GroupChangeReq {
+  id    int64   // group id
+  name  string  // optional
+  desc  string  // optional
+}
+
+type GroupDelReq {
+  id int64
+}
+
+type GroupOpResp {
+  BaseResp
+}

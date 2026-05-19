@@ -1,0 +1,62 @@
+syntax = "v1"
+
+info(
+  title: "Log Service"
+  desc: "Activity logs and updates"
+  version: "1.0"
+)
+
+import "common.api"
+
+
+@server(
+  group: log
+)
+service log-api {
+  @doc "获取动态列表"
+  @handler ListLogs
+  get /api/log/list (LogListReq) returns (LogListResp)
+
+  @doc "增量更新动态列表"
+  @handler ListLogsByUpdate
+  post /api/log/list_by_update (ListByUpdateReq) returns (ListByUpdateResp)
+}
+
+// TODO: confirm ListByUpdate request/response details
+
+
+type LogItem {
+  id       int64
+  type     string   // project|group|interface|interface_col|user|other
+  uid      int64
+  username string
+  content  string
+  addTime  int64
+}
+
+type LogListReq {
+  PageReq
+  typeid      int64
+  type        string
+  selectValue string // optional
+}
+
+type PageRespLogItem {
+  list  []LogItem
+  total int64
+}
+
+type LogListResp {
+  BaseResp
+  data PageRespLogItem
+}
+
+type ListByUpdateReq {
+  // TODO: request body inferred from client usage
+  projectId int64 // optional
+}
+
+type ListByUpdateResp {
+  BaseResp
+  data PageRespLogItem
+}

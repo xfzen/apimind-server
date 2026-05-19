@@ -1,0 +1,18 @@
+info (
+	title:  "apimind-go api"
+	desc:   "yapi go接口"
+	author: "jason"
+	email:  "jason88.guo@gmail.com"
+)
+
+syntax = "v1"
+
+@server (
+	group:  apimind
+	prefix: ""
+)
+service apimind {
+	@handler apimindPing
+	get /ping
+}
+

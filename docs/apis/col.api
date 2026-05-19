@@ -1,0 +1,220 @@
+syntax = "v1"
+
+info(
+  title: "Interface Collection"
+  desc: "Interface collection and cases"
+  version: "1.0"
+)
+
+import "common.api"
+
+
+@server(
+  group: col
+)
+service col-api {
+  @doc "创建集合"
+  @handler AddCol
+  post /api/col/add_col (AddColReq) returns (BaseResp)
+
+  @doc "更新集合"
+  @handler UpdateCol
+  post /api/col/up_col (UpColReq) returns (BaseResp)
+
+  @doc "删除集合"
+  @handler DeleteCol
+  get /api/col/del_col (DelColReq) returns (BaseResp)
+
+  @doc "获取集合列表"
+  @handler ListCollections
+  get /api/col/list (ColListReq) returns (ColListResp)
+
+  @doc "获取用例详情"
+  @handler GetCase
+  get /api/col/case (CaseGetReq) returns (CaseGetResp)
+
+  @doc "获取集合用例列表"
+  @handler ListCases
+  get /api/col/case_list (CaseListReq) returns (CaseListResp)
+
+  @doc "获取集合环境列表"
+  @handler ListCaseEnvs
+  get /api/col/case_env_list (CaseEnvListReq) returns (CaseEnvListResp)
+
+  @doc "按变量依赖获取用例列表"
+  @handler ListCasesByVarParams
+  get /api/col/case_list_by_var_params (CaseListByVarParamsReq) returns (CaseListByVarParamsResp)
+
+  @doc "新增用例"
+  @handler AddCase
+  post /api/col/add_case (AddCaseReq) returns (BaseResp)
+
+  @doc "批量导入用例"
+  @handler AddCaseList
+  post /api/col/add_case_list (AddCaseListReq) returns (BaseResp)
+
+  @doc "克隆集合用例"
+  @handler CloneCaseList
+  post /api/col/clone_case_list (CloneCaseListReq) returns (BaseResp)
+
+  @doc "删除用例"
+  @handler DeleteCase
+  get /api/col/del_case (DelCaseReq) returns (BaseResp)
+
+  @doc "更新用例"
+  @handler UpdateCase
+  post /api/col/up_case (UpCaseReq) returns (BaseResp)
+
+  @doc "更新用例顺序"
+  @handler UpdateCaseIndex
+  post /api/col/up_case_index (ReorderReq) returns (BaseResp)
+
+  @doc "更新集合顺序"
+  @handler UpdateColIndex
+  post /api/col/up_col_index (ReorderReq) returns (BaseResp)
+
+  @doc "运行断言脚本"
+  @handler RunScript
+  post /api/col/run_script (RunScriptReq) returns (BaseResp)
+}
+
+// TODO: refine Case/Env schemas; request JSON field shapes
+type ColLite {
+  id        int64  // _id
+  name      string
+  projectId int64
+  desc      string
+}
+
+type CaseLite {
+  id    int64
+  name  string
+  desc  string
+}
+
+// Add/Update collection
+type AddColReq {
+  name      string
+  desc      string
+  projectId int64
+}
+
+type UpColReq {
+  colId int64
+  name  string
+  desc  string
+}
+
+type DelColReq {
+  colId int64 // query
+}
+
+// Add/Update/Delete case
+type AddCaseReq {
+  interfaceId   int64
+  casename      string
+  colId         int64
+  projectId     int64
+  caseEnv       string // JSON
+  reqParams     string // JSON
+  reqQuery      string // JSON
+  reqHeaders    string // JSON
+  reqBodyType   string
+  reqBodyForm   string // JSON
+  reqBodyOther  string // JSON
+}
+
+type UpCaseReq {
+  id            int64
+  casename      string
+  caseEnv       string // JSON
+  reqParams     string // JSON
+  reqQuery      string // JSON
+  reqHeaders    string // JSON
+  reqBodyType   string
+  reqBodyForm   string // JSON
+  reqBodyOther  string // JSON
+  testScript    string
+  enableScript  bool
+  testResBody   string // JSON
+  testResHeader string // JSON
+}
+
+type DelCaseReq {
+  caseid int64 // query
+}
+
+type AddCaseListReq {
+  interfaceList []int64
+  colId         int64
+  projectId     int64
+}
+
+type CloneCaseListReq {
+  newColId  int64
+  colId     int64
+  projectId int64
+}
+
+type ReorderReq {
+  data string // JSON array of {id,index}
+}
+
+type RunScriptReq {
+  response    string // JSON
+  records     string // JSON
+  script      string
+  params      string // JSON
+  colId       int64
+  interfaceId int64
+}
+
+type ColListReq {
+  projectId int64 // query
+}
+
+type ColListResp {
+  BaseResp
+  data []ColLite
+}
+
+type CaseGetReq {
+  caseid int64 // query
+}
+
+type CaseGetResp {
+  BaseResp
+  data CaseLite // TODO: full case schema
+}
+
+type CaseListReq {
+  colId int64 // query
+}
+
+type CaseListResp {
+  BaseResp
+  data []CaseLite
+}
+
+type CaseEnvListReq {
+  colId int64 // query
+}
+
+type EnvLite {
+  id   int64
+  name string
+}
+
+type CaseEnvListResp {
+  BaseResp
+  data []EnvLite
+}
+
+type CaseListByVarParamsReq {
+  colId int64 // query
+}
+
+type CaseListByVarParamsResp {
+  BaseResp
+  data []CaseLite
+}

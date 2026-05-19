@@ -1,0 +1,189 @@
+syntax = "v1"
+
+info(
+  title: "User Service"
+  desc: "User auth and profile APIs"
+  version: "1.0"
+)
+
+import "common.api"
+
+
+@server(
+  group: user
+)
+service user-api {
+  @doc "获取登录状态"
+  @handler CheckLoginState
+  get /api/user/status (Empty) returns (UserStatusResp)
+
+  @doc "用户登录"
+  @handler Login
+  post /api/user/login (LoginReq) returns (LoginResp)
+
+  @doc "LDAP 用户登录"
+  @handler LoginByLdap
+  post /api/user/login_by_ldap (LdapLoginReq) returns (LoginResp)
+
+  @doc "用户注册"
+  @handler Register
+  post /api/user/reg (RegisterReq) returns (RegisterResp)
+
+  @doc "用户登出"
+  @handler Logout
+  get /api/user/logout (Empty) returns (LogoutResp)
+
+  @doc "完成学习引导"
+  @handler FinishStudy
+  get /api/user/up_study (Empty) returns (FinishStudyResp)
+
+  @doc "用户列表"
+  @handler ListUsers
+  get /api/user/list (UserListReq) returns (UserListResp)
+
+  @doc "查询用户"
+  @handler SearchUsers
+  get /api/user/search (UserSearchReq) returns (UserSearchResp)
+
+  @doc "获取用户详情"
+  @handler FindUser
+  get /api/user/find (UserFindReq) returns (UserFindResp)
+
+  @doc "更新用户信息"
+  @handler UpdateUser
+  post /api/user/update (UserUpdateReq) returns (UserOpResp)
+
+  @doc "删除用户"
+  @handler DeleteUser
+  post /api/user/del (UserFindReq) returns (UserOpResp)
+
+  @doc "修改密码"
+  @handler ChangePassword
+  post /api/user/change_password (ChangePasswordReq) returns (UserOpResp)
+
+  @doc "上传头像"
+  @handler UploadAvatar
+  post /api/user/upload_avatar (UploadAvatarReq) returns (UserOpResp)
+
+  // 返回头像图片
+  @doc "获取用户头像"
+  @handler GetAvatar
+  get /api/user/avatar (AvatarReq) returns (Empty)
+}
+
+// TODO: type UserInfo fields may vary (id/_id mapping, role set)
+// TODO: /api/user/avatar returns image binary; modeled as Empty
+// TODO: /api/user/login_by_token appears in comments (plugin SSO); not modeled
+
+// Basic user info inferred from client usage
+type UserInfo {
+  id       int64   // from server: _id
+  username string
+  role     string
+  type     string  // TODO: verify from server
+  study    bool    // learning guide finished
+}
+
+type LoginReq {
+  email    string  // TODO: verify: login uses email or username
+  password string
+}
+
+type LoginResp {
+  BaseResp
+  data UserInfo
+}
+
+type LdapLoginReq {
+  username string
+  password string
+}
+
+type RegisterReq {
+  email    string
+  password string
+  username string
+}
+
+type RegisterResp {
+  BaseResp
+  data UserInfo
+}
+
+type UserStatusResp {
+  BaseResp
+  data UserInfo
+}
+
+type LogoutResp {
+  BaseResp
+}
+
+type FinishStudyResp {
+  BaseResp
+}
+
+type UserLite {
+  id       int64
+  username string
+  email    string
+  role     string
+}
+
+type UserListReq {
+  page  int64
+  limit int64
+}
+
+type PageRespUserLite {
+  list  []UserLite
+  total int64 // count
+}
+
+type UserListResp {
+  BaseResp
+  data PageRespUserLite
+}
+
+type UserFindReq {
+  id int64 // query
+}
+
+type UserFindResp {
+  BaseResp
+  data UserInfo
+}
+
+type UserSearchReq {
+  q string // query
+}
+
+type UserSearchResp {
+  BaseResp
+  data []UserLite
+}
+
+type UserUpdateReq {
+  uid      int64
+  username string // optional
+  email    string // optional
+  role     string // optional
+}
+
+type UserOpResp {
+  BaseResp
+}
+
+type ChangePasswordReq {
+  uid         int64
+  password    string
+  oldPassword string
+}
+
+type UploadAvatarReq {
+  basecode string // base64 image
+}
+
+type AvatarReq {
+  uid int64 // query
+}

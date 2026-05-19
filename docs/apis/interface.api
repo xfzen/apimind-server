@@ -1,0 +1,226 @@
+syntax = "v1"
+
+info(
+  title: "Interface Service"
+  desc: "API interface definition and catalog"
+  version: "1.0"
+)
+
+import "common.api"
+
+
+@server(
+  group: interface
+)
+service interface-api {
+  @doc "新增接口"
+  @handler AddInterface
+  post /api/interface/add (InterfaceCreateReq) returns (InterfaceCreateResp)
+
+  @doc "新增接口分类"
+  @handler AddInterfaceCat
+  post /api/interface/add_cat (InterfaceCatReq) returns (InterfaceOpResp)
+
+  @doc "更新接口分类"
+  @handler UpdateInterfaceCat
+  post /api/interface/up_cat (InterfaceCatChangeReq) returns (InterfaceOpResp)
+
+  @doc "接口排序更新"
+  @handler UpdateInterfaceOrder
+  post /api/interface/up_index (ReorderReq) returns (InterfaceOpResp)
+
+  @doc "分类排序更新"
+  @handler UpdateInterfaceCatOrder
+  post /api/interface/up_cat_index (ReorderReq) returns (InterfaceOpResp)
+
+  @doc "更新接口"
+  @handler UpdateInterface
+  post /api/interface/up (InterfaceUpdateReq) returns (InterfaceUpdateResp)
+
+  @doc "删除接口"
+  @handler DeleteInterface
+  post /api/interface/del (InterfaceDelReq) returns (InterfaceOpResp)
+
+  @doc "删除接口分类"
+  @handler DeleteInterfaceCat
+  post /api/interface/del_cat (InterfaceCatDelReq) returns (InterfaceOpResp)
+
+  @doc "导入接口数据"
+  @handler SaveImportData
+  post /api/interface/save (InterfaceImportReq) returns (InterfaceOpResp)
+
+  @doc "上传接口数据文件"
+  @handler InterUpload
+  post /api/interface/interUpload (InterfaceUploadReq) returns (InterfaceOpResp)
+
+  @doc "获取接口详情"
+  @handler GetInterface
+  get /api/interface/get (InterfaceGetReq) returns (InterfaceGetResp)
+
+  @doc "获取接口菜单树"
+  @handler GetInterfaceMenu
+  get /api/interface/list_menu (InterfaceMenuReq) returns (InterfaceMenuResp)
+
+  @doc "分页获取接口列表"
+  @handler ListInterfaces
+  get /api/interface/list (InterfaceListReq) returns (InterfaceListResp)
+
+  @doc "分页获取分类下接口列表"
+  @handler ListInterfacesByCat
+  get /api/interface/list_cat (InterfaceCatListReq) returns (InterfaceCatListResp)
+
+  @doc "Schema 转示例 JSON"
+  @handler Schema2Json
+  post /api/interface/schema2json (Schema2JsonReq) returns (Schema2JsonResp)
+}
+
+// TODO: refine InterfaceDetail schemas; reorder payloads; list filters
+// TODO: /api/interface/solve_conflict uses WebSocket; not modeled here
+
+
+type InterfaceLite {
+  id        int64   // from server: _id
+  title     string
+  path      string
+  method    string  // GET|POST|PUT|DELETE|PATCH
+  catid     int64
+  projectId int64
+}
+
+type InterfaceDetail {
+  InterfaceLite
+  desc        string
+  reqBody     string  // TODO: JSON/raw definition
+  resBody     string  // TODO: JSON/raw definition
+}
+
+type InterfaceCreateReq {
+  projectId int64
+  title     string
+  path      string
+  method    string
+  catid     int64
+  desc      string
+  reqBody   string // TODO
+  resBody   string // TODO
+}
+
+type InterfaceCreateResp {
+  BaseResp
+  data InterfaceDetail
+}
+
+type InterfaceUpdateReq {
+  id        int64
+  title     string
+  path      string
+  method    string
+  catid     int64
+  desc      string
+  reqBody   string // TODO
+  resBody   string // TODO
+}
+
+type InterfaceUpdateResp {
+  BaseResp
+}
+
+type InterfaceImportReq {
+  data string // TODO: import payload
+}
+
+type InterfaceUploadReq {
+  interfaceData string // TODO: file/formdata
+}
+
+type InterfaceGetReq {
+  id int64 // query
+}
+
+type InterfaceGetResp {
+  BaseResp
+  data InterfaceDetail
+}
+
+type InterfaceDelReq {
+  id int64
+}
+
+type InterfaceOpResp {
+  BaseResp
+}
+
+// Category
+type InterfaceCatReq {
+  projectId int64
+  name      string
+  desc      string
+}
+
+type InterfaceCatChangeReq {
+  catid int64
+  name  string
+  desc  string
+}
+
+type InterfaceCatDelReq {
+  catid int64
+}
+
+// Ordering changes (payload is array; left as raw JSON)
+type ReorderReq {
+  data string // TODO: array of change objects
+}
+
+// List menu tree
+type InterfaceMenuReq {
+  projectId int64 // query
+}
+
+type InterfaceMenuItem {
+  id    int64
+  name  string
+  list  []InterfaceLite
+}
+
+type InterfaceMenuResp {
+  BaseResp
+  data []InterfaceMenuItem
+}
+
+// List with paging
+type InterfaceListReq {
+  PageReq
+  projectId int64
+  limit     string // optional: 'all' // TODO: compatibility
+  catid     []int64 // optional: filter by category ids
+}
+
+type PageRespInterfaceLite {
+  list  []InterfaceLite
+  total int64
+}
+
+type InterfaceListResp {
+  BaseResp
+  data PageRespInterfaceLite
+}
+
+type InterfaceCatListReq {
+  PageReq
+  catid []int64
+}
+
+type InterfaceCatListResp {
+  BaseResp
+  data PageRespInterfaceLite
+}
+
+type Schema2JsonReq {
+  schema string // JSON schema
+}
+
+type Schema2JsonResp {
+  BaseResp
+  data string // JSON example
+}

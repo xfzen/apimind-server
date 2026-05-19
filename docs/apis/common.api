@@ -1,0 +1,22 @@
+syntax = "v1"
+
+info(
+  title: "Common Types"
+  desc: "Shared base types for API"
+  version: "1.0"
+)
+
+type BaseResp {
+  code int64
+  msg  string
+}
+
+// Unified paging request
+type PageReq {
+  page     int64  // >=1
+  pageSize int64  // 1..200
+}
+
+// Empty request placeholder
+type Empty {}
+

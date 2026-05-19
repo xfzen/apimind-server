@@ -1,0 +1,52 @@
+syntax = "v1"
+
+info(
+  title: "Follow Service"
+  desc: "Follow projects"
+  version: "1.0"
+)
+
+import "common.api"
+
+@server(
+  group: follow
+)
+service follow-api {
+  @doc "获取关注列表"
+  @handler GetFollowList
+  get /api/follow/list (FollowListReq) returns (FollowListResp)
+
+  @doc "添加关注"
+  @handler AddFollow
+  post /api/follow/add (FollowOpReq) returns (FollowOpResp)
+
+  @doc "删除关注"
+  @handler DelFollow
+  post /api/follow/del (FollowOpReq) returns (FollowOpResp)
+}
+
+// TODO: FollowItem fields from server
+
+type FollowItem {
+  id        int64
+  projectId int64
+  name      string
+}
+
+type FollowListReq {
+  uid int64 // query
+}
+
+type FollowListResp {
+  BaseResp
+  data []FollowItem
+}
+
+type FollowOpReq {
+  projectId int64
+}
+
+type FollowOpResp {
+  BaseResp
+}
+
