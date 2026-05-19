@@ -4,42 +4,46 @@
 package types
 
 type AddCaseListReq struct {
-	InterfaceList []int64
-	ColId         int64
-	ProjectId     int64
+	InterfaceList []int64 `json:"interface_list,optional"`
+	ColId         int64   `json:"col_id,optional" form:"col_id,optional"`
+	ProjectId     int64   `json:"project_id,optional" form:"project_id,optional"`
 }
 
 type AddCaseReq struct {
-	InterfaceId  int64
-	Casename     string
-	ColId        int64
-	ProjectId    int64
-	CaseEnv      string // JSON
-	ReqParams    string // JSON
-	ReqQuery     string // JSON
-	ReqHeaders   string // JSON
-	ReqBodyType  string
-	ReqBodyForm  string // JSON
-	ReqBodyOther string // JSON
+	InterfaceId  string `json:"interface_id,optional" form:"interface_id,optional"`
+	Casename     string `json:"casename,optional" form:"casename,optional"`
+	ColId        string `json:"col_id,optional" form:"col_id,optional"`
+	ProjectId    string `json:"project_id,optional" form:"project_id,optional"`
+	CaseEnv      string `json:"case_env,optional" form:"case_env,optional"`       // JSON
+	ReqParams    string `json:"req_params,optional" form:"req_params,optional"`   // JSON
+	ReqQuery     string `json:"req_query,optional" form:"req_query,optional"`     // JSON
+	ReqHeaders   string `json:"req_headers,optional" form:"req_headers,optional"` // JSON
+	ReqBodyType  string `json:"req_body_type,optional" form:"req_body_type,optional"`
+	ReqBodyForm  string `json:"req_body_form,optional" form:"req_body_form,optional"`   // JSON
+	ReqBodyOther string `json:"req_body_other,optional" form:"req_body_other,optional"` // JSON
 }
 
 type AddColReq struct {
-	Name      string
-	Desc      string
-	ProjectId int64
+	Name      string `json:"name,optional" form:"name,optional"`
+	Desc      string `json:"desc,optional" form:"desc,optional"`
+	ProjectId string `json:"project_id,optional" form:"project_id,optional"`
 }
 
 type AddProjectReq struct {
-	Name        string `json:"name,optional" form:"name,optional"`
-	PrdHost     string `json:"prdHost,optional" form:"prdHost,optional"`
-	Basepath    string `json:"basepath,optional" form:"basepath,optional"`
-	Desc        string `json:"desc,optional" form:"desc,optional"`
-	GroupId     int64  `json:"groupId,optional" form:"groupId,optional"`
-	GroupName   string `json:"groupName,optional" form:"groupName,optional"`
-	Protocol    string `json:"protocol,optional" form:"protocol,optional"`
-	Icon        string `json:"icon,optional" form:"icon,optional"`
-	Color       string `json:"color,optional" form:"color,optional"`
-	ProjectType string `json:"projectType,optional" form:"projectType,optional"`
+	Name              string `json:"name,optional" form:"name,optional"`
+	PrdHost           string `json:"prdHost,optional" form:"prdHost,optional"`
+	PrdHostLegacy     string `json:"prd_host,optional" form:"prd_host,optional"`
+	Basepath          string `json:"basepath,optional" form:"basepath,optional"`
+	Desc              string `json:"desc,optional" form:"desc,optional"`
+	GroupId           int64  `json:"groupId,optional" form:"groupId,optional"`
+	GroupIdLegacy     string `json:"group_id,optional" form:"group_id,optional"`
+	GroupName         string `json:"groupName,optional" form:"groupName,optional"`
+	GroupNameLegacy   string `json:"group_name,optional" form:"group_name,optional"`
+	Protocol          string `json:"protocol,optional" form:"protocol,optional"`
+	Icon              string `json:"icon,optional" form:"icon,optional"`
+	Color             string `json:"color,optional" form:"color,optional"`
+	ProjectType       string `json:"projectType,optional" form:"projectType,optional"`
+	ProjectTypeLegacy string `json:"project_type,optional" form:"project_type,optional"`
 }
 
 type AddProjectResp struct {
@@ -64,49 +68,78 @@ type AdvMockCaseLite struct {
 }
 
 type AvatarReq struct {
-	Uid int64 // query
+	Uid int64 `form:"uid,optional"` // query
 }
 
 type CaseEnvListReq struct {
-	ColId int64 // query
+	ColId int64 `form:"col_id,optional"` // query
 }
 
 type CaseEnvListResp struct {
 	YapiResp
-	Data []EnvLite
+	Data []EnvLite `json:"data"`
 }
 
 type CaseGetReq struct {
-	Caseid int64 // query
+	Caseid int64 `form:"caseid,optional"` // query
 }
 
 type CaseGetResp struct {
 	YapiResp
-	Data CaseLite // Compatibility note: full case schema
+	Data CaseLite `json:"data"` // Compatibility note: full case schema
+}
+
+type CaseKeyValue struct {
+	Name   string `json:"name"`
+	Value  string `json:"value,optional"`
+	Enable bool   `json:"enable,optional"`
 }
 
 type CaseListByVarParamsReq struct {
-	ColId int64 // query
+	ColId int64 `form:"col_id,optional"` // query
 }
 
 type CaseListByVarParamsResp struct {
 	YapiResp
-	Data []CaseLite
+	Data []CaseLite `json:"data"`
 }
 
 type CaseListReq struct {
-	ColId int64 // query
+	ColId int64 `form:"col_id,optional"` // query
 }
 
 type CaseListResp struct {
 	YapiResp
-	Data []CaseLite
+	Data    []CaseLite `json:"data"`
+	ColData ColLite    `json:"colData"`
 }
 
 type CaseLite struct {
-	Id   int64
-	Name string
-	Desc string
+	Id           int64          `json:"_id"`
+	Casename     string         `json:"casename"`
+	Uid          int64          `json:"uid"`
+	ColId        int64          `json:"col_id"`
+	Index        int64          `json:"index"`
+	ProjectId    int64          `json:"project_id"`
+	InterfaceId  int64          `json:"interface_id"`
+	Path         string         `json:"path"`
+	Method       string         `json:"method"`
+	Title        string         `json:"title"`
+	CaseEnv      string         `json:"case_env"`
+	ReqParams    []CaseKeyValue `json:"req_params"`
+	ReqQuery     []CaseKeyValue `json:"req_query"`
+	ReqHeaders   []CaseKeyValue `json:"req_headers"`
+	ReqBodyType  string         `json:"req_body_type"`
+	ReqBodyForm  []CaseKeyValue `json:"req_body_form"`
+	ReqBodyOther string         `json:"req_body_other"`
+	ResBodyType  string         `json:"res_body_type"`
+	TestStatus   string         `json:"test_status"`
+	TestResBody  string         `json:"test_res_body"`
+	MockVerify   bool           `json:"mock_verify"`
+	EnableScript bool           `json:"enable_script"`
+	TestScript   string         `json:"test_script"`
+	AddTime      int64          `json:"add_time"`
+	UpTime       int64          `json:"up_time"`
 }
 
 type ChangePasswordReq struct {
@@ -125,29 +158,34 @@ type CheckProjectNameResp struct {
 }
 
 type CloneCaseListReq struct {
-	NewColId  int64
-	ColId     int64
-	ProjectId int64
+	NewColId  int64 `json:"new_col_id,optional" form:"new_col_id,optional"`
+	ColId     int64 `json:"col_id,optional" form:"col_id,optional"`
+	ProjectId int64 `json:"project_id,optional" form:"project_id,optional"`
 }
 
 type ColListReq struct {
-	ProjectId int64 // query
+	ProjectId int64 `form:"project_id,optional"` // query
 }
 
 type ColListResp struct {
 	YapiResp
-	Data []ColLite
+	Data []ColLite `json:"data"`
 }
 
 type ColLite struct {
-	Id        int64 // _id
-	Name      string
-	ProjectId int64
-	Desc      string
+	Id        int64      `json:"_id"`
+	Name      string     `json:"name"`
+	Uid       int64      `json:"uid"`
+	ProjectId int64      `json:"project_id"`
+	Desc      string     `json:"desc"`
+	AddTime   int64      `json:"add_time"`
+	UpTime    int64      `json:"up_time"`
+	Index     int64      `json:"index"`
+	CaseList  []CaseLite `json:"caseList"`
 }
 
 type ColReorderReq struct {
-	Data string // JSON array of {id,index}
+	Data string `json:"data,optional" form:"data,optional"` // JSON array of {id,index}
 }
 
 type CopyProjectReq struct {
@@ -165,11 +203,11 @@ type CustomFieldProject struct {
 }
 
 type DelCaseReq struct {
-	Caseid int64 // query
+	Caseid int64 `form:"caseid,optional"` // query
 }
 
 type DelColReq struct {
-	ColId int64 // query
+	ColId int64 `form:"col_id,optional"` // query
 }
 
 type DelProjectReq struct {
@@ -236,7 +274,7 @@ type GetEnvReq struct {
 
 type GetEnvResp struct {
 	YapiResp
-	Data string // Compatibility note: env config JSON
+	Data string `json:"data"` // Compatibility note: env config JSON
 }
 
 type GetProjectReq struct {
@@ -249,12 +287,12 @@ type GetProjectResp struct {
 }
 
 type GetTokenReq struct {
-	ProjectId int64 // query
+	ProjectId int64 `form:"project_id,optional"` // query
 }
 
 type GetTokenResp struct {
 	YapiResp
-	Data string
+	Data string `json:"data"`
 }
 
 type GroupAddReq struct {
@@ -267,6 +305,11 @@ type GroupChangeReq struct {
 	Id   int64  `json:"id,optional" form:"id,optional"`     // group id
 	Name string `json:"name,optional" form:"name,optional"` // optional
 	Desc string `json:"desc,optional" form:"desc,optional"` // optional
+}
+
+type GroupCustomField struct {
+	Name   string `json:"name"`
+	Enable bool   `json:"enable"`
 }
 
 type GroupDelReq struct {
@@ -283,10 +326,13 @@ type GroupGetResp struct {
 }
 
 type GroupInfo struct {
-	Id        int64  `json:"id"` // from server: _id
-	GroupName string `json:"group_name"`
-	GroupDesc string `json:"group_desc"`
-	Role      string `json:"role"` // current user's role in group
+	Id           int64            `json:"_id"` // from server: _id
+	GroupName    string           `json:"group_name"`
+	GroupDesc    string           `json:"group_desc"`
+	Role         string           `json:"role"` // current user's role in group
+	Typ          string           `json:"type"`
+	Uid          int64            `json:"uid,optional"`
+	CustomField1 GroupCustomField `json:"custom_field1"`
 }
 
 type GroupListResp struct {
@@ -295,8 +341,11 @@ type GroupListResp struct {
 }
 
 type GroupLite struct {
-	Id        int64  `json:"id"`         // from server: _id
+	Id        int64  `json:"_id"`        // from server: _id
 	GroupName string `json:"group_name"` // 分组名
+	GroupDesc string `json:"group_desc,optional"`
+	Role      string `json:"role"` // current user's role in group
+	Typ       string `json:"type,optional"`
 }
 
 type GroupMemberChangeReq struct {
@@ -355,9 +404,10 @@ type InterfaceCatListResp struct {
 }
 
 type InterfaceCatReq struct {
-	ProjectId int64  `json:"projectId,optional" form:"projectId,optional"`
-	Name      string `json:"name,optional" form:"name,optional"`
-	Desc      string `json:"desc,optional" form:"desc,optional"`
+	ProjectId       int64  `json:"projectId,optional" form:"projectId,optional"`
+	ProjectIdLegacy string `json:"project_id,optional" form:"project_id,optional"`
+	Name            string `json:"name,optional" form:"name,optional"`
+	Desc            string `json:"desc,optional" form:"desc,optional"`
 }
 
 type InterfaceCategoryLite struct {
@@ -369,14 +419,17 @@ type InterfaceCategoryLite struct {
 }
 
 type InterfaceCreateReq struct {
-	ProjectId int64  `json:"projectId,optional" form:"projectId,optional"`
-	Title     string `json:"title,optional" form:"title,optional"`
-	Path      string `json:"path,optional" form:"path,optional"`
-	Method    string `json:"method,optional" form:"method,optional"`
-	Catid     int64  `json:"catid,optional" form:"catid,optional"`
-	Desc      string `json:"desc,optional" form:"desc,optional"`
-	ReqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
-	ResBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+	ProjectId       int64  `json:"projectId,optional" form:"projectId,optional"`
+	ProjectIdLegacy string `json:"project_id,optional" form:"project_id,optional"`
+	Title           string `json:"title,optional" form:"title,optional"`
+	Path            string `json:"path,optional" form:"path,optional"`
+	Method          string `json:"method,optional" form:"method,optional"`
+	Catid           string `json:"catid,optional" form:"catid,optional"`
+	Desc            string `json:"desc,optional" form:"desc,optional"`
+	ReqBody         string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+	ReqBodyOther    string `json:"req_body_other,optional" form:"req_body_other,optional"`
+	ResBody         string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+	ResBodyLegacy   string `json:"res_body,optional" form:"res_body,optional"`
 }
 
 type InterfaceCreateResp struct {
@@ -390,9 +443,19 @@ type InterfaceDelReq struct {
 
 type InterfaceDetail struct {
 	InterfaceLite
-	Desc    string `json:"desc"`
-	ReqBody string `json:"req_body"` // Compatibility note: JSON/raw definition
-	ResBody string `json:"res_body"` // Compatibility note: JSON/raw definition
+	Desc         string                  `json:"desc"`
+	Markdown     string                  `json:"markdown"`
+	ReqQuery     []InterfaceSaveKeyValue `json:"req_query"`
+	ReqHeaders   []InterfaceSaveKeyValue `json:"req_headers"`
+	ReqParams    []InterfaceSaveParam    `json:"req_params"`
+	ReqBodyType  string                  `json:"req_body_type"`
+	ReqBody      string                  `json:"req_body"` // Compatibility note: JSON/raw definition
+	ReqBodyOther string                  `json:"req_body_other"`
+	ResBodyType  string                  `json:"res_body_type"`
+	ResBody      string                  `json:"res_body"` // Compatibility note: JSON/raw definition
+	QueryPath    interface{}             `json:"query_path"`
+	Typ          string                  `json:"type"`
+	ApiOpened    bool                    `json:"api_opened"`
 }
 
 type InterfaceGetReq struct {
@@ -430,9 +493,12 @@ type InterfaceImportReq struct {
 
 type InterfaceListReq struct {
 	PageReq
-	ProjectId int64   `form:"projectId,optional"`
-	Limit     string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
-	Catid     []int64 `form:"catid,optional"` // optional: filter by category ids
+	ProjectId       int64   `form:"projectId,optional"`
+	ProjectIdLegacy string  `form:"project_id,optional"`
+	Limit           string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
+	Status          string  `form:"status,optional"`
+	Tag             string  `form:"tag,optional"`
+	Catid           []int64 `form:"catid,optional"` // optional: filter by category ids
 }
 
 type InterfaceListResp struct {
@@ -441,12 +507,16 @@ type InterfaceListResp struct {
 }
 
 type InterfaceLite struct {
-	Id        int64  `json:"id"` // from server: _id
+	Id        int64  `json:"_id"`
 	Title     string `json:"title"`
 	Path      string `json:"path"`
 	Method    string `json:"method"` // GET|POST|PUT|DELETE|PATCH
 	Catid     int64  `json:"catid"`
 	ProjectId int64  `json:"project_id"`
+	Uid       int64  `json:"uid"`
+	Status    string `json:"status"`
+	AddTime   int64  `json:"add_time"`
+	UpTime    int64  `json:"up_time"`
 }
 
 type InterfaceMenuItem struct {
@@ -456,7 +526,8 @@ type InterfaceMenuItem struct {
 }
 
 type InterfaceMenuReq struct {
-	ProjectId int64 `form:"projectId,optional"` // query
+	ProjectId       int64  `form:"projectId,optional"` // query
+	ProjectIdLegacy string `form:"project_id,optional"`
 }
 
 type InterfaceMenuResp struct {
@@ -489,14 +560,16 @@ type InterfaceSaveParam struct {
 }
 
 type InterfaceUpdateReq struct {
-	Id      int64  `json:"id,optional" form:"id,optional"`
-	Title   string `json:"title,optional" form:"title,optional"`
-	Path    string `json:"path,optional" form:"path,optional"`
-	Method  string `json:"method,optional" form:"method,optional"`
-	Catid   int64  `json:"catid,optional" form:"catid,optional"`
-	Desc    string `json:"desc,optional" form:"desc,optional"`
-	ReqBody string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
-	ResBody string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+	Id            int64  `json:"id,optional" form:"id,optional"`
+	Title         string `json:"title,optional" form:"title,optional"`
+	Path          string `json:"path,optional" form:"path,optional"`
+	Method        string `json:"method,optional" form:"method,optional"`
+	Catid         string `json:"catid,optional" form:"catid,optional"`
+	Desc          string `json:"desc,optional" form:"desc,optional"`
+	ReqBody       string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+	ReqBodyOther  string `json:"req_body_other,optional" form:"req_body_other,optional"`
+	ResBody       string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+	ResBodyLegacy string `json:"res_body,optional" form:"res_body,optional"`
 }
 
 type InterfaceUpdateResp struct {
@@ -573,7 +646,7 @@ type MemberListReq struct {
 
 type MemberListResp struct {
 	YapiResp
-	Data []MemberLite
+	Data []MemberLite `json:"data"`
 }
 
 type MemberLite struct {
@@ -639,24 +712,51 @@ type PageRespUserLite struct {
 }
 
 type ProjectDetail struct {
-	Id           int64        `json:"id"`
-	Name         string       `json:"name"`
-	Basepath     string       `json:"basepath"`
-	ProjectType  string       `json:"project_type"` // enum: public|private // Compatibility note
-	PrdHost      string       `json:"prd_host"`
-	Desc         string       `json:"desc"`
-	GroupId      int64        `json:"group_id"`
-	GroupName    string       `json:"group_name"`
-	Protocol     string       `json:"protocol"` // http|https // Compatibility note
-	Icon         string       `json:"icon"`
-	Color        string       `json:"color"`
-	SwitchNotice bool         `json:"switch_notice"`
-	Tag          []ProjectTag `json:"tag"`
+	Id                int64                   `json:"_id"`
+	Uid               int64                   `json:"uid"`
+	Name              string                  `json:"name"`
+	Basepath          string                  `json:"basepath"`
+	ProjectType       string                  `json:"project_type"` // enum: public|private // Compatibility note
+	PrdHost           string                  `json:"prd_host"`
+	Desc              string                  `json:"desc"`
+	GroupId           int64                   `json:"group_id"`
+	GroupName         string                  `json:"group_name"`
+	Protocol          string                  `json:"protocol"` // http|https // Compatibility note
+	Icon              string                  `json:"icon"`
+	Color             string                  `json:"color"`
+	SwitchNotice      bool                    `json:"switch_notice"`
+	Members           []MemberLite            `json:"members"`
+	Env               []ProjectEnv            `json:"env"`
+	AddTime           int64                   `json:"add_time"`
+	UpTime            int64                   `json:"up_time"`
+	PreScript         string                  `json:"pre_script"`
+	AfterScript       string                  `json:"after_script"`
+	ProjectMockScript string                  `json:"project_mock_script"`
+	IsMockOpen        bool                    `json:"is_mock_open"`
+	Strice            bool                    `json:"strice"`
+	IsJson5           bool                    `json:"is_json5"`
+	Tag               []ProjectTag            `json:"tag"`
+	Cat               []InterfaceCategoryLite `json:"cat"`
+	Role              string                  `json:"role"`
+}
+
+type ProjectEnv struct {
+	Name   string             `json:"name"`
+	Domain string             `json:"domain"`
+	Header []interface{}      `json:"header"`
+	Global []ProjectEnvGlobal `json:"global"`
+}
+
+type ProjectEnvGlobal struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
 }
 
 type ProjectListReq struct {
 	PageReq
-	GroupId int64 `form:"groupId,optional"`
+	GroupId       int64  `form:"groupId,optional"`
+	GroupIdLegacy string `form:"group_id,optional"`
+	Limit         string `form:"limit,optional"`
 }
 
 type ProjectListResp struct {
@@ -665,12 +765,14 @@ type ProjectListResp struct {
 }
 
 type ProjectLite struct {
-	Id      int64  `json:"id"` // from server: _id
-	Name    string `json:"name"`
-	GroupId int64  `json:"group_id"`
-	Desc    string `json:"desc"`
-	Icon    string `json:"icon"`
-	Color   string `json:"color"`
+	Id          int64  `json:"_id"`
+	Name        string `json:"name"`
+	GroupId     int64  `json:"group_id"`
+	Desc        string `json:"desc"`
+	Icon        string `json:"icon"`
+	Color       string `json:"color"`
+	ProjectType string `json:"project_type"`
+	Basepath    string `json:"basepath"`
 }
 
 type ProjectOpResp struct {
@@ -683,7 +785,7 @@ type ProjectSearchReq struct {
 
 type ProjectSearchResp struct {
 	YapiResp
-	Data interface{} // Compatibility note: mixed group/project/interface results
+	Data interface{} `json:"data"` // Compatibility note: mixed group/project/interface results
 }
 
 type ProjectTag struct {
@@ -707,12 +809,12 @@ type ReorderReq struct {
 }
 
 type RunScriptReq struct {
-	Response    string // JSON
-	Records     string // JSON
-	Script      string
-	Params      string // JSON
-	ColId       int64
-	InterfaceId int64
+	Response    string `json:"response,optional" form:"response,optional"` // JSON
+	Records     string `json:"records,optional" form:"records,optional"`   // JSON
+	Script      string `json:"script,optional" form:"script,optional"`
+	Params      string `json:"params,optional" form:"params,optional"` // JSON
+	ColId       int64  `json:"col_id,optional" form:"col_id,optional"`
+	InterfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
 }
 
 type Schema2JsonReq struct {
@@ -730,7 +832,7 @@ type SwaggerUrlReq struct {
 
 type SwaggerUrlResp struct {
 	YapiResp
-	Data interface{} // imported content or parsed result
+	Data interface{} `json:"data"` // imported content or parsed result
 }
 
 type TestHttpCodeReq struct {
@@ -738,25 +840,25 @@ type TestHttpCodeReq struct {
 }
 
 type UpCaseReq struct {
-	Id            int64
-	Casename      string
-	CaseEnv       string // JSON
-	ReqParams     string // JSON
-	ReqQuery      string // JSON
-	ReqHeaders    string // JSON
-	ReqBodyType   string
-	ReqBodyForm   string // JSON
-	ReqBodyOther  string // JSON
-	TestScript    string
-	EnableScript  bool
-	TestResBody   string // JSON
-	TestResHeader string // JSON
+	Id            int64  `json:"id,optional" form:"id,optional"`
+	Casename      string `json:"casename,optional" form:"casename,optional"`
+	CaseEnv       string `json:"case_env,optional" form:"case_env,optional"`       // JSON
+	ReqParams     string `json:"req_params,optional" form:"req_params,optional"`   // JSON
+	ReqQuery      string `json:"req_query,optional" form:"req_query,optional"`     // JSON
+	ReqHeaders    string `json:"req_headers,optional" form:"req_headers,optional"` // JSON
+	ReqBodyType   string `json:"req_body_type,optional" form:"req_body_type,optional"`
+	ReqBodyForm   string `json:"req_body_form,optional" form:"req_body_form,optional"`   // JSON
+	ReqBodyOther  string `json:"req_body_other,optional" form:"req_body_other,optional"` // JSON
+	TestScript    string `json:"test_script,optional" form:"test_script,optional"`
+	EnableScript  bool   `json:"enable_script,optional" form:"enable_script,optional"`
+	TestResBody   string `json:"test_res_body,optional" form:"test_res_body,optional"`     // JSON
+	TestResHeader string `json:"test_res_header,optional" form:"test_res_header,optional"` // JSON
 }
 
 type UpColReq struct {
-	ColId int64
-	Name  string
-	Desc  string
+	ColId int64  `json:"col_id,optional" form:"col_id,optional"`
+	Name  string `json:"name,optional" form:"name,optional"`
+	Desc  string `json:"desc,optional" form:"desc,optional"`
 }
 
 type UpdateEnvReq struct {
@@ -774,17 +876,21 @@ type UpdateLogAPI struct {
 }
 
 type UpdateProjectReq struct {
-	Id           int64        `json:"id,optional" form:"id,optional"`
-	Name         string       `json:"name,optional" form:"name,optional"`
-	ProjectType  string       `json:"projectType,optional" form:"projectType,optional"`
-	Basepath     string       `json:"basepath,optional" form:"basepath,optional"`
-	SwitchNotice bool         `json:"switchNotice,optional" form:"switchNotice,optional"`
-	Desc         string       `json:"desc,optional" form:"desc,optional"`
-	Env          string       `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string from server
-	GroupId      int64        `json:"groupId,optional" form:"groupId,optional"`
-	Strice       bool         `json:"strice,optional" form:"strice,optional"`   // Compatibility note: verify
-	IsJson5      bool         `json:"isJson5,optional" form:"isJson5,optional"` // Compatibility note: verify
-	Tag          []ProjectTag `json:"tag,optional"`
+	Id                 int64        `json:"id,optional" form:"id,optional"`
+	Name               string       `json:"name,optional" form:"name,optional"`
+	ProjectType        string       `json:"projectType,optional" form:"projectType,optional"`
+	ProjectTypeLegacy  string       `json:"project_type,optional" form:"project_type,optional"`
+	Basepath           string       `json:"basepath,optional" form:"basepath,optional"`
+	SwitchNotice       bool         `json:"switchNotice,optional" form:"switchNotice,optional"`
+	SwitchNoticeLegacy bool         `json:"switch_notice,optional" form:"switch_notice,optional"`
+	Desc               string       `json:"desc,optional" form:"desc,optional"`
+	Env                string       `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string from server
+	GroupId            int64        `json:"groupId,optional" form:"groupId,optional"`
+	GroupIdLegacy      string       `json:"group_id,optional" form:"group_id,optional"`
+	Strice             bool         `json:"strice,optional" form:"strice,optional"`   // Compatibility note: verify
+	IsJson5            bool         `json:"isJson5,optional" form:"isJson5,optional"` // Compatibility note: verify
+	IsJson5Legacy      bool         `json:"is_json5,optional" form:"is_json5,optional"`
+	Tag                []ProjectTag `json:"tag,optional"`
 }
 
 type UpdateProjectResp struct {
@@ -792,12 +898,12 @@ type UpdateProjectResp struct {
 }
 
 type UpdateTokenReq struct {
-	ProjectId int64 // query
+	ProjectId int64 `form:"project_id,optional"` // query
 }
 
 type UpdateTokenResp struct {
 	YapiResp
-	Data string
+	Data string `json:"data"`
 }
 
 type UploadAvatarReq struct {

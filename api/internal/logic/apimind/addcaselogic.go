@@ -28,7 +28,10 @@ func NewAddCaseLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddCaseLo
 }
 
 func (l *AddCaseLogic) AddCase(req *types.AddCaseReq) (resp *types.YapiResp, err error) {
-	if req.ColId <= 0 || req.InterfaceId <= 0 || strings.TrimSpace(req.Casename) == "" {
+	colID := parseFlexibleInt64(req.ColId)
+	interfaceID := parseFlexibleInt64(req.InterfaceId)
+	projectID := parseFlexibleInt64(req.ProjectId)
+	if colID <= 0 || interfaceID <= 0 || strings.TrimSpace(req.Casename) == "" {
 		return &types.YapiResp{Errcode: 400, Errmsg: "请求参数不完整", Data: nil}, nil
 	}
 	reqParams, err := parseCaseKeyValues(req.ReqParams)
@@ -51,9 +54,9 @@ func (l *AddCaseLogic) AddCase(req *types.AddCaseReq) (resp *types.YapiResp, err
 	now := time.Now().Unix()
 	item := &domain.InterfaceCase{
 		CaseName:     strings.TrimSpace(req.Casename),
-		CollectionID: req.ColId,
-		ProjectID:    req.ProjectId,
-		InterfaceID:  req.InterfaceId,
+		CollectionID: colID,
+		ProjectID:    projectID,
+		InterfaceID:  interfaceID,
 		AddTime:      now,
 		UpTime:       now,
 		CaseEnv:      req.CaseEnv,

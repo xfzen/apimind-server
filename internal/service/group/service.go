@@ -2,6 +2,7 @@ package group
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"time"
 
@@ -13,6 +14,7 @@ type Repository interface {
 	CountByName(ctx context.Context, name string) (int64, error)
 	Create(ctx context.Context, group *domain.Group) error
 	Get(ctx context.Context, id int64) (*domain.Group, error)
+	GetPrivateByUID(ctx context.Context, uid int64) (*domain.Group, error)
 	ListPublic(ctx context.Context) ([]domain.Group, error)
 	SoftDelete(ctx context.Context, id int64) error
 	Update(ctx context.Context, id int64, updates bson.M) error
@@ -59,6 +61,35 @@ func (s *Service) Get(ctx context.Context, id int64) (*domain.Group, int64, stri
 	}
 	if group == nil {
 		return nil, 404, "分组不存在", nil
+	}
+	return group, 0, "成功！", nil
+}
+
+func (s *Service) EnsurePrivateGroup(ctx context.Context, uid int64) (*domain.Group, int64, string, error) {
+	if uid <= 0 {
+		return nil, 40011, "请登录...", nil
+	}
+	group, err := s.Groups.GetPrivateByUID(ctx, uid)
+	if err != nil {
+		return nil, 0, "", err
+	}
+	if group != nil {
+		return group, 0, "成功！", nil
+	}
+
+	now := time.Now().Unix()
+	group = &domain.Group{
+		UID:         uid,
+		Name:        "User-" + strconv.FormatInt(uid, 10),
+		Description: "",
+		AddTime:     now,
+		UpTime:      now,
+		Type:        "private",
+		Members:     []domain.GroupMember{},
+		CustomField: domain.GroupCustomField{},
+	}
+	if err := s.Groups.Create(ctx, group); err != nil {
+		return nil, 0, "", err
 	}
 	return group, 0, "成功！", nil
 }

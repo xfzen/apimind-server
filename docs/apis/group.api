@@ -6,16 +6,26 @@ import "common.api"
 
 
 type GroupLite {
-  id        int64  `json:"id"` // from server: _id
+  id        int64  `json:"_id"` // from server: _id
   groupName string `json:"group_name"` // 分组名
+  groupDesc string `json:"group_desc,optional"`
+  role      string `json:"role"` // current user's role in group
+  typ       string `json:"type,optional"`
+}
+
+type GroupCustomField {
+  name   string `json:"name"`
+  enable bool   `json:"enable"`
 }
 
 type GroupInfo {
-  id          int64  `json:"id"` // from server: _id
-  groupName   string `json:"group_name"`
-  groupDesc   string `json:"group_desc"`
-  role        string `json:"role"` // current user's role in group
-  // Compatibility note: custom_field1 if needed
+  id           int64            `json:"_id"` // from server: _id
+  groupName    string           `json:"group_name"`
+  groupDesc    string           `json:"group_desc"`
+  role         string           `json:"role"` // current user's role in group
+  typ          string           `json:"type"`
+  uid          int64            `json:"uid,optional"`
+  customField1 GroupCustomField `json:"custom_field1"`
 }
 
 type GroupGetReq {

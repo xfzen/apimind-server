@@ -26,15 +26,23 @@ func NewUpdateInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *U
 }
 
 func (l *UpdateInterfaceLogic) UpdateInterface(req *types.InterfaceUpdateReq) (resp *types.InterfaceUpdateResp, err error) {
+	reqBody := req.ReqBody
+	if reqBody == "" {
+		reqBody = req.ReqBodyOther
+	}
+	resBody := req.ResBody
+	if resBody == "" {
+		resBody = req.ResBodyLegacy
+	}
 	code, msg, err := l.svcCtx.InterfaceService.Update(l.ctx, ifacesvc.UpdateInput{
 		ID:      req.Id,
 		Title:   req.Title,
 		Path:    req.Path,
 		Method:  req.Method,
-		CatID:   req.Catid,
+		CatID:   parseFlexibleInt64(req.Catid),
 		Desc:    req.Desc,
-		ReqBody: req.ReqBody,
-		ResBody: req.ResBody,
+		ReqBody: reqBody,
+		ResBody: resBody,
 	})
 	if err != nil {
 		return nil, err

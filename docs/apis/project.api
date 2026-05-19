@@ -4,16 +4,19 @@ import "common.api"
 
 // Compatibility note: confirm env/tag/permission schemas; SearchResp shape is mixed
 type ProjectLite {
-	id      int64  `json:"id"` // from server: _id
-	name    string `json:"name"`
-	groupId int64  `json:"group_id"`
-	desc    string `json:"desc"`
-	icon    string `json:"icon"`
-	color   string `json:"color"`
+	id          int64  `json:"_id"`
+	name        string `json:"name"`
+	groupId     int64  `json:"group_id"`
+	desc        string `json:"desc"`
+	icon        string `json:"icon"`
+	color       string `json:"color"`
+	projectType string `json:"project_type"`
+	basepath    string `json:"basepath"`
 }
 
 type ProjectDetail {
-	id           int64        `json:"id"`
+	id           int64        `json:"_id"`
+	uid          int64        `json:"uid"`
 	name         string       `json:"name"`
 	basepath     string       `json:"basepath"`
 	projectType  string       `json:"project_type"` // enum: public|private // Compatibility note
@@ -25,7 +28,31 @@ type ProjectDetail {
 	icon         string       `json:"icon"`
 	color        string       `json:"color"`
 	switchNotice bool         `json:"switch_notice"`
+	members      []MemberLite `json:"members"`
+	env          []ProjectEnv `json:"env"`
+	addTime      int64        `json:"add_time"`
+	upTime       int64        `json:"up_time"`
+	preScript    string       `json:"pre_script"`
+	afterScript  string       `json:"after_script"`
+	projectMockScript string  `json:"project_mock_script"`
+	isMockOpen   bool         `json:"is_mock_open"`
+	strice       bool         `json:"strice"`
+	isJson5      bool         `json:"is_json5"`
 	tag          []ProjectTag `json:"tag"`
+	cat          []InterfaceCategoryLite `json:"cat"`
+	role         string       `json:"role"`
+}
+
+type ProjectEnvGlobal {
+	name  string `json:"name"`
+	value string `json:"value"`
+}
+
+type ProjectEnv {
+	name   string             `json:"name"`
+	domain string             `json:"domain"`
+	header []interface{}      `json:"header"`
+	global []ProjectEnvGlobal `json:"global"`
 }
 
 type ProjectTag {
@@ -35,7 +62,9 @@ type ProjectTag {
 
 type ProjectListReq {
 	PageReq
-	groupId int64 `form:"groupId,optional"`
+	groupId       int64  `form:"groupId,optional"`
+	groupIdLegacy string `form:"group_id,optional"`
+	limit         string `form:"limit,optional"`
 }
 
 type PageRespProjectLite {
@@ -51,14 +80,18 @@ type ProjectListResp {
 type AddProjectReq {
 	name        string `json:"name,optional" form:"name,optional"`
 	prdHost     string `json:"prdHost,optional" form:"prdHost,optional"`
+	prdHostLegacy string `json:"prd_host,optional" form:"prd_host,optional"`
 	basepath    string `json:"basepath,optional" form:"basepath,optional"`
 	desc        string `json:"desc,optional" form:"desc,optional"`
 	groupId     int64  `json:"groupId,optional" form:"groupId,optional"`
+	groupIdLegacy string `json:"group_id,optional" form:"group_id,optional"`
 	groupName   string `json:"groupName,optional" form:"groupName,optional"`
+	groupNameLegacy string `json:"group_name,optional" form:"group_name,optional"`
 	protocol    string `json:"protocol,optional" form:"protocol,optional"`
 	icon        string `json:"icon,optional" form:"icon,optional"`
 	color       string `json:"color,optional" form:"color,optional"`
 	projectType string `json:"projectType,optional" form:"projectType,optional"`
+	projectTypeLegacy string `json:"project_type,optional" form:"project_type,optional"`
 }
 
 type AddProjectResp {
@@ -70,13 +103,17 @@ type UpdateProjectReq {
 	id           int64        `json:"id,optional" form:"id,optional"`
 	name         string       `json:"name,optional" form:"name,optional"`
 	projectType  string       `json:"projectType,optional" form:"projectType,optional"`
+	projectTypeLegacy string `json:"project_type,optional" form:"project_type,optional"`
 	basepath     string       `json:"basepath,optional" form:"basepath,optional"`
 	switchNotice bool         `json:"switchNotice,optional" form:"switchNotice,optional"`
+	switchNoticeLegacy bool   `json:"switch_notice,optional" form:"switch_notice,optional"`
 	desc         string       `json:"desc,optional" form:"desc,optional"`
 	env          string       `json:"env,optional" form:"env,optional"` // Compatibility note: JSON string from server
 	groupId      int64        `json:"groupId,optional" form:"groupId,optional"`
+	groupIdLegacy string     `json:"group_id,optional" form:"group_id,optional"`
 	strice       bool         `json:"strice,optional" form:"strice,optional"` // Compatibility note: verify
 	isJson5      bool         `json:"isJson5,optional" form:"isJson5,optional"` // Compatibility note: verify
+	isJson5Legacy bool        `json:"is_json5,optional" form:"is_json5,optional"`
 	tag          []ProjectTag `json:"tag,optional"`
 }
 
@@ -99,7 +136,7 @@ type GetEnvReq {
 
 type GetEnvResp {
 	YapiResp
-	data string // Compatibility note: env config JSON
+	data string `json:"data"` // Compatibility note: env config JSON
 }
 
 type UpsetProjectReq {
@@ -125,21 +162,21 @@ type GetProjectResp {
 }
 
 type GetTokenReq {
-	projectId int64 // query
+	projectId int64 `form:"project_id,optional"` // query
 }
 
 type GetTokenResp {
 	YapiResp
-	data string
+	data string `json:"data"`
 }
 
 type UpdateTokenReq {
-	projectId int64 // query
+	projectId int64 `form:"project_id,optional"` // query
 }
 
 type UpdateTokenResp {
 	YapiResp
-	data string
+	data string `json:"data"`
 }
 
 type CheckProjectNameReq {
@@ -157,7 +194,7 @@ type SwaggerUrlReq {
 
 type SwaggerUrlResp {
   YapiResp
-  data interface{} // imported content or parsed result
+  data interface{} `json:"data"` // imported content or parsed result
 }
 
 type CopyProjectReq {
@@ -186,7 +223,7 @@ type MemberLite {
 
 type MemberListResp {
 	YapiResp
-	data []MemberLite
+	data []MemberLite `json:"data"`
 }
 
 type ProjectSearchReq {
@@ -195,5 +232,5 @@ type ProjectSearchReq {
 
 type ProjectSearchResp {
   YapiResp
-  data interface{} // Compatibility note: mixed group/project/interface results
+  data interface{} `json:"data"` // Compatibility note: mixed group/project/interface results
 }

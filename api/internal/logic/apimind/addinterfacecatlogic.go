@@ -25,7 +25,11 @@ func NewAddInterfaceCatLogic(ctx context.Context, svcCtx *svc.ServiceContext) *A
 }
 
 func (l *AddInterfaceCatLogic) AddInterfaceCat(req *types.InterfaceCatReq) (resp *types.InterfaceOpResp, err error) {
-	cat, code, msg, err := l.svcCtx.InterfaceService.AddCategory(l.ctx, req.ProjectId, req.Name, req.Desc)
+	projectID := req.ProjectId
+	if projectID == 0 {
+		projectID = parseFlexibleInt64(req.ProjectIdLegacy)
+	}
+	cat, code, msg, err := l.svcCtx.InterfaceService.AddCategory(l.ctx, projectID, req.Name, req.Desc)
 	if err != nil {
 		return nil, err
 	}

@@ -28,8 +28,16 @@ func (l *ListInterfacesLogic) ListInterfaces(req *types.InterfaceListReq) (resp 
 	page, limit := pageReq(req.Page, req.PageSize)
 	if req.Limit == "all" {
 		limit = 10000
+	} else if req.Limit != "" {
+		if parsed := parseInt64String(req.Limit); parsed > 0 {
+			limit = parsed
+		}
 	}
-	list, total, err := l.svcCtx.InterfaceService.List(l.ctx, req.ProjectId, page, limit)
+	projectID := req.ProjectId
+	if projectID == 0 {
+		projectID = parseInt64String(req.ProjectIdLegacy)
+	}
+	list, total, err := l.svcCtx.InterfaceService.List(l.ctx, projectID, page, limit)
 	if err != nil {
 		return nil, err
 	}

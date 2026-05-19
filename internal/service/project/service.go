@@ -25,14 +25,19 @@ type CategoryRepository interface {
 	SoftDeleteByProject(ctx context.Context, projectID int64) error
 }
 
+type CollectionRepository interface {
+	Create(ctx context.Context, col *domain.InterfaceCollection) error
+}
+
 type InterfaceRepository interface {
 	SoftDeleteByProject(ctx context.Context, projectID int64) error
 }
 
 type Service struct {
-	Projects   ProjectRepository
-	Categories CategoryRepository
-	Interfaces InterfaceRepository
+	Projects    ProjectRepository
+	Categories  CategoryRepository
+	Collections CollectionRepository
+	Interfaces  InterfaceRepository
 }
 
 func (s *Service) Add(ctx context.Context, input AddInput) (*domain.Project, int64, string, error) {
@@ -50,11 +55,11 @@ func (s *Service) Add(ctx context.Context, input AddInput) (*domain.Project, int
 	now := time.Now().Unix()
 	projectType := input.ProjectType
 	if projectType == "" {
-		projectType = "public"
+		projectType = "private"
 	}
 	basePath := input.BasePath
-	if basePath == "" {
-		basePath = "/"
+	if basePath == "/" {
+		basePath = ""
 	}
 	project := &domain.Project{
 		Name:              input.Name,
@@ -63,7 +68,7 @@ func (s *Service) Add(ctx context.Context, input AddInput) (*domain.Project, int
 		GroupID:           input.GroupID,
 		ProjectType:       projectType,
 		Members:           []domain.ProjectMember{},
-		Env:               []domain.ProjectEnv{},
+		Env:               []domain.ProjectEnv{{Name: "local", Domain: "http://127.0.0.1"}},
 		Icon:              input.Icon,
 		Color:             input.Color,
 		AddTime:           now,
@@ -75,6 +80,19 @@ func (s *Service) Add(ctx context.Context, input AddInput) (*domain.Project, int
 	}
 	if err := s.Projects.Create(ctx, project); err != nil {
 		return nil, 0, "", err
+	}
+	if s.Collections != nil {
+		col := &domain.InterfaceCollection{
+			Name:      "公共测试集",
+			ProjectID: project.ID,
+			Desc:      "公共测试集",
+			AddTime:   now,
+			UpTime:    now,
+			Index:     0,
+		}
+		if err := s.Collections.Create(ctx, col); err != nil {
+			return nil, 0, "", err
+		}
 	}
 	if s.Categories != nil {
 		cat := &domain.InterfaceCategory{

@@ -26,7 +26,16 @@ func NewListProjectsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *List
 
 func (l *ListProjectsLogic) ListProjects(req *types.ProjectListReq) (resp *types.ProjectListResp, err error) {
 	page, limit := pageReq(req.Page, req.PageSize)
-	projects, total, err := l.svcCtx.ProjectService.List(l.ctx, req.GroupId, page, limit)
+	if req.Limit != "" && req.Limit != "all" {
+		if parsed := parseInt64String(req.Limit); parsed > 0 {
+			limit = parsed
+		}
+	}
+	groupID := req.GroupId
+	if groupID == 0 {
+		groupID = parseInt64String(req.GroupIdLegacy)
+	}
+	projects, total, err := l.svcCtx.ProjectService.List(l.ctx, groupID, page, limit)
 	if err != nil {
 		return nil, err
 	}

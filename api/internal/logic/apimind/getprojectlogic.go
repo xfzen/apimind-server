@@ -33,6 +33,14 @@ func (l *GetProjectLogic) GetProject(req *types.GetProjectReq) (resp *types.GetP
 		return &types.GetProjectResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 	}
 	data := projectDetail(project)
+	cats, err := l.svcCtx.Categories.ListByProject(l.ctx, project.ID)
+	if err != nil {
+		return nil, err
+	}
+	data.Cat = make([]types.InterfaceCategoryLite, 0, len(cats))
+	for _, cat := range cats {
+		data.Cat = append(data.Cat, interfaceCategoryLite(cat))
+	}
 	return &types.GetProjectResp{
 		YapiResp: okResp(data),
 		Data:     data,

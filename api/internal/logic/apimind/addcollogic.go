@@ -28,14 +28,15 @@ func NewAddColLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddColLogi
 }
 
 func (l *AddColLogic) AddCol(req *types.AddColReq) (resp *types.YapiResp, err error) {
-	if req.ProjectId <= 0 || strings.TrimSpace(req.Name) == "" {
+	projectID := parseFlexibleInt64(req.ProjectId)
+	if projectID <= 0 || strings.TrimSpace(req.Name) == "" {
 		return &types.YapiResp{Errcode: 400, Errmsg: "请求参数不完整", Data: nil}, nil
 	}
 
 	now := time.Now().Unix()
 	col := &domain.InterfaceCollection{
 		Name:      strings.TrimSpace(req.Name),
-		ProjectID: req.ProjectId,
+		ProjectID: projectID,
 		Desc:      req.Desc,
 		AddTime:   now,
 		UpTime:    now,

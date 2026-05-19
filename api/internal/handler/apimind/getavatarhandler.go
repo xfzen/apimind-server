@@ -2,22 +2,22 @@ package apimind
 
 import (
 	"net/http"
+	"strconv"
 
 	"apimind/api/internal/svc"
-	"apimind/api/internal/types"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
 // 获取用户头像
 func GetAvatarHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req types.AvatarReq
-		if err := httpx.Parse(r, &req); err != nil {
-			httpx.ErrorCtx(r.Context(), w, err)
-			return
+		var uid int64
+		if rawUID := r.URL.Query().Get("uid"); rawUID != "" {
+			parsedUID, err := strconv.ParseInt(rawUID, 10, 64)
+			if err == nil {
+				uid = parsedUID
+			}
 		}
-
-		uid := req.Uid
 		if uid <= 0 {
 			if currentUID, ok := uidFromRequest(r); ok {
 				uid = currentUID

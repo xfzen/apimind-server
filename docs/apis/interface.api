@@ -7,30 +7,47 @@ import "common.api"
 
 
 type InterfaceLite {
-  id        int64  `json:"id"` // from server: _id
+  id        int64  `json:"_id"`
   title     string `json:"title"`
   path      string `json:"path"`
   method    string `json:"method"` // GET|POST|PUT|DELETE|PATCH
   catid     int64  `json:"catid"`
   projectId int64  `json:"project_id"`
+  uid       int64  `json:"uid"`
+  status    string `json:"status"`
+  addTime   int64  `json:"add_time"`
+  upTime    int64  `json:"up_time"`
 }
 
 type InterfaceDetail {
   InterfaceLite
-  desc        string `json:"desc"`
-  reqBody     string `json:"req_body"` // Compatibility note: JSON/raw definition
-  resBody     string `json:"res_body"` // Compatibility note: JSON/raw definition
+  desc        string              `json:"desc"`
+  markdown    string              `json:"markdown"`
+  reqQuery    []InterfaceSaveKeyValue `json:"req_query"`
+  reqHeaders  []InterfaceSaveKeyValue `json:"req_headers"`
+  reqParams   []InterfaceSaveParam    `json:"req_params"`
+  reqBodyType string              `json:"req_body_type"`
+  reqBody     string              `json:"req_body"` // Compatibility note: JSON/raw definition
+  reqBodyOther string             `json:"req_body_other"`
+  resBodyType string              `json:"res_body_type"`
+  resBody     string              `json:"res_body"` // Compatibility note: JSON/raw definition
+  queryPath   interface{}         `json:"query_path"`
+  typ         string              `json:"type"`
+  apiOpened   bool                `json:"api_opened"`
 }
 
 type InterfaceCreateReq {
   projectId int64  `json:"projectId,optional" form:"projectId,optional"`
+  projectIdLegacy string `json:"project_id,optional" form:"project_id,optional"`
   title     string `json:"title,optional" form:"title,optional"`
   path      string `json:"path,optional" form:"path,optional"`
   method    string `json:"method,optional" form:"method,optional"`
-  catid     int64  `json:"catid,optional" form:"catid,optional"`
+  catid     string  `json:"catid,optional" form:"catid,optional"`
   desc      string `json:"desc,optional" form:"desc,optional"`
   reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  reqBodyOther string `json:"req_body_other,optional" form:"req_body_other,optional"`
   resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+  resBodyLegacy string `json:"res_body,optional" form:"res_body,optional"`
 }
 
 type InterfaceCreateResp {
@@ -43,10 +60,12 @@ type InterfaceUpdateReq {
   title     string `json:"title,optional" form:"title,optional"`
   path      string `json:"path,optional" form:"path,optional"`
   method    string `json:"method,optional" form:"method,optional"`
-  catid     int64  `json:"catid,optional" form:"catid,optional"`
+  catid     string  `json:"catid,optional" form:"catid,optional"`
   desc      string `json:"desc,optional" form:"desc,optional"`
   reqBody   string `json:"reqBody,optional" form:"reqBody,optional"` // Compatibility note
+  reqBodyOther string `json:"req_body_other,optional" form:"req_body_other,optional"`
   resBody   string `json:"resBody,optional" form:"resBody,optional"` // Compatibility note
+  resBodyLegacy string `json:"res_body,optional" form:"res_body,optional"`
 }
 
 type InterfaceUpdateResp {
@@ -116,6 +135,7 @@ type InterfaceOpResp {
 // Category
 type InterfaceCatReq {
   projectId int64  `json:"projectId,optional" form:"projectId,optional"`
+  projectIdLegacy string `json:"project_id,optional" form:"project_id,optional"`
   name      string `json:"name,optional" form:"name,optional"`
   desc      string `json:"desc,optional" form:"desc,optional"`
 }
@@ -138,6 +158,7 @@ type ReorderReq {
 // List menu tree
 type InterfaceMenuReq {
   projectId int64 `form:"projectId,optional"` // query
+  projectIdLegacy string `form:"project_id,optional"`
 }
 
 type InterfaceMenuItem {
@@ -201,7 +222,10 @@ type GetCustomFieldResp {
 type InterfaceListReq {
   PageReq
   projectId int64   `form:"projectId,optional"`
+  projectIdLegacy string `form:"project_id,optional"`
   limit     string  `form:"limit,optional"` // optional: 'all' // Compatibility note: compatibility
+  status    string  `form:"status,optional"`
+  tag       string  `form:"tag,optional"`
   catid     []int64 `form:"catid,optional"` // optional: filter by category ids
 }
 

@@ -32,7 +32,20 @@ func (l *ListCollectionsLogic) ListCollections(req *types.ColListReq) (resp *typ
 
 	data := make([]types.ColLite, 0, len(cols))
 	for _, col := range cols {
-		data = append(data, colLite(col))
+		item := colLite(col)
+		cases, err := l.svcCtx.Cases.ListByCollection(l.ctx, col.ID, nil)
+		if err != nil {
+			return nil, err
+		}
+		item.CaseList = make([]types.CaseLite, 0, len(cases))
+		for _, c := range cases {
+			caseItem := caseLite(c)
+			if iface, err := l.svcCtx.Interfaces.Get(l.ctx, c.InterfaceID); err == nil && iface != nil {
+				caseItem.Path = iface.Path
+			}
+			item.CaseList = append(item.CaseList, caseItem)
+		}
+		data = append(data, item)
 	}
 	return &types.ColListResp{YapiResp: okResp(data), Data: data}, nil
 }

@@ -26,15 +26,28 @@ func NewAddInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddI
 }
 
 func (l *AddInterfaceLogic) AddInterface(req *types.InterfaceCreateReq) (resp *types.InterfaceCreateResp, err error) {
+	projectID := req.ProjectId
+	if projectID == 0 {
+		projectID = parseFlexibleInt64(req.ProjectIdLegacy)
+	}
+	catID := parseFlexibleInt64(req.Catid)
+	reqBody := req.ReqBody
+	if reqBody == "" {
+		reqBody = req.ReqBodyOther
+	}
+	resBody := req.ResBody
+	if resBody == "" {
+		resBody = req.ResBodyLegacy
+	}
 	iface, code, msg, err := l.svcCtx.InterfaceService.Add(l.ctx, ifacesvc.AddInput{
-		ProjectID: req.ProjectId,
+		ProjectID: projectID,
 		Title:     req.Title,
 		Path:      req.Path,
 		Method:    req.Method,
-		CatID:     req.Catid,
+		CatID:     catID,
 		Desc:      req.Desc,
-		ReqBody:   req.ReqBody,
-		ResBody:   req.ResBody,
+		ReqBody:   reqBody,
+		ResBody:   resBody,
 	})
 	if err != nil {
 		return nil, err

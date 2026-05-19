@@ -1,6 +1,10 @@
 package apimind
 
 import (
+	"encoding/json"
+	"strconv"
+	"strings"
+
 	"apimind/api/internal/types"
 	"apimind/internal/domain"
 )
@@ -17,6 +21,9 @@ func groupLite(g domain.Group) types.GroupLite {
 	return types.GroupLite{
 		Id:        g.ID,
 		GroupName: g.Name,
+		GroupDesc: g.Description,
+		Role:      "owner",
+		Typ:       g.Type,
 	}
 }
 
@@ -29,17 +36,25 @@ func groupInfo(g *domain.Group) types.GroupInfo {
 		GroupName: g.Name,
 		GroupDesc: g.Description,
 		Role:      "owner",
+		Typ:       g.Type,
+		Uid:       g.UID,
+		CustomField1: types.GroupCustomField{
+			Name:   g.CustomField.Name,
+			Enable: g.CustomField.Enable,
+		},
 	}
 }
 
 func projectLite(p domain.Project) types.ProjectLite {
 	return types.ProjectLite{
-		Id:      p.ID,
-		Name:    p.Name,
-		GroupId: p.GroupID,
-		Desc:    p.Desc,
-		Icon:    p.Icon,
-		Color:   p.Color,
+		Id:          p.ID,
+		Name:        p.Name,
+		GroupId:     p.GroupID,
+		Desc:        p.Desc,
+		Icon:        p.Icon,
+		Color:       p.Color,
+		ProjectType: p.ProjectType,
+		Basepath:    p.BasePath,
 	}
 }
 
@@ -85,20 +100,57 @@ func projectDetail(p *domain.Project) types.ProjectDetail {
 		return types.ProjectDetail{}
 	}
 	return types.ProjectDetail{
-		Id:           p.ID,
-		Name:         p.Name,
-		Basepath:     p.BasePath,
-		ProjectType:  p.ProjectType,
-		PrdHost:      "",
-		Desc:         p.Desc,
-		GroupId:      p.GroupID,
-		GroupName:    "",
-		Protocol:     "",
-		Icon:         p.Icon,
-		Color:        p.Color,
-		SwitchNotice: p.SwitchNotice,
-		Tag:          projectTags(p.Tag),
+		Id:                p.ID,
+		Uid:               p.UID,
+		Name:              p.Name,
+		Basepath:          p.BasePath,
+		ProjectType:       p.ProjectType,
+		PrdHost:           "",
+		Desc:              p.Desc,
+		GroupId:           p.GroupID,
+		GroupName:         "",
+		Protocol:          "",
+		Icon:              p.Icon,
+		Color:             p.Color,
+		SwitchNotice:      p.SwitchNotice,
+		Members:           projectMembers(p.Members),
+		Env:               projectEnv(p.Env),
+		AddTime:           p.AddTime,
+		UpTime:            p.UpTime,
+		PreScript:         p.PreScript,
+		AfterScript:       p.AfterScript,
+		ProjectMockScript: p.ProjectMockScript,
+		IsMockOpen:        p.IsMockOpen,
+		Strice:            p.Strict,
+		IsJson5:           p.IsJSON5,
+		Tag:               projectTags(p.Tag),
+		Cat:               []types.InterfaceCategoryLite{},
+		Role:              "owner",
 	}
+}
+
+func projectMembers(members []domain.ProjectMember) []types.MemberLite {
+	out := make([]types.MemberLite, 0, len(members))
+	for _, member := range members {
+		out = append(out, types.MemberLite{Id: member.UID, Username: member.Username, Role: member.Role})
+	}
+	return out
+}
+
+func projectEnv(envs []domain.ProjectEnv) []types.ProjectEnv {
+	out := make([]types.ProjectEnv, 0, len(envs))
+	for _, env := range envs {
+		globals := make([]types.ProjectEnvGlobal, 0, len(env.Global))
+		for _, item := range env.Global {
+			globals = append(globals, types.ProjectEnvGlobal{Name: item.Name, Value: item.Value})
+		}
+		header := make([]interface{}, 0, len(env.Header))
+		for _, item := range env.Header {
+			header = append(header, item)
+		}
+		out = append(out, types.ProjectEnv{Name: env.Name, Domain: env.Domain, Header: header, Global: globals})
+	}
+	return out
 }
 
 func projectTags(tags []domain.ProjectTag) []types.ProjectTag {
@@ -125,6 +177,10 @@ func interfaceLite(iface domain.Interface) types.InterfaceLite {
 		Method:    iface.Method,
 		Catid:     iface.CatID,
 		ProjectId: iface.ProjectID,
+		Uid:       iface.UID,
+		Status:    iface.Status,
+		AddTime:   iface.AddTime,
+		UpTime:    iface.UpTime,
 	}
 }
 
@@ -135,9 +191,42 @@ func interfaceDetail(iface *domain.Interface) types.InterfaceDetail {
 	return types.InterfaceDetail{
 		InterfaceLite: interfaceLite(*iface),
 		Desc:          iface.Desc,
+		Markdown:      iface.Markdown,
+		ReqQuery:      interfaceKeyValues(iface.ReqQuery),
+		ReqHeaders:    interfaceKeyValues(iface.ReqHeaders),
+		ReqParams:     interfaceParams(iface.ReqParams),
+		ReqBodyType:   iface.ReqBodyType,
 		ReqBody:       iface.ReqBodyOther,
+		ReqBodyOther:  iface.ReqBodyOther,
+		ResBodyType:   iface.ResBodyType,
 		ResBody:       iface.ResBody,
+		QueryPath:     iface.QueryPath,
+		Typ:           iface.Type,
+		ApiOpened:     iface.APIOpened,
 	}
+}
+
+func interfaceKeyValues(values []domain.InterfaceKeyValue) []types.InterfaceSaveKeyValue {
+	out := make([]types.InterfaceSaveKeyValue, 0, len(values))
+	for _, item := range values {
+		out = append(out, types.InterfaceSaveKeyValue{
+			Name:     item.Name,
+			Value:    item.Value,
+			Example:  item.Example,
+			Desc:     item.Desc,
+			Required: item.Required,
+			Typ:      item.Type,
+		})
+	}
+	return out
+}
+
+func interfaceParams(values []domain.InterfaceSimpleParam) []types.InterfaceSaveParam {
+	out := make([]types.InterfaceSaveParam, 0, len(values))
+	for _, item := range values {
+		out = append(out, types.InterfaceSaveParam{Name: item.Name, Desc: item.Desc, Example: item.Example})
+	}
+	return out
 }
 
 func interfaceList(list []domain.Interface) []types.InterfaceLite {
@@ -173,6 +262,59 @@ func pageReq(page, limit int64) (int64, int64) {
 		limit = 20
 	}
 	return page, limit
+}
+
+func parseFlexibleInt64(value any) int64 {
+	switch v := value.(type) {
+	case nil:
+		return 0
+	case int:
+		return int64(v)
+	case int8:
+		return int64(v)
+	case int16:
+		return int64(v)
+	case int32:
+		return int64(v)
+	case int64:
+		return v
+	case uint:
+		return int64(v)
+	case uint8:
+		return int64(v)
+	case uint16:
+		return int64(v)
+	case uint32:
+		return int64(v)
+	case uint64:
+		if v > uint64(^uint64(0)>>1) {
+			return 0
+		}
+		return int64(v)
+	case float64:
+		return int64(v)
+	case float32:
+		return int64(v)
+	case json.Number:
+		parsed, _ := v.Int64()
+		return parsed
+	case string:
+		return parseInt64String(v)
+	default:
+		return 0
+	}
+}
+
+func parseInt64String(value string) int64 {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return 0
+	}
+	parsed, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return 0
+	}
+	return parsed
 }
 
 func logItem(log domain.Log) types.LogItem {

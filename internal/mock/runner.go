@@ -3,6 +3,7 @@ package mock
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -44,11 +45,12 @@ func NewClientRunner(timeout time.Duration) *ClientRunner {
 }
 
 func (r *ClientRunner) RunCase(ctx context.Context, baseURL string, c domain.InterfaceCase, iface domain.Interface) (RunResult, error) {
+	query := caseQuery(c)
 	spec := mockclient.RequestSpec{
 		Method:      methodOrDefault(iface.Method),
-		URL:         strings.TrimRight(baseURL, "/") + iface.Path,
+		URL:         strings.TrimRight(baseURL, "/") + renderCasePath(iface.Path, query),
 		Headers:     caseHeaders(c),
-		Query:       caseQuery(c),
+		Query:       query,
 		Body:        c.ReqBodyOther,
 		AfterScript: enabledScript(c),
 	}
@@ -95,6 +97,15 @@ func caseQuery(c domain.InterfaceCase) map[string]string {
 		}
 	}
 	return out
+}
+
+func renderCasePath(path string, query map[string]string) string {
+	for name, value := range query {
+		escaped := url.PathEscape(value)
+		path = strings.ReplaceAll(path, "{"+name+"}", escaped)
+		path = strings.ReplaceAll(path, ":"+name, escaped)
+	}
+	return path
 }
 
 func enabledScript(c domain.InterfaceCase) string {

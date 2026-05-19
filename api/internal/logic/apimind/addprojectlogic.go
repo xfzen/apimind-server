@@ -26,12 +26,20 @@ func NewAddProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddPro
 }
 
 func (l *AddProjectLogic) AddProject(req *types.AddProjectReq) (resp *types.AddProjectResp, err error) {
+	groupID := req.GroupId
+	if groupID == 0 && req.GroupIdLegacy != "" {
+		groupID = parseInt64String(req.GroupIdLegacy)
+	}
+	projectType := req.ProjectType
+	if projectType == "" {
+		projectType = req.ProjectTypeLegacy
+	}
 	project, code, msg, err := l.svcCtx.ProjectService.Add(l.ctx, projectsvc.AddInput{
 		Name:        req.Name,
 		BasePath:    req.Basepath,
 		Desc:        req.Desc,
-		GroupID:     req.GroupId,
-		ProjectType: req.ProjectType,
+		GroupID:     groupID,
+		ProjectType: projectType,
 		Icon:        req.Icon,
 		Color:       req.Color,
 	})

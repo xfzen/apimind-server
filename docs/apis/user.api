@@ -125,7 +125,7 @@ type UploadAvatarReq {
 }
 
 type AvatarReq {
-  uid int64 // query
+  uid int64 `form:"uid,optional"` // query
 }
 
 type UserProjectReq {

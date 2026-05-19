@@ -139,6 +139,12 @@ func TestServerOldErrorBodiesAndCORS(t *testing.T) {
 	if rr.Body.String() != "ok" || rr.Header().Get("Access-Control-Allow-Origin") != "http://example.com" {
 		t.Fatalf("unexpected cors response: status=%d body=%s headers=%v", rr.Code, rr.Body.String(), rr.Header())
 	}
+
+	rr = httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodOptions, "/mock/11/api/missing", nil))
+	if rr.Code != http.StatusOK || rr.Body.String() != "ok" {
+		t.Fatalf("unexpected bare options response: status=%d body=%s headers=%v", rr.Code, rr.Body.String(), rr.Header())
+	}
 }
 
 func testServer(ifaces []domain.Interface) http.Handler {

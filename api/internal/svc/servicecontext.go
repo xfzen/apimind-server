@@ -129,7 +129,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	}
 	groupService := &groupsvc.Service{Groups: groupRepo}
-	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Interfaces: interfaceRepo}
+	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Collections: collectionRepo, Interfaces: interfaceRepo}
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
 	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
 	mockDeps := &mockruntime.Dependencies{

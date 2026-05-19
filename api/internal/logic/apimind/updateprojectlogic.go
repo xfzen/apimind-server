@@ -26,16 +26,26 @@ func NewUpdateProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 }
 
 func (l *UpdateProjectLogic) UpdateProject(req *types.UpdateProjectReq) (resp *types.UpdateProjectResp, err error) {
+	projectType := req.ProjectType
+	if projectType == "" {
+		projectType = req.ProjectTypeLegacy
+	}
+	groupID := req.GroupId
+	if groupID == 0 {
+		groupID = parseInt64String(req.GroupIdLegacy)
+	}
+	switchNotice := req.SwitchNotice || req.SwitchNoticeLegacy
+	isJSON5 := req.IsJson5 || req.IsJson5Legacy
 	code, msg, err := l.svcCtx.ProjectService.Update(l.ctx, projectsvc.UpdateInput{
 		ID:           req.Id,
 		Name:         req.Name,
-		ProjectType:  req.ProjectType,
+		ProjectType:  projectType,
 		BasePath:     req.Basepath,
-		SwitchNotice: req.SwitchNotice,
+		SwitchNotice: switchNotice,
 		Desc:         req.Desc,
-		GroupID:      req.GroupId,
+		GroupID:      groupID,
 		Strict:       req.Strice,
-		IsJSON5:      req.IsJson5,
+		IsJSON5:      isJSON5,
 		Tag:          domainProjectTags(req.Tag),
 	})
 	if err != nil {

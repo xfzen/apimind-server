@@ -25,7 +25,11 @@ func NewGetInterfaceMenuLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *GetInterfaceMenuLogic) GetInterfaceMenu(req *types.InterfaceMenuReq) (resp *types.InterfaceMenuResp, err error) {
-	menu, err := l.svcCtx.InterfaceService.ListMenu(l.ctx, req.ProjectId)
+	projectID := req.ProjectId
+	if projectID == 0 {
+		projectID = parseInt64String(req.ProjectIdLegacy)
+	}
+	menu, err := l.svcCtx.InterfaceService.ListMenu(l.ctx, projectID)
 	if err != nil {
 		return nil, err
 	}
