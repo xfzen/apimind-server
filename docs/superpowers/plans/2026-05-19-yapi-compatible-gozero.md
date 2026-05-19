@@ -971,7 +971,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Modify: `docs/superpowers/plans/2026-05-19-yapi-compatible-gozero.md`
 - Optional Modify: root `Makefile` only if verification command names drift.
 
-- [ ] **Step 1: Run root verification**
+- [x] **Step 1: Run root verification**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev
@@ -980,7 +980,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: Compose config validates and `cd apimind && go test ./...` passes.
 
-- [ ] **Step 2: Run generated API verification**
+- [x] **Step 2: Run generated API verification**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev
@@ -990,7 +990,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: regeneration is deterministic; no unexpected diff remains.
 
-- [ ] **Step 3: Run frontend smoke**
+- [x] **Step 3: Run frontend smoke**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev
@@ -1001,7 +1001,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: YApi Web loads at `http://127.0.0.1:4000`; unauthenticated status returns YApi envelope with `errcode=40011`, `ladp`, and `canRegister`; register/login/project/interface flows work without frontend 404 crashes.
 
-- [ ] **Step 4: Search for compatibility regressions**
+- [x] **Step 4: Search for compatibility regressions**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
@@ -1011,11 +1011,11 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: no `code/msg` API response contract, no production `deleted_at` compatibility fields, and no unfinished markers in executable contracts or implementation files. Do not scan `docs/superpowers/plans` with this command because the plan itself contains audit instructions.
 
-- [ ] **Step 5: Update spec status notes**
+- [x] **Step 5: Update spec status notes**
 
   Add a short implementation status section to `docs/designs/yapi-compatible-gozero-spec.md` listing the completed phase, verification commands, and any explicitly deferred P3 items: WebSocket, LDAP, plugin loading, and browser cross-request proxy.
 
-- [ ] **Step 6: Commit final alignment**
+- [x] **Step 6: Commit final alignment**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind
