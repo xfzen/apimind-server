@@ -101,6 +101,38 @@ Run the same automatic checks as the React gate, then manually verify these UI s
 - swagger auto-sync plugin form;
 - user profile upload.
 
+## React 18 / Antd 6 Gate Result
+
+Status: passed for the maintained YApi Web plus apimind local development path.
+
+Completed scope:
+
+- React runtime moved to React 18 `createRoot`.
+- antd moved to `6.4.3` and icons moved to `@ant-design/icons` via `client/shims/antdIcon`.
+- antd 3 `Form.create` / `getFieldDecorator` usage was removed.
+- `json-schema-editor-visual` was replaced by the local `JsonSchemaEditor` wrapper around `jsoneditor` and AJV.
+- Vite dev mode now uses an explicit frontend API base define and proxies both `/api` and `/mock`.
+
+Required verification before further dependency waves:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+npm test
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:dev
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:editor-module
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Manual smoke minimum:
+
+- login with `admin/admin`;
+- member management page;
+- interface preview, edit, and run tabs;
+- test collection page;
+- mock server URL through `http://127.0.0.1:4001/mock/...`;
+- mock client / collection auto-test through `/api/open/run_auto_test`.
+
 ## Milkdown Gate
 
 Milkdown can be introduced only for a new document management module.

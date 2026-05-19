@@ -165,3 +165,119 @@ Notes:
 
 - `test/server/**/*.js` is excluded from the YApi web test baseline because this submodule no longer carries the old YApi Node server implementation; the backend is provided by `apimind`.
 - The remaining YApi web/common baseline passed with `23 tests passed`.
+
+## React 17 Transition Upgrade
+
+Changed packages:
+
+- `react` from `16.14.0` to `17.0.2`
+- `react-dom` from `16.14.0` to `17.0.2`
+- `react-redux` from `6.0.1` to `7.2.9`
+
+Scope:
+
+- Kept the app on the legacy `ReactDOM.render` entrypoint. This is intentional for the React 17 transition and avoids introducing React 18 `createRoot` behavior changes in the same step.
+- Did not upgrade `antd` in this wave.
+- Existing old peer warnings remain for packages such as `reactabular-*`, `recharts`, and redux-devtools. Runtime coverage must continue to include the test collection page before moving to React 18.
+
+Verification:
+
+```bash
+npm test
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+YAPI_WEB_BASE_URL=http://127.0.0.1:4011 npm run smoke:dev
+YAPI_WEB_BASE_URL=http://127.0.0.1:4011 npm run smoke:editor-module
+YAPI_WEB_BASE_URL=http://127.0.0.1:4011 APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+```
+
+Result: `npm test` passed with `23 tests passed`; Vite production build passed; all three smoke checks passed against a fresh temporary Vite dev server started from the current dependency set.
+
+## React 18 And Antd 6 Upgrade
+
+Changed packages:
+
+- `react` to `18.3.1`
+- `react-dom` to `18.3.1`
+- `antd` to `6.4.3`
+- `@ant-design/icons` to `6.2.3`
+- `redux` to `4.2.1`
+- `react-redux` to `8.1.3`
+- `react-router-dom` to `5.3.4`
+- `jsoneditor` to `10.4.3`
+- `ajv` to `8.20.0`
+
+Removed old React-era packages:
+
+- `json-schema-editor-visual`
+- `reactabular-table`
+- `reactabular-dnd`
+- `table-resolver`
+- `react-dnd`
+- `react-dnd-html5-backend`
+- `redux-devtools`
+- `redux-devtools-dock-monitor`
+- `redux-devtools-log-monitor`
+
+Verification:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+npm test
+npx vite build --outDir /tmp/yapi-vite-build --emptyOutDir true
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:dev
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 npm run smoke:editor-module
+YAPI_WEB_BASE_URL=http://127.0.0.1:4001 APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
+npm ls react react-dom antd @ant-design/icons redux react-redux react-router-dom recharts jsoneditor ajv --depth=0
+npm ls react react-dom antd --all
+```
+
+Result: passed. `npm test` passed with `23 tests passed`; Vite production build passed; dev smoke, editor module smoke, and dependency smoke passed against local YApi Web on `127.0.0.1:4001` and apimind on `127.0.0.1:8889`.
+
+Additional dev-mode fixes found during browser live smoke:
+
+- Replaced browser runtime reads from `process.env.API_BASE` with the explicit Vite define `__YAPI_API_BASE__`. This prevents browser polyfills from bypassing the Vite proxy and accidentally calling another local service on `127.0.0.1:8888`.
+- Added `/mock` to the Vite dev proxy. YApi Web mock URLs now route to apimind in local dev instead of falling through to the Vite HTML shell.
+- Added missing `client/shims/antdIcon` imports in `ProjectMember`, `MemberList`, and `TimeLine`; this fixed the member-management blank page after the antd icon migration.
+
+## React 18 / Antd 6 Live Smoke
+
+Environment:
+
+```bash
+APIMIND_API_PORT=8889 make dev
+APIMIND_API_PORT=8889 make web-dev
+```
+
+Browser: Chrome against `http://127.0.0.1:4001`.
+
+Result: passed.
+
+Covered flow:
+
+- Login with `admin/admin` succeeded and navigated to group `11`.
+- Created a live-smoke project through the YApi-compatible API: project `18`, `codex-react18-smoke-1779231800`.
+- Created interface category `23`, interface `19`, and collection `17`.
+- Opened member management page `/project/18/members`; it rendered without the previous blank-page crash.
+- Opened test collection page `/project/18/interface/col/17`; collection and case rendered.
+- Opened interface preview/edit/run tabs for `/project/18/interface/api/19`; all rendered without React crashes.
+- Updated the interface through `/api/interface/up` and confirmed the updated interface rendered.
+- Mock server request passed:
+
+  ```bash
+  curl -sS 'http://127.0.0.1:4001/mock/18/codex-react18-smoke-1779231800/ping?q=ok'
+  ```
+
+  Response body included `ok` and `saved`.
+
+- Mock client / test collection path passed through open auto-test:
+
+  ```bash
+  curl -sS 'http://127.0.0.1:4001/api/open/run_auto_test?id=17&token=5aa6715886b09fbb885a585b259b77ac&project_id=18&mode=json&email=false&download=false'
+  ```
+
+  Result included `failedNum: 0`, `successNum: 1`, and status `200`.
+
+Known notes:
+
+- Legacy lifecycle warnings from old YApi class components still appear in development console. They are non-blocking for this upgrade gate, but should be retired in a later React maintenance pass.
+- The interface run page still disables direct send without the legacy YApi browser request plugin. The mock client path was therefore verified through the backend auto-test/open API, which exercises the same mock request execution path.
