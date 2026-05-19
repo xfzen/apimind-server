@@ -48,7 +48,7 @@ func (r *InterfaceCollectionRepository) Create(ctx context.Context, col *domain.
 
 // Get retrieves a collection by id.
 func (r *InterfaceCollectionRepository) Get(ctx context.Context, id int64) (*domain.InterfaceCollection, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var col domain.InterfaceCollection
 	err := r.coll.FindOne(ctx, filter).Decode(&col)
 	if err != nil {
@@ -62,12 +62,12 @@ func (r *InterfaceCollectionRepository) Get(ctx context.Context, id int64) (*dom
 
 // CountByName checks for duplicate collection names.
 func (r *InterfaceCollectionRepository) CountByName(ctx context.Context, name string) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(bson.M{"name": name}))
+	return r.coll.CountDocuments(ctx, bson.M{"name": name})
 }
 
 // ListByProject returns collections for a project.
 func (r *InterfaceCollectionRepository) ListByProject(ctx context.Context, projectID int64, projection bson.M) ([]domain.InterfaceCollection, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID})
+	filter := bson.M{"project_id": projectID}
 	opts := options.Find()
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -85,17 +85,15 @@ func (r *InterfaceCollectionRepository) ListByProject(ctx context.Context, proje
 	return cols, nil
 }
 
-// SoftDelete marks a collection as deleted.
+// SoftDelete removes a collection.
 func (r *InterfaceCollectionRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-// SoftDeleteByProject removes collections for a project logically.
+// SoftDeleteByProject removes collections for a project.
 func (r *InterfaceCollectionRepository) SoftDeleteByProject(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"project_id": projectID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"project_id": projectID})
 	return err
 }
 
@@ -106,13 +104,13 @@ func (r *InterfaceCollectionRepository) Update(ctx context.Context, id int64, up
 	}
 	updates["up_time"] = time.Now().Unix()
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // UpdateIndex sets the ordering index for a collection.
 func (r *InterfaceCollectionRepository) UpdateIndex(ctx context.Context, id, index int64) error {
 	update := bson.M{"$set": bson.M{"index": index}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }

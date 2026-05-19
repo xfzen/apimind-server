@@ -28,7 +28,7 @@ func NewStorageRepository(db *mongo.Database, seq *SequenceStore) (*StorageRepos
 	models := []mongo.IndexModel{
 		{
 			Keys:    bson.D{{Key: "key", Value: 1}},
-			Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"deleted_at": bson.M{"$exists": false}}),
+			Options: options.Index().SetUnique(true),
 		},
 	}
 	if err := ensureIndexes(ctx, coll, models); err != nil {
@@ -57,7 +57,7 @@ func (r *StorageRepository) Save(ctx context.Context, key int64, payload interfa
 		return err
 	}
 
-	update := bson.D{{Key: "$set", Value: document}, {Key: "$unset", Value: bson.M{"deleted_at": ""}}}
+	update := bson.M{"$set": document}
 	res, err := r.coll.UpdateOne(ctx, bson.M{"key": key}, update)
 	if err != nil {
 		return err
@@ -78,16 +78,15 @@ func (r *StorageRepository) Save(ctx context.Context, key int64, payload interfa
 	return err
 }
 
-// Delete performs a soft delete on the storage entry.
+// Delete removes the storage entry.
 func (r *StorageRepository) Delete(ctx context.Context, key int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"key": key}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"key": key})
 	return err
 }
 
 // Get retrieves storage payload and unmarshals it into the provided destination.
 func (r *StorageRepository) Get(ctx context.Context, key int64, dst interface{}) error {
-	filter := withNotDeleted(bson.M{"key": key})
+	filter := bson.M{"key": key}
 	var storage domain.Storage
 	err := r.coll.FindOne(ctx, filter).Decode(&storage)
 	if err != nil {
@@ -107,7 +106,7 @@ func (r *StorageRepository) Get(ctx context.Context, key int64, dst interface{})
 
 // GetRaw returns the underlying storage document.
 func (r *StorageRepository) GetRaw(ctx context.Context, key int64) (*domain.Storage, error) {
-	filter := withNotDeleted(bson.M{"key": key})
+	filter := bson.M{"key": key}
 	var storage domain.Storage
 	err := r.coll.FindOne(ctx, filter).Decode(&storage)
 	if err != nil {

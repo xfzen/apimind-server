@@ -1,8 +1,6 @@
 package domain
 
 import (
-	"time"
-
 	"go.mongodb.org/mongo-driver/bson"
 )
 
@@ -58,5 +56,4 @@ type Project struct {
 	Strict            bool            `bson:"strice" json:"strict"`
 	IsJSON5           bool            `bson:"is_json5" json:"is_json5"`
 	Tag               []ProjectTag    `bson:"tag" json:"tag"`
-	DeletedAt         *time.Time      `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 }

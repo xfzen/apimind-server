@@ -47,7 +47,7 @@ func (r *TokenRepository) Create(ctx context.Context, token *domain.Token) error
 
 // GetByProjectID fetches a token by project identifier.
 func (r *TokenRepository) GetByProjectID(ctx context.Context, projectID int64) (*domain.Token, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID})
+	filter := bson.M{"project_id": projectID}
 	var token domain.Token
 	err := r.coll.FindOne(ctx, filter).Decode(&token)
 	if err != nil {
@@ -61,7 +61,7 @@ func (r *TokenRepository) GetByProjectID(ctx context.Context, projectID int64) (
 
 // FindProjectIDByToken resolves project id by token value.
 func (r *TokenRepository) FindProjectIDByToken(ctx context.Context, token string) (int64, error) {
-	filter := withNotDeleted(bson.M{"token": token})
+	filter := bson.M{"token": token}
 	opts := options.FindOne().SetProjection(bson.M{"project_id": 1})
 	var doc domain.Token
 	err := r.coll.FindOne(ctx, filter, opts).Decode(&doc)
@@ -76,7 +76,7 @@ func (r *TokenRepository) FindProjectIDByToken(ctx context.Context, token string
 
 // UpdateToken upserts the token for a project.
 func (r *TokenRepository) UpdateToken(ctx context.Context, projectID int64, tokenValue string) error {
-	update := bson.M{"$set": bson.M{"token": tokenValue}, "$unset": bson.M{"deleted_at": ""}}
+	update := bson.M{"$set": bson.M{"token": tokenValue}}
 	res, err := r.coll.UpdateOne(ctx, bson.M{"project_id": projectID}, update)
 	if err != nil {
 		return err
@@ -96,9 +96,8 @@ func (r *TokenRepository) UpdateToken(ctx context.Context, projectID int64, toke
 	return err
 }
 
-// SoftDelete marks a token as deleted.
+// SoftDelete removes the token for a project.
 func (r *TokenRepository) SoftDelete(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"project_id": projectID}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"project_id": projectID})
 	return err
 }

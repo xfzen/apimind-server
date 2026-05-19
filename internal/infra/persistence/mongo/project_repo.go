@@ -54,13 +54,13 @@ func (r *ProjectRepository) UpdateMemberProfile(ctx context.Context, uid int64, 
 		"members.$[member].email":    email,
 	}}
 	opts := options.Update().SetArrayFilters(options.ArrayFilters{Filters: []interface{}{bson.M{"member.uid": uid}}})
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"members.uid": uid}), update, opts)
+	_, err := r.coll.UpdateMany(ctx, bson.M{"members.uid": uid}, update, opts)
 	return err
 }
 
 // Get retrieves a project by identifier.
 func (r *ProjectRepository) Get(ctx context.Context, id int64) (*domain.Project, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var project domain.Project
 	err := r.coll.FindOne(ctx, filter).Decode(&project)
 	if err != nil {
@@ -75,7 +75,7 @@ func (r *ProjectRepository) Get(ctx context.Context, id int64) (*domain.Project,
 
 // GetEnv returns only env information for a project.
 func (r *ProjectRepository) GetEnv(ctx context.Context, id int64) ([]domain.ProjectEnv, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	opts := options.FindOne().SetProjection(bson.M{"env": 1})
 	var project domain.Project
 	err := r.coll.FindOne(ctx, filter, opts).Decode(&project)
@@ -91,13 +91,13 @@ func (r *ProjectRepository) GetEnv(ctx context.Context, id int64) ([]domain.Proj
 
 // CountAuthorizedProjects returns the number of projects a user can access in a group.
 func (r *ProjectRepository) CountAuthorizedProjects(ctx context.Context, groupID, uid int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"group_id": groupID, "members.uid": uid})
+	filter := bson.M{"group_id": groupID, "members.uid": uid}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
 // GetBaseInfo returns a subset of project fields.
 func (r *ProjectRepository) GetBaseInfo(ctx context.Context, id int64, projection bson.M) (*domain.Project, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	opts := options.FindOne()
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -116,7 +116,7 @@ func (r *ProjectRepository) GetBaseInfo(ctx context.Context, id int64, projectio
 
 // FindByDomain returns projects by production domain.
 func (r *ProjectRepository) FindByDomain(ctx context.Context, host string) ([]domain.Project, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"prd_host": host}))
+	cursor, err := r.coll.Find(ctx, bson.M{"prd_host": host})
 	if err != nil {
 		return nil, err
 	}
@@ -134,19 +134,19 @@ func (r *ProjectRepository) FindByDomain(ctx context.Context, host string) ([]do
 
 // CountByName returns number of projects with same name under a group.
 func (r *ProjectRepository) CountByName(ctx context.Context, name string, groupID int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"name": name, "group_id": groupID})
+	filter := bson.M{"name": name, "group_id": groupID}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
 // CountByDomain returns number of projects with same domain/basepath.
 func (r *ProjectRepository) CountByDomain(ctx context.Context, domain, basePath string) (int64, error) {
-	filter := withNotDeleted(bson.M{"prd_host": domain, "basepath": basePath})
+	filter := bson.M{"prd_host": domain, "basepath": basePath}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
 // ListByGroup returns projects in a group ordered by creation.
 func (r *ProjectRepository) ListByGroup(ctx context.Context, groupID int64) ([]domain.Project, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"group_id": groupID}), options.Find().
+	cursor, err := r.coll.Find(ctx, bson.M{"group_id": groupID}, options.Find().
 		SetSort(bson.D{{Key: "_id", Value: -1}}))
 	if err != nil {
 		return nil, err
@@ -165,12 +165,12 @@ func (r *ProjectRepository) ListByGroup(ctx context.Context, groupID int64) ([]d
 
 // CountAll returns total project count.
 func (r *ProjectRepository) CountAll(ctx context.Context) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(nil))
+	return r.coll.CountDocuments(ctx, bson.M{})
 }
 
 // CountPublic returns number of public projects in a group.
 func (r *ProjectRepository) CountPublic(ctx context.Context, groupID int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"group_id": groupID, "project_type": "public"})
+	filter := bson.M{"group_id": groupID, "project_type": "public"}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
@@ -182,7 +182,7 @@ func (r *ProjectRepository) ListByGroupWithPaging(ctx context.Context, groupID, 
 	if limit <= 0 {
 		limit = 20
 	}
-	filter := withNotDeleted(bson.M{"group_id": groupID})
+	filter := bson.M{"group_id": groupID}
 	cursor, err := r.coll.Find(ctx, filter, options.Find().
 		SetSort(bson.D{{Key: "_id", Value: -1}}).
 		SetSkip((page-1)*limit).
@@ -204,21 +204,19 @@ func (r *ProjectRepository) ListByGroupWithPaging(ctx context.Context, groupID, 
 
 // CountByGroup returns number of projects within a group.
 func (r *ProjectRepository) CountByGroup(ctx context.Context, groupID int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"group_id": groupID})
+	filter := bson.M{"group_id": groupID}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
-// SoftDelete marks a project as deleted.
+// SoftDelete removes a project.
 func (r *ProjectRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-// SoftDeleteByGroup soft deletes projects under a group.
+// SoftDeleteByGroup removes projects under a group.
 func (r *ProjectRepository) SoftDeleteByGroup(ctx context.Context, groupID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"group_id": groupID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"group_id": groupID})
 	return err
 }
 
@@ -229,7 +227,7 @@ func (r *ProjectRepository) Update(ctx context.Context, id int64, updates bson.M
 	}
 	updates["up_time"] = time.Now().Unix()
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
@@ -243,20 +241,20 @@ func (r *ProjectRepository) AddMembers(ctx context.Context, projectID int64, mem
 		docs[i] = members[i]
 	}
 	update := bson.M{"$push": bson.M{"members": bson.M{"$each": docs}}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": projectID}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": projectID}, update)
 	return err
 }
 
 // RemoveMember removes a member from project.
 func (r *ProjectRepository) RemoveMember(ctx context.Context, projectID, uid int64) error {
 	update := bson.M{"$pull": bson.M{"members": bson.M{"uid": uid}}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": projectID}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": projectID}, update)
 	return err
 }
 
 // CountMemberOccurrences checks membership duplication.
 func (r *ProjectRepository) CountMemberOccurrences(ctx context.Context, projectID, uid int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"_id": projectID, "members.uid": uid})
+	filter := bson.M{"_id": projectID, "members.uid": uid}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
@@ -264,7 +262,7 @@ func (r *ProjectRepository) CountMemberOccurrences(ctx context.Context, projectI
 func (r *ProjectRepository) ChangeMemberRole(ctx context.Context, projectID, uid int64, role string) error {
 	update := bson.M{"$set": bson.M{"members.$[member].role": role}}
 	opts := options.Update().SetArrayFilters(options.ArrayFilters{Filters: []interface{}{bson.M{"member.uid": uid}}})
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": projectID, "members.uid": uid}), update, opts)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": projectID, "members.uid": uid}, update, opts)
 	return err
 }
 
@@ -272,7 +270,7 @@ func (r *ProjectRepository) ChangeMemberRole(ctx context.Context, projectID, uid
 func (r *ProjectRepository) ChangeMemberEmailNotice(ctx context.Context, projectID, uid int64, notice bool) error {
 	update := bson.M{"$set": bson.M{"members.$[member].email_notice": notice}}
 	opts := options.Update().SetArrayFilters(options.ArrayFilters{Filters: []interface{}{bson.M{"member.uid": uid}}})
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": projectID, "members.uid": uid}), update, opts)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": projectID, "members.uid": uid}, update, opts)
 	return err
 }
 
@@ -282,7 +280,7 @@ func (r *ProjectRepository) Search(ctx context.Context, keyword string, limit in
 		limit = 10
 	}
 	regex := bson.M{"$regex": keyword, "$options": "i"}
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"name": regex}), options.Find().SetLimit(limit))
+	cursor, err := r.coll.Find(ctx, bson.M{"name": regex}, options.Find().SetLimit(limit))
 	if err != nil {
 		return nil, err
 	}
@@ -300,11 +298,11 @@ func (r *ProjectRepository) Search(ctx context.Context, keyword string, limit in
 
 // GetAuthorizedProjects returns accessible project ids for a user.
 func (r *ProjectRepository) GetAuthorizedProjects(ctx context.Context, uid int64) ([]domain.Project, error) {
-	filter := withNotDeleted(bson.M{"$or": []bson.M{
+	filter := bson.M{"$or": []bson.M{
 		{"members.uid": uid, "project_type": "private"},
 		{"uid": uid, "project_type": "private"},
 		{"project_type": "public"},
-	}})
+	}}
 	cursor, err := r.coll.Find(ctx, filter, options.Find().SetProjection(bson.M{"group_id": 1}))
 	if err != nil {
 		return nil, err

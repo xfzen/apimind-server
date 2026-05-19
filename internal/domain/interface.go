@@ -1,7 +1,5 @@
 package domain
 
-import "time"
-
 // InterfaceQueryParam represents query parameters embedded within a path template.
 type InterfaceQueryParam struct {
 	Name  string `bson:"name" json:"name"`
@@ -65,5 +63,4 @@ type Interface struct {
 	APIOpened           bool                   `bson:"api_opened" json:"api_opened"`
 	Index               int64                  `bson:"index" json:"index"`
 	Tag                 []string               `bson:"tag,omitempty" json:"tag,omitempty"`
-	DeletedAt           *time.Time             `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 }

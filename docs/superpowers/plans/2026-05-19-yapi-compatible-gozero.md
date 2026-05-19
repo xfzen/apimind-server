@@ -343,7 +343,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Modify: `internal/infra/persistence/mongo/common.go`
 - Modify: `internal/infra/persistence/mongo/*_repo.go`
 
-- [ ] **Step 1: Add Mongo to the root dev stack**
+- [x] **Step 1: Add Mongo to the root dev stack**
 
   The current root compose stack only starts `apimind` and `yapi`; once `ServiceContext` requires Mongo, `make dev` will fail unless a Mongo service or external Mongo config exists.
 
@@ -382,7 +382,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   If the implementation chooses to use an existing YApi Mongo instead, document the exact config file and URI, and skip the compose Mongo service only after `make dev` can start the backend successfully.
 
-- [ ] **Step 2: Add config shape**
+- [x] **Step 2: Add config shape**
 
   Extend `config/config.go`:
 
@@ -435,7 +435,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
     SequenceStep: 1
   ```
 
-- [ ] **Step 3: Write sequence compatibility tests**
+- [x] **Step 3: Write sequence compatibility tests**
 
   In `pkg/mongocompat/sequence_test.go`, test:
 
@@ -444,7 +444,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - Explicit ID `200` promotes the counter so next ID is greater than `200`.
   - Parallel `Next` calls never duplicate IDs.
 
-- [ ] **Step 4: Implement `SequenceStore`**
+- [x] **Step 4: Implement `SequenceStore`**
 
   Move the sequence logic out of `internal/infra/persistence/mongo/common.go` into `pkg/mongocompat/sequence.go`.
 
@@ -464,7 +464,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   `Next` must atomically `$max` counter to the current collection max before `$inc`.
 
-- [ ] **Step 5: Remove soft-delete semantics**
+- [x] **Step 5: Remove soft-delete semantics**
 
   Remove `DeletedAt` from domain BSON structs, delete `withNotDeleted`, and replace repository delete operations with `DeleteOne` / `DeleteMany`.
 
@@ -477,7 +477,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected after edit: no production code references `deleted_at`, except a test asserting it is absent.
 
-- [ ] **Step 6: Wire Mongo in `ServiceContext`**
+- [x] **Step 6: Wire Mongo in `ServiceContext`**
 
   `api/internal/svc/servicecontext.go` must own:
 
@@ -492,7 +492,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   `NewServiceContext` must connect Mongo and panic with a clear message if startup cannot connect, matching go-zero startup behavior. Before this step is complete, run `make dev` from `/Users/xguo/jsgroup/apimind-dev` once to confirm the root compose Mongo service starts and is reachable from the `apimind` container as `mongo:27017`.
 
-- [ ] **Step 7: Run repository tests**
+- [x] **Step 7: Run repository tests**
 
   Run:
 
@@ -503,7 +503,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: all tests pass; no test creates or filters `deleted_at`.
 
-- [ ] **Step 8: Commit Mongo compatibility**
+- [x] **Step 8: Commit Mongo compatibility**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev

@@ -1,7 +1,5 @@
 package domain
 
-import "time"
-
 // InterfaceCheckResponseField stores optional validation rules for collection runs.
 type InterfaceCheckResponseField struct {
 	Name   string `bson:"name" json:"name"`
@@ -30,5 +28,4 @@ type InterfaceCollection struct {
 	CheckResponseSchema bool                        `bson:"checkResponseSchema" json:"check_response_schema"`
 	CheckResponseField  InterfaceCheckResponseField `bson:"checkResponseField" json:"check_response_field"`
 	CheckScript         InterfaceCheckScript        `bson:"checkScript" json:"check_script"`
-	DeletedAt           *time.Time                  `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 }

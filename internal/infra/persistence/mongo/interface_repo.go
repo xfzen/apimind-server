@@ -50,7 +50,7 @@ func (r *InterfaceRepository) Create(ctx context.Context, iface *domain.Interfac
 
 // Get retrieves an interface by identifier.
 func (r *InterfaceRepository) Get(ctx context.Context, id int64) (*domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var iface domain.Interface
 	err := r.coll.FindOne(ctx, filter).Decode(&iface)
 	if err != nil {
@@ -64,7 +64,7 @@ func (r *InterfaceRepository) Get(ctx context.Context, id int64) (*domain.Interf
 
 // GetBaseInfo retrieves selected fields for an interface.
 func (r *InterfaceRepository) GetBaseInfo(ctx context.Context, id int64, projection bson.M) (*domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	opts := options.FindOne()
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -82,20 +82,20 @@ func (r *InterfaceRepository) GetBaseInfo(ctx context.Context, id int64, project
 
 // ListVariables lists all variable interfaces for a project and method.
 func (r *InterfaceRepository) ListVariables(ctx context.Context, projectID int64, method string) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID, "type": "var", "method": method})
+	filter := bson.M{"project_id": projectID, "type": "var", "method": method}
 	opts := options.Find().SetProjection(bson.M{"_id": 1, "path": 1})
 	return r.findMany(ctx, filter, opts)
 }
 
 // FindByQueryPath finds interfaces matching a query path.
 func (r *InterfaceRepository) FindByQueryPath(ctx context.Context, projectID int64, path, method string) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID, "query_path.path": path, "method": method})
+	filter := bson.M{"project_id": projectID, "query_path.path": path, "method": method}
 	return r.findMany(ctx, filter, nil)
 }
 
 // FindByPath returns interfaces with identical path and method.
 func (r *InterfaceRepository) FindByPath(ctx context.Context, projectID int64, path, method string, projection bson.M) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID, "path": path, "method": method})
+	filter := bson.M{"project_id": projectID, "path": path, "method": method}
 	opts := options.Find()
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -105,12 +105,12 @@ func (r *InterfaceRepository) FindByPath(ctx context.Context, projectID int64, p
 
 // CountByProject counts interfaces for a project.
 func (r *InterfaceRepository) CountByProject(ctx context.Context, projectID int64) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(bson.M{"project_id": projectID}))
+	return r.coll.CountDocuments(ctx, bson.M{"project_id": projectID})
 }
 
 // ListByProject returns all interfaces within a project sorted by title.
 func (r *InterfaceRepository) ListByProject(ctx context.Context, projectID int64, projection bson.M) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID})
+	filter := bson.M{"project_id": projectID}
 	opts := options.Find().SetSort(bson.D{{Key: "title", Value: 1}})
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -126,7 +126,7 @@ func (r *InterfaceRepository) ListByProjectWithPage(ctx context.Context, project
 	if limit <= 0 {
 		limit = 20
 	}
-	filter := withNotDeleted(bson.M{"project_id": projectID})
+	filter := bson.M{"project_id": projectID}
 	opts := options.Find().
 		SetSort(bson.D{{Key: "title", Value: 1}}).
 		SetSkip((page - 1) * limit).
@@ -136,17 +136,17 @@ func (r *InterfaceRepository) ListByProjectWithPage(ctx context.Context, project
 
 // Count returns the number of interfaces matching the supplied filter.
 func (r *InterfaceRepository) Count(ctx context.Context, filter bson.M) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(filter))
+	return r.coll.CountDocuments(ctx, filter)
 }
 
 // CountAll returns the total number of interfaces.
 func (r *InterfaceRepository) CountAll(ctx context.Context) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(nil))
+	return r.coll.CountDocuments(ctx, bson.M{})
 }
 
 // ListByCategory returns interfaces under a category ordered by index.
 func (r *InterfaceRepository) ListByCategory(ctx context.Context, catID int64, projection bson.M) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"catid": catID})
+	filter := bson.M{"catid": catID}
 	opts := options.Find().SetSort(bson.D{{Key: "index", Value: 1}})
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -162,7 +162,7 @@ func (r *InterfaceRepository) ListByCategoryWithPage(ctx context.Context, catID,
 	if limit <= 0 {
 		limit = 20
 	}
-	filter := withNotDeleted(bson.M{"catid": catID})
+	filter := bson.M{"catid": catID}
 	opts := options.Find().
 		SetSort(bson.D{{Key: "index", Value: 1}}).
 		SetSkip((page - 1) * limit).
@@ -182,7 +182,7 @@ func (r *InterfaceRepository) ListByOptionWithPage(ctx context.Context, filter b
 		SetSort(bson.D{{Key: "index", Value: 1}}).
 		SetSkip((page - 1) * limit).
 		SetLimit(limit)
-	return r.findMany(ctx, withNotDeleted(filter), opts)
+	return r.findMany(ctx, filter, opts)
 }
 
 // ListByStatus returns interfaces filtered by open status.
@@ -192,27 +192,24 @@ func (r *InterfaceRepository) ListByStatus(ctx context.Context, catID int64, sta
 		filter["api_opened"] = true
 	}
 	opts := options.Find().SetSort(bson.D{{Key: "title", Value: 1}})
-	return r.findMany(ctx, withNotDeleted(filter), opts)
+	return r.findMany(ctx, filter, opts)
 }
 
-// SoftDelete marks an interface as deleted.
+// SoftDelete removes an interface.
 func (r *InterfaceRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-// SoftDeleteByCategory marks interfaces under a category as deleted.
+// SoftDeleteByCategory removes interfaces under a category.
 func (r *InterfaceRepository) SoftDeleteByCategory(ctx context.Context, catID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"catid": catID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"catid": catID})
 	return err
 }
 
-// SoftDeleteByProject marks interfaces under a project as deleted.
+// SoftDeleteByProject removes interfaces under a project.
 func (r *InterfaceRepository) SoftDeleteByProject(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"project_id": projectID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"project_id": projectID})
 	return err
 }
 
@@ -223,27 +220,27 @@ func (r *InterfaceRepository) Update(ctx context.Context, id int64, updateFields
 	}
 	updateFields["up_time"] = time.Now().Unix()
 	update := bson.M{"$set": updateFields}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // UpdateEditUID updates the edit uid field.
 func (r *InterfaceRepository) UpdateEditUID(ctx context.Context, id, uid int64) error {
 	update := bson.M{"$set": bson.M{"edit_uid": uid}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // FindByCustomFieldValue retrieves interfaces by custom field value within a project.
 func (r *InterfaceRepository) FindByCustomFieldValue(ctx context.Context, projectID int64, value string) ([]domain.Interface, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID, "custom_field_value": value})
+	filter := bson.M{"project_id": projectID, "custom_field_value": value}
 	return r.findMany(ctx, filter, nil)
 }
 
 // UpdateIndex sets ordering index for an interface.
 func (r *InterfaceRepository) UpdateIndex(ctx context.Context, id, index int64) error {
 	update := bson.M{"$set": bson.M{"index": index}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
@@ -253,7 +250,7 @@ func (r *InterfaceRepository) Search(ctx context.Context, keyword string, limit 
 		limit = 10
 	}
 	regex := bson.M{"$regex": keyword, "$options": "i"}
-	filter := withNotDeleted(bson.M{"$or": []bson.M{{"title": regex}, {"path": regex}}})
+	filter := bson.M{"$or": []bson.M{{"title": regex}, {"path": regex}}}
 	opts := options.Find().SetLimit(limit)
 	return r.findMany(ctx, filter, opts)
 }

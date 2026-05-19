@@ -50,16 +50,15 @@ func (r *LogRepository) Create(ctx context.Context, log *domain.Log) error {
 	return err
 }
 
-// SoftDelete marks a log entry as deleted.
+// SoftDelete removes a log entry.
 func (r *LogRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
 // List returns logs by type and identifier.
 func (r *LogRepository) List(ctx context.Context, typeID int64, logType string) ([]domain.Log, error) {
-	filter := withNotDeleted(bson.M{"typeid": typeID, "type": logType})
+	filter := bson.M{"typeid": typeID, "type": logType}
 	cursor, err := r.coll.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -89,7 +88,7 @@ func (r *LogRepository) ListWithPaging(ctx context.Context, typeID int64, logTyp
 			filter["data.interface_id"] = v
 		}
 	}
-	cursor, err := r.coll.Find(ctx, withNotDeleted(filter), options.Find().
+	cursor, err := r.coll.Find(ctx, filter, options.Find().
 		SetSort(bson.D{{Key: "add_time", Value: -1}}).
 		SetSkip((page-1)*limit).
 		SetLimit(limit))
@@ -117,7 +116,7 @@ func (r *LogRepository) ListWithPagingByGroup(ctx context.Context, groupID int64
 		{"type": "project", "typeid": bson.M{"$in": projectIDs}},
 		{"type": "group", "typeid": groupID},
 	}}
-	cursor, err := r.coll.Find(ctx, withNotDeleted(filter), options.Find().
+	cursor, err := r.coll.Find(ctx, filter, options.Find().
 		SetSort(bson.D{{Key: "add_time", Value: -1}}).
 		SetSkip((page-1)*limit).
 		SetLimit(limit))
@@ -135,10 +134,10 @@ func (r *LogRepository) ListWithPagingByGroup(ctx context.Context, groupID int64
 
 // CountByGroup returns total logs for group and related projects.
 func (r *LogRepository) CountByGroup(ctx context.Context, groupID int64, projectIDs []int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"$or": []bson.M{
+	filter := bson.M{"$or": []bson.M{
 		{"type": "project", "typeid": bson.M{"$in": projectIDs}},
 		{"type": "group", "typeid": groupID},
-	}})
+	}}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
@@ -152,7 +151,7 @@ func (r *LogRepository) Count(ctx context.Context, typeID int64, logType, select
 			filter["data.interface_id"] = v
 		}
 	}
-	return r.coll.CountDocuments(ctx, withNotDeleted(filter))
+	return r.coll.CountDocuments(ctx, filter)
 }
 
 // ListLatestByCategory returns the latest log for a category or interface filter.
@@ -161,7 +160,7 @@ func (r *LogRepository) ListLatestByCategory(ctx context.Context, typeID int64, 
 	if interfaceID != nil {
 		filter["data.interface_id"] = *interfaceID
 	}
-	cursor, err := r.coll.Find(ctx, withNotDeleted(filter), options.Find().
+	cursor, err := r.coll.Find(ctx, filter, options.Find().
 		SetSort(bson.D{{Key: "add_time", Value: -1}}).
 		SetLimit(1).
 		SetProjection(bson.M{"uid": 1, "content": 1, "type": 1, "username": 1, "typeid": 1, "add_time": 1}))

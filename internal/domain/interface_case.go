@@ -1,8 +1,6 @@
 package domain
 
 import (
-	"time"
-
 	"go.mongodb.org/mongo-driver/bson"
 )
 
@@ -36,5 +34,4 @@ type InterfaceCase struct {
 	MockVerify    bool           `bson:"mock_verify" json:"mock_verify"`
 	EnableScript  bool           `bson:"enable_script" json:"enable_script"`
 	TestScript    string         `bson:"test_script,omitempty" json:"test_script,omitempty"`
-	DeletedAt     *time.Time     `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 }

@@ -29,7 +29,7 @@ func NewUserRepository(db *mongo.Database, seq *SequenceStore) (*UserRepository,
 		},
 		{
 			Keys:    bson.D{{Key: "email", Value: 1}},
-			Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"deleted_at": bson.M{"$exists": false}}),
+			Options: options.Index().SetUnique(true),
 		},
 	}
 
@@ -53,15 +53,15 @@ func (r *UserRepository) Create(ctx context.Context, user *domain.User) error {
 	return err
 }
 
-// CountByEmail returns the number of active users matching the provided email.
+// CountByEmail returns the number of users matching the provided email.
 func (r *UserRepository) CountByEmail(ctx context.Context, email string) (int64, error) {
-	filter := withNotDeleted(bson.M{"email": email})
+	filter := bson.M{"email": email}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
-// List returns all active users.
+// List returns all users.
 func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(nil))
+	cursor, err := r.coll.Find(ctx, bson.M{})
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,7 @@ func (r *UserRepository) List(ctx context.Context) ([]domain.User, error) {
 
 // FindByIDs retrieves users by their identifiers.
 func (r *UserRepository) FindByIDs(ctx context.Context, ids []int64) ([]domain.User, error) {
-	filter := withNotDeleted(bson.M{"_id": bson.M{"$in": ids}})
+	filter := bson.M{"_id": bson.M{"$in": ids}}
 	cursor, err := r.coll.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (r *UserRepository) ListWithPaging(ctx context.Context, page, limit int64) 
 		SetSkip((page - 1) * limit).
 		SetLimit(limit)
 
-	cursor, err := r.coll.Find(ctx, withNotDeleted(nil), opts)
+	cursor, err := r.coll.Find(ctx, bson.M{}, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -116,14 +116,14 @@ func (r *UserRepository) ListWithPaging(ctx context.Context, page, limit int64) 
 	return users, nil
 }
 
-// Count returns the total number of active users.
+// Count returns the total number of users.
 func (r *UserRepository) Count(ctx context.Context) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(nil))
+	return r.coll.CountDocuments(ctx, bson.M{})
 }
 
 // FindByEmail fetches a user by email.
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*domain.User, error) {
-	filter := withNotDeleted(bson.M{"email": email})
+	filter := bson.M{"email": email}
 	var user domain.User
 	err := r.coll.FindOne(ctx, filter).Decode(&user)
 	if err != nil {
@@ -137,7 +137,7 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*domain
 
 // FindByID fetches a user by identifier.
 func (r *UserRepository) FindByID(ctx context.Context, id int64) (*domain.User, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var user domain.User
 	err := r.coll.FindOne(ctx, filter).Decode(&user)
 	if err != nil {
@@ -149,10 +149,9 @@ func (r *UserRepository) FindByID(ctx context.Context, id int64) (*domain.User, 
 	return &user, nil
 }
 
-// SoftDelete marks a user as deleted.
+// SoftDelete removes a user.
 func (r *UserRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
@@ -162,7 +161,7 @@ func (r *UserRepository) Update(ctx context.Context, id int64, updates bson.M) e
 		return nil
 	}
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
@@ -172,7 +171,7 @@ func (r *UserRepository) Search(ctx context.Context, keyword string, limit int64
 		limit = 10
 	}
 	regex := bson.M{"$regex": keyword, "$options": "i"}
-	filter := withNotDeleted(bson.M{"$or": []bson.M{{"email": regex}, {"username": regex}}})
+	filter := bson.M{"$or": []bson.M{{"email": regex}, {"username": regex}}}
 	opts := options.Find().SetLimit(limit).SetProjection(bson.M{"passsalt": 0, "password": 0})
 	cursor, err := r.coll.Find(ctx, filter, opts)
 	if err != nil {

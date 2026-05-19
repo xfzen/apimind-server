@@ -1,7 +1,5 @@
 package domain
 
-import "time"
-
 // GroupMember captures membership details within a group.
 type GroupMember struct {
 	UID      int64  `bson:"uid" json:"uid"`
@@ -27,5 +25,4 @@ type Group struct {
 	Type        string           `bson:"type" json:"type"`
 	Members     []GroupMember    `bson:"members" json:"members"`
 	CustomField GroupCustomField `bson:"custom_field1" json:"custom_field1"`
-	DeletedAt   *time.Time       `bson:"deleted_at,omitempty" json:"deleted_at,omitempty"`
 }

@@ -47,21 +47,19 @@ func (r *FollowRepository) Create(ctx context.Context, follow *domain.Follow) er
 
 // Delete removes a follow record logically.
 func (r *FollowRepository) Delete(ctx context.Context, projectID, uid int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"projectid": projectID, "uid": uid}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"projectid": projectID, "uid": uid})
 	return err
 }
 
 // DeleteByProjectID removes all follows for a project logically.
 func (r *FollowRepository) DeleteByProjectID(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"projectid": projectID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"projectid": projectID})
 	return err
 }
 
 // List returns follows for a user.
 func (r *FollowRepository) List(ctx context.Context, uid int64) ([]domain.Follow, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"uid": uid}))
+	cursor, err := r.coll.Find(ctx, bson.M{"uid": uid})
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +74,7 @@ func (r *FollowRepository) List(ctx context.Context, uid int64) ([]domain.Follow
 
 // ListByProjectID returns follows tied to a project.
 func (r *FollowRepository) ListByProjectID(ctx context.Context, projectID int64) ([]domain.Follow, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"projectid": projectID}))
+	cursor, err := r.coll.Find(ctx, bson.M{"projectid": projectID})
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +89,7 @@ func (r *FollowRepository) ListByProjectID(ctx context.Context, projectID int64)
 
 // CountByProject ensures deduplication of follow relationships.
 func (r *FollowRepository) CountByProject(ctx context.Context, uid, projectID int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"uid": uid, "projectid": projectID})
+	filter := bson.M{"uid": uid, "projectid": projectID}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
@@ -101,6 +99,6 @@ func (r *FollowRepository) UpdateByProject(ctx context.Context, uid, projectID i
 		return nil
 	}
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"uid": uid, "projectid": projectID}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"uid": uid, "projectid": projectID}, update)
 	return err
 }

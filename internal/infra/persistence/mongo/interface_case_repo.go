@@ -49,12 +49,12 @@ func (r *InterfaceCaseRepository) Create(ctx context.Context, c *domain.Interfac
 
 // CountAll returns the total number of cases.
 func (r *InterfaceCaseRepository) CountAll(ctx context.Context) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(nil))
+	return r.coll.CountDocuments(ctx, bson.M{})
 }
 
 // Get retrieves a case by identifier.
 func (r *InterfaceCaseRepository) Get(ctx context.Context, id int64) (*domain.InterfaceCase, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var c domain.InterfaceCase
 	err := r.coll.FindOne(ctx, filter).Decode(&c)
 	if err != nil {
@@ -68,7 +68,7 @@ func (r *InterfaceCaseRepository) Get(ctx context.Context, id int64) (*domain.In
 
 // ListByCollection returns cases belonging to a collection.
 func (r *InterfaceCaseRepository) ListByCollection(ctx context.Context, collectionID int64, projection bson.M) ([]domain.InterfaceCase, error) {
-	filter := withNotDeleted(bson.M{"col_id": collectionID})
+	filter := bson.M{"col_id": collectionID}
 	opts := options.Find()
 	if len(projection) > 0 {
 		opts.SetProjection(projection)
@@ -86,31 +86,27 @@ func (r *InterfaceCaseRepository) ListByCollection(ctx context.Context, collecti
 	return list, nil
 }
 
-// SoftDelete marks a case as deleted.
+// SoftDelete removes a case.
 func (r *InterfaceCaseRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-// SoftDeleteByProject marks cases by project as deleted.
+// SoftDeleteByProject removes cases by project.
 func (r *InterfaceCaseRepository) SoftDeleteByProject(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"project_id": projectID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"project_id": projectID})
 	return err
 }
 
-// SoftDeleteByInterface marks cases linked to an interface as deleted.
+// SoftDeleteByInterface removes cases linked to an interface.
 func (r *InterfaceCaseRepository) SoftDeleteByInterface(ctx context.Context, interfaceID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"interface_id": interfaceID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"interface_id": interfaceID})
 	return err
 }
 
-// SoftDeleteByCollection marks cases belonging to a collection as deleted.
+// SoftDeleteByCollection removes cases belonging to a collection.
 func (r *InterfaceCaseRepository) SoftDeleteByCollection(ctx context.Context, collectionID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"col_id": collectionID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"col_id": collectionID})
 	return err
 }
 
@@ -121,13 +117,13 @@ func (r *InterfaceCaseRepository) Update(ctx context.Context, id int64, updates 
 	}
 	updates["up_time"] = time.Now().Unix()
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // UpdateIndex changes the ordering index of a case.
 func (r *InterfaceCaseRepository) UpdateIndex(ctx context.Context, id, index int64) error {
 	update := bson.M{"$set": bson.M{"index": index}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }

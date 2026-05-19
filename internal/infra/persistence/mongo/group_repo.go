@@ -55,13 +55,13 @@ func (r *GroupRepository) UpdateMemberProfile(ctx context.Context, uid int64, us
 		},
 	}
 	arrayFilter := options.Update().SetArrayFilters(options.ArrayFilters{Filters: []interface{}{bson.M{"member.uid": uid}}})
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"members.uid": uid}), update, arrayFilter)
+	_, err := r.coll.UpdateMany(ctx, bson.M{"members.uid": uid}, update, arrayFilter)
 	return err
 }
 
 // Get fetches a group by identifier.
 func (r *GroupRepository) Get(ctx context.Context, id int64) (*domain.Group, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var group domain.Group
 	err := r.coll.FindOne(ctx, filter).Decode(&group)
 	if err != nil {
@@ -75,7 +75,7 @@ func (r *GroupRepository) Get(ctx context.Context, id int64) (*domain.Group, err
 
 // GetPrivateByUID returns the private group for the specified user.
 func (r *GroupRepository) GetPrivateByUID(ctx context.Context, uid int64) (*domain.Group, error) {
-	filter := withNotDeleted(bson.M{"uid": uid, "type": "private"})
+	filter := bson.M{"uid": uid, "type": "private"}
 	var group domain.Group
 	err := r.coll.FindOne(ctx, filter).Decode(&group)
 	if err != nil {
@@ -94,12 +94,12 @@ func (r *GroupRepository) GetSummaryByID(ctx context.Context, id int64) (*domain
 
 // CountByName checks for duplicate group names.
 func (r *GroupRepository) CountByName(ctx context.Context, name string) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(bson.M{"group_name": name}))
+	return r.coll.CountDocuments(ctx, bson.M{"group_name": name})
 }
 
 // CountPublic returns the number of public groups.
 func (r *GroupRepository) CountPublic(ctx context.Context) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(bson.M{"type": "public"}))
+	return r.coll.CountDocuments(ctx, bson.M{"type": "public"})
 }
 
 // AddMembers appends members to the group.
@@ -112,14 +112,14 @@ func (r *GroupRepository) AddMembers(ctx context.Context, groupID int64, members
 		docs[i] = members[i]
 	}
 	update := bson.M{"$push": bson.M{"members": bson.M{"$each": docs}}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": groupID}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": groupID}, update)
 	return err
 }
 
 // RemoveMember removes a member from the group.
 func (r *GroupRepository) RemoveMember(ctx context.Context, groupID, uid int64) error {
 	update := bson.M{"$pull": bson.M{"members": bson.M{"uid": uid}}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": groupID}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": groupID}, update)
 	return err
 }
 
@@ -127,19 +127,19 @@ func (r *GroupRepository) RemoveMember(ctx context.Context, groupID, uid int64) 
 func (r *GroupRepository) ChangeMemberRole(ctx context.Context, groupID, uid int64, role string) error {
 	update := bson.M{"$set": bson.M{"members.$[member].role": role}}
 	opts := options.Update().SetArrayFilters(options.ArrayFilters{Filters: []interface{}{bson.M{"member.uid": uid}}})
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": groupID, "members.uid": uid}), update, opts)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": groupID, "members.uid": uid}, update, opts)
 	return err
 }
 
 // CountMemberOccurrences checks if a member already exists in group.
 func (r *GroupRepository) CountMemberOccurrences(ctx context.Context, groupID, uid int64) (int64, error) {
-	filter := withNotDeleted(bson.M{"_id": groupID, "members.uid": uid})
+	filter := bson.M{"_id": groupID, "members.uid": uid}
 	return r.coll.CountDocuments(ctx, filter)
 }
 
 // ListPublic returns all public groups.
 func (r *GroupRepository) ListPublic(ctx context.Context) ([]domain.Group, error) {
-	cursor, err := r.coll.Find(ctx, withNotDeleted(bson.M{"type": "public"}))
+	cursor, err := r.coll.Find(ctx, bson.M{"type": "public"})
 	if err != nil {
 		return nil, err
 	}
@@ -154,10 +154,10 @@ func (r *GroupRepository) ListPublic(ctx context.Context) ([]domain.Group, error
 
 // GetAuthorizedList returns groups accessible for a user.
 func (r *GroupRepository) GetAuthorizedList(ctx context.Context, uid int64) ([]domain.Group, error) {
-	filter := withNotDeleted(bson.M{"$or": []bson.M{
+	filter := bson.M{"$or": []bson.M{
 		{"members.uid": uid, "type": "public"},
 		{"type": "public", "uid": uid},
-	}})
+	}}
 	cursor, err := r.coll.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -173,7 +173,7 @@ func (r *GroupRepository) GetAuthorizedList(ctx context.Context, uid int64) ([]d
 
 // FindByIDs returns public groups by their identifiers.
 func (r *GroupRepository) FindByIDs(ctx context.Context, ids []int64) ([]domain.Group, error) {
-	filter := withNotDeleted(bson.M{"_id": bson.M{"$in": ids}, "type": "public"})
+	filter := bson.M{"_id": bson.M{"$in": ids}, "type": "public"}
 	cursor, err := r.coll.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -187,10 +187,9 @@ func (r *GroupRepository) FindByIDs(ctx context.Context, ids []int64) ([]domain.
 	return groups, nil
 }
 
-// SoftDelete marks the group as deleted.
+// SoftDelete removes the group.
 func (r *GroupRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
@@ -200,13 +199,13 @@ func (r *GroupRepository) Update(ctx context.Context, id int64, updates bson.M) 
 		return nil
 	}
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // FindByCustomFieldName returns group identifiers where custom field 1 matches and is enabled.
 func (r *GroupRepository) FindByCustomFieldName(ctx context.Context, name string) ([]int64, error) {
-	filter := withNotDeleted(bson.M{"custom_field1.name": name, "custom_field1.enable": true})
+	filter := bson.M{"custom_field1.name": name, "custom_field1.enable": true}
 	opts := options.Find().SetProjection(bson.M{"_id": 1})
 	cursor, err := r.coll.Find(ctx, filter, opts)
 	if err != nil {

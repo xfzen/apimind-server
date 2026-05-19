@@ -48,7 +48,7 @@ func (r *InterfaceCategoryRepository) Create(ctx context.Context, cat *domain.In
 
 // Get retrieves a category by id.
 func (r *InterfaceCategoryRepository) Get(ctx context.Context, id int64) (*domain.InterfaceCategory, error) {
-	filter := withNotDeleted(bson.M{"_id": id})
+	filter := bson.M{"_id": id}
 	var cat domain.InterfaceCategory
 	err := r.coll.FindOne(ctx, filter).Decode(&cat)
 	if err != nil {
@@ -62,12 +62,12 @@ func (r *InterfaceCategoryRepository) Get(ctx context.Context, id int64) (*domai
 
 // CountByName returns the number of categories with the same name.
 func (r *InterfaceCategoryRepository) CountByName(ctx context.Context, name string) (int64, error) {
-	return r.coll.CountDocuments(ctx, withNotDeleted(bson.M{"name": name}))
+	return r.coll.CountDocuments(ctx, bson.M{"name": name})
 }
 
 // ListByProject returns ordered categories for a project.
 func (r *InterfaceCategoryRepository) ListByProject(ctx context.Context, projectID int64) ([]domain.InterfaceCategory, error) {
-	filter := withNotDeleted(bson.M{"project_id": projectID})
+	filter := bson.M{"project_id": projectID}
 	opts := options.Find().SetSort(bson.D{{Key: "index", Value: 1}})
 	cursor, err := r.coll.Find(ctx, filter, opts)
 	if err != nil {
@@ -82,17 +82,15 @@ func (r *InterfaceCategoryRepository) ListByProject(ctx context.Context, project
 	return cats, nil
 }
 
-// SoftDelete marks a category as deleted.
+// SoftDelete removes a category.
 func (r *InterfaceCategoryRepository) SoftDelete(ctx context.Context, id int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.DeleteOne(ctx, bson.M{"_id": id})
 	return err
 }
 
-// SoftDeleteByProject marks categories of a project as deleted.
+// SoftDeleteByProject removes categories of a project.
 func (r *InterfaceCategoryRepository) SoftDeleteByProject(ctx context.Context, projectID int64) error {
-	update := bson.M{"$set": bson.M{"deleted_at": nowPtr()}}
-	_, err := r.coll.UpdateMany(ctx, withNotDeleted(bson.M{"project_id": projectID}), update)
+	_, err := r.coll.DeleteMany(ctx, bson.M{"project_id": projectID})
 	return err
 }
 
@@ -103,13 +101,13 @@ func (r *InterfaceCategoryRepository) Update(ctx context.Context, id int64, upda
 	}
 	updates["up_time"] = time.Now().Unix()
 	update := bson.M{"$set": updates}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
 
 // UpdateIndex sets the ordering index for a category.
 func (r *InterfaceCategoryRepository) UpdateIndex(ctx context.Context, id, index int64) error {
 	update := bson.M{"$set": bson.M{"index": index}}
-	_, err := r.coll.UpdateOne(ctx, withNotDeleted(bson.M{"_id": id}), update)
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": id}, update)
 	return err
 }
