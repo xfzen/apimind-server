@@ -3,9 +3,9 @@ package apimind
 import (
 	"net/http"
 
-	"apimind/api/internal/logic/apimind"
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	usersvc "apimind/internal/service/user"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
@@ -18,11 +18,26 @@ func RegisterHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := apimind.NewRegisterLogic(r.Context(), svcCtx)
-		resp, err := l.Register(&req)
+		result, cookies, err := svcCtx.UserService.Register(r.Context(), usersvc.RegisterInput{
+			Email:    req.Email,
+			Password: req.Password,
+			Username: req.Username,
+		})
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
+			if result.ErrCode == usersvc.ErrCodeOK {
+				setYapiCookies(w, cookies)
+			}
+			resp := &types.RegisterResp{
+				YapiResp: types.YapiResp{
+					Errcode: result.ErrCode,
+					Errmsg:  result.ErrMsg,
+				},
+			}
+			if result.User != nil {
+				resp.Data = userInfo(result.User).(types.UserInfo)
+			}
 			httpx.OkJsonCtx(r.Context(), w, resp)
 		}
 	}

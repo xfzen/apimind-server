@@ -3,7 +3,6 @@ package apimind
 import (
 	"net/http"
 
-	"apimind/api/internal/logic/apimind"
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,12 +17,14 @@ func LogoutHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := apimind.NewLogoutLogic(r.Context(), svcCtx)
-		resp, err := l.Logout(&req)
-		if err != nil {
-			httpx.ErrorCtx(r.Context(), w, err)
-		} else {
-			httpx.OkJsonCtx(r.Context(), w, resp)
+		setYapiCookies(w, svcCtx.UserService.Logout())
+		resp := &types.LogoutResp{
+			YapiResp: types.YapiResp{
+				Errcode: 0,
+				Errmsg:  "成功！",
+				Data:    nil,
+			},
 		}
+		httpx.OkJsonCtx(r.Context(), w, resp)
 	}
 }

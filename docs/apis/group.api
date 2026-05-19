@@ -6,25 +6,25 @@ import "common.api"
 
 
 type GroupLite {
-  id        int64   // from server: _id
-  groupName string  // 分组名
+  id        int64  `json:"id"` // from server: _id
+  groupName string `json:"group_name"` // 分组名
 }
 
 type GroupInfo {
-  id          int64   // from server: _id
-  groupName   string
-  groupDesc   string
-  role        string  // current user's role in group
+  id          int64  `json:"id"` // from server: _id
+  groupName   string `json:"group_name"`
+  groupDesc   string `json:"group_desc"`
+  role        string `json:"role"` // current user's role in group
   // Compatibility note: custom_field1 if needed
 }
 
 type GroupGetReq {
-  id int64 // query
+  id int64 `form:"id,optional"` // query
 }
 
 type GroupGetResp {
   YapiResp
-  data GroupInfo
+  data GroupInfo `json:"data"`
 }
 
 type GroupMemberLite {
@@ -44,7 +44,7 @@ type GroupMemberListResp {
 
 type GroupListResp {
   YapiResp
-  data []GroupLite
+  data []GroupLite `json:"data"`
 }
 
 type GroupAddReq {
@@ -55,7 +55,7 @@ type GroupAddReq {
 
 type GroupMyGroupResp {
   YapiResp
-  data GroupInfo
+  data GroupInfo `json:"data"`
 }
 
 type GroupMemberChangeReq {

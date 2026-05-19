@@ -531,7 +531,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 - Test: `api/internal/logic/**`
 - Test: `internal/service/**`
 
-- [ ] **Step 1: Write HTTP compatibility tests for user status**
+- [x] **Step 1: Write HTTP compatibility tests for user status**
 
   Create a real HTTP test that starts `api/apimind.go` or the go-zero engine with a temporary Mongo database.
 
@@ -542,7 +542,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
   - Top-level JSON contains `ladp` and `canRegister`.
   - JSON does not use `code/msg`.
 
-- [ ] **Step 2: Implement user status, register, login, logout**
+- [x] **Step 2: Implement user status, register, login, logout**
 
   Implement service methods:
 
@@ -562,7 +562,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   The `Status` adapter must add top-level `ladp` and `canRegister` outside `data`.
 
-- [ ] **Step 3: Implement empty-state home chain**
+- [x] **Step 3: Implement empty-state home chain**
 
   Implement enough of:
 
@@ -574,7 +574,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Empty data responses must match old YApi reducer expectations: list fields are arrays, totals are numeric, and missing data returns YApi error envelopes instead of 404.
 
-- [ ] **Step 4: Run P0 HTTP tests**
+- [x] **Step 4: Run P0 HTTP tests**
 
   Run:
 
@@ -585,7 +585,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: status/register/login/logout and home chain tests pass.
 
-- [ ] **Step 5: Verify with YApi Web**
+- [x] **Step 5: Verify with YApi Web**
 
   Run:
 
@@ -597,7 +597,7 @@ Use small commits that each leave `make verify` or the narrow target test green:
 
   Expected: HTTP 200 with `errcode`, `errmsg`, `data`, top-level `ladp`, and top-level `canRegister`.
 
-- [ ] **Step 6: Commit P0**
+- [x] **Step 6: Commit P0**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/apimind

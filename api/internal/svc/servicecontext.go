@@ -2,9 +2,13 @@ package svc
 
 import (
 	"apimind/config"
+	persist "apimind/internal/infra/persistence/mongo"
+	usersvc "apimind/internal/service/user"
 	"apimind/pkg/mongocompat"
+	yapisession "apimind/pkg/yapi/session"
 	"context"
 	"fmt"
+	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -14,6 +18,12 @@ type ServiceContext struct {
 	MongoClient *mongo.Client
 	MongoDB     *mongo.Database
 	Sequences   *mongocompat.SequenceStore
+	Users       *persist.UserRepository
+	Groups      *persist.GroupRepository
+	Projects    *persist.ProjectRepository
+	Logs        *persist.LogRepository
+	Sessions    *yapisession.Codec
+	UserService *usersvc.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -28,10 +38,44 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize MongoDB identity counters: %v", err))
 	}
+	userRepo, err := persist.NewUserRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize user repository: %v", err))
+	}
+	groupRepo, err := persist.NewGroupRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize group repository: %v", err))
+	}
+	projectRepo, err := persist.NewProjectRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize project repository: %v", err))
+	}
+	logRepo, err := persist.NewLogRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize log repository: %v", err))
+	}
+	sessionCodec := yapisession.NewCodec(30 * 24 * time.Hour)
+	userService := &usersvc.Service{
+		Users:           userRepo,
+		Sessions:        sessionCodec,
+		RegisterEnabled: c.Yapi.RegisterEnabled,
+		LDAPEnabled:     c.Yapi.LDAPEnabled,
+		TokenTTL:        30 * 24 * time.Hour,
+	}
 	return &ServiceContext{
 		Config:      c,
 		MongoClient: client,
 		MongoDB:     db,
 		Sequences:   sequences,
+		Users:       userRepo,
+		Groups:      groupRepo,
+		Projects:    projectRepo,
+		Logs:        logRepo,
+		Sessions:    sessionCodec,
+		UserService: userService,
 	}
 }

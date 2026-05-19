@@ -8,21 +8,21 @@ import "common.api"
 
 // Basic user info inferred from client usage
 type UserInfo {
-  id       int64   // from server: _id
-  username string
-  role     string
+  id       int64  `json:"id"` // from server: _id
+  username string `json:"username"`
+  role     string `json:"role"`
   Type     string `json:"type"`  // legacy user type
-  study    bool    // learning guide finished
+  study    bool   `json:"study"` // learning guide finished
 }
 
 type LoginReq {
-  email    string  // Compatibility note: verify: login uses email or username
-  password string
+  email    string `json:"email" form:"email,optional"` // Compatibility note: verify: login uses email or username
+  password string `json:"password" form:"password,optional"`
 }
 
 type LoginResp {
   YapiResp
-  data UserInfo
+  data UserInfo `json:"data"`
 }
 
 type LdapLoginReq {
@@ -31,19 +31,20 @@ type LdapLoginReq {
 }
 
 type RegisterReq {
-  email    string
-  password string
-  username string
+  email    string `json:"email" form:"email,optional"`
+  password string `json:"password" form:"password,optional"`
+  username string `json:"username" form:"username,optional"`
 }
 
 type RegisterResp {
   YapiResp
-  data UserInfo
+  data UserInfo `json:"data"`
 }
 
 type UserStatusResp {
   YapiResp
-  data UserInfo
+  ladp bool `json:"ladp"` // legacy typo used by YApi Web
+  canRegister bool `json:"canRegister"`
 }
 
 type LogoutResp {

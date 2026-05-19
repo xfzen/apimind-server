@@ -6,29 +6,29 @@ import "common.api"
 
 
 type LogItem {
-  id       int64
+  id       int64  `json:"id"`
   Type     string `json:"type"`   // project|group|interface|interface_col|user|other
-  uid      int64
-  username string
-  content  string
-  addTime  int64
+  uid      int64  `json:"uid"`
+  username string `json:"username"`
+  content  string `json:"content"`
+  addTime  int64  `json:"add_time"`
 }
 
 type LogListReq {
   PageReq
-  typeid      int64
-  Type        string `json:"type"`
-  selectValue string // optional
+  typeid      int64  `form:"typeid,optional"`
+  Type        string `json:"type,optional" form:"type,optional"`
+  selectValue string `form:"selectValue,optional"` // optional
 }
 
 type PageRespLogItem {
-  list  []LogItem
-  total int64
+  list  []LogItem `json:"list"`
+  total int64     `json:"total"`
 }
 
 type LogListResp {
   YapiResp
-  data PageRespLogItem
+  data PageRespLogItem `json:"data"`
 }
 
 type ListByUpdateReq {

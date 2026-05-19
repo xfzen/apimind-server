@@ -3,7 +3,6 @@ package apimind
 import (
 	"net/http"
 
-	"apimind/api/internal/logic/apimind"
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
 	"github.com/zeromicro/go-zero/rest/httpx"
@@ -18,11 +17,19 @@ func CheckLoginStateHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		l := apimind.NewCheckLoginStateLogic(r.Context(), svcCtx)
-		resp, err := l.CheckLoginState(&req)
+		result, err := svcCtx.UserService.Status(r.Context(), r)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
+			resp := &types.UserStatusResp{
+				YapiResp: types.YapiResp{
+					Errcode: result.ErrCode,
+					Errmsg:  result.ErrMsg,
+					Data:    userInfo(result.User),
+				},
+				Ladp:        svcCtx.Config.Yapi.LDAPEnabled,
+				CanRegister: svcCtx.Config.Yapi.RegisterEnabled,
+			}
 			httpx.OkJsonCtx(r.Context(), w, resp)
 		}
 	}

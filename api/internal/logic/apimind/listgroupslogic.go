@@ -25,7 +25,16 @@ func NewListGroupsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListGr
 }
 
 func (l *ListGroupsLogic) ListGroups(req *types.Empty) (resp *types.GroupListResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	groups, err := l.svcCtx.Groups.ListPublic(l.ctx)
+	if err != nil {
+		return nil, err
+	}
+	data := make([]types.GroupLite, 0, len(groups))
+	for _, group := range groups {
+		data = append(data, groupLite(group))
+	}
+	return &types.GroupListResp{
+		YapiResp: okResp(data),
+		Data:     data,
+	}, nil
 }

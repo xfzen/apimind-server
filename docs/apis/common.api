@@ -21,8 +21,8 @@ type YapiListResp {
 
 // Unified paging request
 type PageReq {
-  page     int64  // >=1
-  pageSize int64  // 1..200
+  page     int64 `form:"page,optional"`     // >=1
+  pageSize int64 `form:"pageSize,optional"` // 1..200
 }
 
 // Empty request placeholder

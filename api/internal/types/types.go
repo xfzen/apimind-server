@@ -249,29 +249,29 @@ type GroupDelReq struct {
 }
 
 type GroupGetReq struct {
-	Id int64 // query
+	Id int64 `form:"id,optional"` // query
 }
 
 type GroupGetResp struct {
 	YapiResp
-	Data GroupInfo
+	Data GroupInfo `json:"data"`
 }
 
 type GroupInfo struct {
-	Id        int64 // from server: _id
-	GroupName string
-	GroupDesc string
-	Role      string // current user's role in group
+	Id        int64  `json:"id"` // from server: _id
+	GroupName string `json:"group_name"`
+	GroupDesc string `json:"group_desc"`
+	Role      string `json:"role"` // current user's role in group
 }
 
 type GroupListResp struct {
 	YapiResp
-	Data []GroupLite
+	Data []GroupLite `json:"data"`
 }
 
 type GroupLite struct {
-	Id        int64  // from server: _id
-	GroupName string // 分组名
+	Id        int64  `json:"id"`         // from server: _id
+	GroupName string `json:"group_name"` // 分组名
 }
 
 type GroupMemberChangeReq struct {
@@ -302,7 +302,7 @@ type GroupMemberReq struct {
 
 type GroupMyGroupResp struct {
 	YapiResp
-	Data GroupInfo
+	Data GroupInfo `json:"data"`
 }
 
 type GroupOpResp struct {
@@ -449,34 +449,34 @@ type ListByUpdateResp struct {
 }
 
 type LogItem struct {
-	Id       int64
+	Id       int64  `json:"id"`
 	Type     string `json:"type"` // project|group|interface|interface_col|user|other
-	Uid      int64
-	Username string
-	Content  string
-	AddTime  int64
+	Uid      int64  `json:"uid"`
+	Username string `json:"username"`
+	Content  string `json:"content"`
+	AddTime  int64  `json:"add_time"`
 }
 
 type LogListReq struct {
 	PageReq
-	Typeid      int64
-	Type        string `json:"type"`
-	SelectValue string // optional
+	Typeid      int64  `form:"typeid,optional"`
+	Type        string `json:"type,optional" form:"type,optional"`
+	SelectValue string `form:"selectValue,optional"` // optional
 }
 
 type LogListResp struct {
 	YapiResp
-	Data PageRespLogItem
+	Data PageRespLogItem `json:"data"`
 }
 
 type LoginReq struct {
-	Email    string // Compatibility note: verify: login uses email or username
-	Password string
+	Email    string `json:"email" form:"email,optional"` // Compatibility note: verify: login uses email or username
+	Password string `json:"password" form:"password,optional"`
 }
 
 type LoginResp struct {
 	YapiResp
-	Data UserInfo
+	Data UserInfo `json:"data"`
 }
 
 type LogoutResp struct {
@@ -505,8 +505,8 @@ type MemberOpReq struct {
 }
 
 type PageReq struct {
-	Page     int64 // >=1
-	PageSize int64 // 1..200
+	Page     int64 `form:"page,optional"`     // >=1
+	PageSize int64 `form:"pageSize,optional"` // 1..200
 }
 
 type PageRespInterfaceLite struct {
@@ -515,13 +515,13 @@ type PageRespInterfaceLite struct {
 }
 
 type PageRespLogItem struct {
-	List  []LogItem
-	Total int64
+	List  []LogItem `json:"list"`
+	Total int64     `json:"total"`
 }
 
 type PageRespProjectLite struct {
-	List  []ProjectLite
-	Total int64
+	List  []ProjectLite `json:"list"`
+	Total int64         `json:"total"`
 }
 
 type PageRespUserLite struct {
@@ -547,21 +547,21 @@ type ProjectDetail struct {
 
 type ProjectListReq struct {
 	PageReq
-	GroupId int64
+	GroupId int64 `form:"groupId,optional"`
 }
 
 type ProjectListResp struct {
 	YapiResp
-	Data PageRespProjectLite
+	Data PageRespProjectLite `json:"data"`
 }
 
 type ProjectLite struct {
-	Id      int64 // from server: _id
-	Name    string
-	GroupId int64
-	Desc    string
-	Icon    string
-	Color   string
+	Id      int64  `json:"id"` // from server: _id
+	Name    string `json:"name"`
+	GroupId int64  `json:"group_id"`
+	Desc    string `json:"desc"`
+	Icon    string `json:"icon"`
+	Color   string `json:"color"`
 }
 
 type ProjectOpResp struct {
@@ -583,14 +583,14 @@ type ProjectTag struct {
 }
 
 type RegisterReq struct {
-	Email    string
-	Password string
-	Username string
+	Email    string `json:"email" form:"email,optional"`
+	Password string `json:"password" form:"password,optional"`
+	Username string `json:"username" form:"username,optional"`
 }
 
 type RegisterResp struct {
 	YapiResp
-	Data UserInfo
+	Data UserInfo `json:"data"`
 }
 
 type ReorderReq struct {
@@ -701,11 +701,11 @@ type UserFindResp struct {
 }
 
 type UserInfo struct {
-	Id       int64 // from server: _id
-	Username string
-	Role     string
-	Type     string `json:"type"` // legacy user type
-	Study    bool   // learning guide finished
+	Id       int64  `json:"id"` // from server: _id
+	Username string `json:"username"`
+	Role     string `json:"role"`
+	Type     string `json:"type"`  // legacy user type
+	Study    bool   `json:"study"` // learning guide finished
 }
 
 type UserListReq struct {
@@ -740,7 +740,8 @@ type UserSearchResp struct {
 
 type UserStatusResp struct {
 	YapiResp
-	Data UserInfo
+	Ladp        bool `json:"ladp"` // legacy typo used by YApi Web
+	CanRegister bool `json:"canRegister"`
 }
 
 type UserUpdateReq struct {

@@ -25,7 +25,9 @@ func NewGetMyGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetMyG
 }
 
 func (l *GetMyGroupLogic) GetMyGroup(req *types.Empty) (resp *types.GroupMyGroupResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	data := types.GroupInfo{}
+	return &types.GroupMyGroupResp{
+		YapiResp: okResp(data),
+		Data:     data,
+	}, nil
 }
