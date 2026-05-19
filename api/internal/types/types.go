@@ -588,6 +588,30 @@ type MemberOpReq struct {
 	Role   string // for change role
 }
 
+type OpenImportDataReq struct {
+	Typ       string `json:"type,optional" form:"type,optional"`
+	Url       string `json:"url,optional" form:"url,optional"`
+	Token     string `json:"token,optional" form:"token,optional"`
+	Json      string `json:"json,optional" form:"json,optional"`
+	ProjectId string `json:"project_id,optional" form:"project_id,optional"`
+	Merge     string `json:"merge,optional" form:"merge,optional"`
+	DataSync  string `json:"dataSync,optional" form:"dataSync,optional"`
+}
+
+type OpenProjectInterfaceDataReq struct {
+	Id    int64  `form:"id,optional"`
+	Token string `form:"token,optional"`
+}
+
+type OpenRunAutoTestReq struct {
+	Id        int64  `form:"id,optional"`
+	Token     string `form:"token,optional"`
+	Mode      string `form:"mode,optional"`
+	Email     bool   `form:"email,optional"`
+	Download  bool   `form:"download,optional"`
+	ProjectId string `form:"project_id,optional"`
+}
+
 type PageReq struct {
 	Page     int64 `form:"page,optional"`     // >=1
 	PageSize int64 `form:"pageSize,optional"` // 1..200

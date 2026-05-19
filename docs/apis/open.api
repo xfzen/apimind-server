@@ -1,0 +1,27 @@
+syntax = "v1"
+
+import "common.api"
+
+type OpenProjectInterfaceDataReq {
+  id    int64  `form:"id,optional"`
+  token string `form:"token,optional"`
+}
+
+type OpenRunAutoTestReq {
+  id        int64  `form:"id,optional"`
+  token     string `form:"token,optional"`
+  mode      string `form:"mode,optional"`
+  email     bool   `form:"email,optional"`
+  download  bool   `form:"download,optional"`
+  projectId string `form:"project_id,optional"`
+}
+
+type OpenImportDataReq {
+  typ       string `json:"type,optional" form:"type,optional"`
+  url       string `json:"url,optional" form:"url,optional"`
+  token     string `json:"token,optional" form:"token,optional"`
+  json      string `json:"json,optional" form:"json,optional"`
+  projectId string `json:"project_id,optional" form:"project_id,optional"`
+  merge     string `json:"merge,optional" form:"merge,optional"`
+  dataSync  string `json:"dataSync,optional" form:"dataSync,optional"`
+}

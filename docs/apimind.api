@@ -16,6 +16,7 @@ import "apis/col.api"
 import "apis/log.api"
 import "apis/follow.api"
 import "apis/plugin.api"
+import "apis/open.api"
 
 @server (
 	group:  apimind
@@ -364,5 +365,17 @@ service apimind {
 	@doc "高级Mock用例列表"
 	@handler ListAdvMockCases
 	get /plugin/advmock/case/list (AdvMockCaseListReq) returns (AdvMockCaseListResp)
+
+	@doc "OpenAPI 获取项目接口数据"
+	@handler GetOpenProjectInterfaceData
+	get /open/project_interface_data (OpenProjectInterfaceDataReq) returns (YapiResp)
+
+	@doc "OpenAPI 运行自动化测试"
+	@handler RunOpenAutoTest
+	get /open/run_auto_test (OpenRunAutoTestReq) returns (YapiResp)
+
+	@doc "OpenAPI 导入数据"
+	@handler ImportOpenData
+	post /open/import_data (OpenImportDataReq) returns (YapiResp)
 }
 

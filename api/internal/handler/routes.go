@@ -310,6 +310,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ListLogsByUpdateHandler(serverCtx),
 			},
 			{
+				// OpenAPI 导入数据
+				Method:  http.MethodPost,
+				Path:    "/open/import_data",
+				Handler: apimind.ImportOpenDataHandler(serverCtx),
+			},
+			{
+				// OpenAPI 获取项目接口数据
+				Method:  http.MethodGet,
+				Path:    "/open/project_interface_data",
+				Handler: apimind.GetOpenProjectInterfaceDataHandler(serverCtx),
+			},
+			{
+				// OpenAPI 运行自动化测试
+				Method:  http.MethodGet,
+				Path:    "/open/run_auto_test",
+				Handler: apimind.RunOpenAutoTestHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodGet,
 				Path:    "/ping",
 				Handler: apimind.ApimindPingHandler(serverCtx),
