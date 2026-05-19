@@ -150,7 +150,7 @@ APIMIND_API_BASE_URL=http://127.0.0.1:8889 npm run smoke:deps
 
 Result: Vite build, dev smoke, and dependency smoke passed.
 
-## Existing YApi AVA Test Baseline
+## YApi AVA Test Baseline
 
 Command:
 
@@ -159,4 +159,9 @@ cd /Users/xguo/jsgroup/apimind-dev/yapi
 npm test
 ```
 
-Result: failed before running assertions. AVA loads `babel-core@6.26.3`, while the current Babel 7 plugins require `@babel/core` version `^7.0.0-0`; the error is `Requires Babel "^7.0.0-0", but was loaded with "6.26.3"`. This is an existing test-toolchain compatibility issue and is not fixed by the dev/HMR smoke work.
+Result: passed after upgrading the YApi web test runner from `ava@0.22.0` to `ava@2.4.0` and replacing the Babel 6 `babel-register` hook with Babel 7 `@babel/register`.
+
+Notes:
+
+- `test/server/**/*.js` is excluded from the YApi web test baseline because this submodule no longer carries the old YApi Node server implementation; the backend is provided by `apimind`.
+- The remaining YApi web/common baseline passed with `23 tests passed`.
