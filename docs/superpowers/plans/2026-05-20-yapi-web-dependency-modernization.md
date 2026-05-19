@@ -912,7 +912,7 @@ Verification and planning files:
 - Create: `apimind/docs/audits/yapi-web-dependency-inventory.md`
 - Modify: `apimind/docs/test-reports/yapi-web-dependency-modernization.md`
 
-- [ ] **Step 1: Add the dependency inventory script**
+- [x] **Step 1: Add the dependency inventory script**
 
   Create `yapi/scripts/check-deps.mjs`:
 
@@ -944,7 +944,7 @@ Verification and planning files:
 
   - The script reads only local files and does not require network.
 
-- [ ] **Step 2: Run inventory**
+- [x] **Step 2: Run inventory**
 
   Run:
 
@@ -958,7 +958,7 @@ Verification and planning files:
 
   - Output rows are tab-separated: group, package, declared range, installed version.
 
-- [ ] **Step 3: Create the audit document**
+- [x] **Step 3: Create the audit document**
 
   Create `apimind/docs/audits/yapi-web-dependency-inventory.md`:
 
@@ -999,7 +999,7 @@ Verification and planning files:
 
   - The document defines the upgrade order before individual package changes begin.
 
-- [ ] **Step 4: Fill the current inventory table**
+- [x] **Step 4: Fill the current inventory table**
 
   Convert `/tmp/yapi-web-deps.tsv` into a Markdown table in the same audit file:
 
@@ -1013,7 +1013,7 @@ Verification and planning files:
 
   - Every dependency in `package.json` appears exactly once.
 
-- [ ] **Step 5: Commit the inventory**
+- [x] **Step 5: Commit the inventory**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev/yapi

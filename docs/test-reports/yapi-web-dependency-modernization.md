@@ -61,6 +61,18 @@ Compatibility decisions:
 - Added explicit build interop for legacy mixed modules that still combine ESM imports with `module.exports`: `json-schema-editor-visual/package/*.js` and `exts/yapi-plugin-advanced-mock/AdvMock.js`.
 - Kept `react-is` and `moment` shims because React Redux and antd3 still import named exports from CommonJS packages during Rollup production build.
 
+## Dependency Inventory
+
+Command:
+
+```bash
+cd /Users/xguo/jsgroup/apimind-dev/yapi
+node scripts/check-deps.mjs > /tmp/yapi-web-deps.tsv
+sed -n '1,80p' /tmp/yapi-web-deps.tsv
+```
+
+Result: passed. The generated TSV contains every direct YApi Web dependency from `dependencies` and `devDependencies`, with the declared range and locally installed version. The snapshot and upgrade waves were recorded in `apimind/docs/audits/yapi-web-dependency-inventory.md`.
+
 ## Existing YApi AVA Test Baseline
 
 Command:
