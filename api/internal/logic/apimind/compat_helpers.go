@@ -148,6 +148,14 @@ func yapiMemberRole(role string) string {
 }
 
 func projectEnv(envs []domain.ProjectEnv) []types.ProjectEnv {
+	if len(envs) == 0 {
+		return []types.ProjectEnv{{
+			Name:   "local",
+			Domain: "http://127.0.0.1",
+			Header: []interface{}{},
+			Global: []types.ProjectEnvGlobal{},
+		}}
+	}
 	out := make([]types.ProjectEnv, 0, len(envs))
 	for _, env := range envs {
 		globals := make([]types.ProjectEnvGlobal, 0, len(env.Global))
