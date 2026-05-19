@@ -17,6 +17,7 @@ import "apis/log.api"
 import "apis/follow.api"
 import "apis/plugin.api"
 import "apis/open.api"
+import "apis/test.api"
 
 @server (
 	group:  apimind
@@ -377,5 +378,53 @@ service apimind {
 	@doc "OpenAPI 导入数据"
 	@handler ImportOpenData
 	post /open/import_data (OpenImportDataReq) returns (YapiResp)
+
+	@doc "测试 GET 回显"
+	@handler TestGet
+	get /test/get (Empty) returns (YapiResp)
+
+	@doc "测试 POST 回显"
+	@handler TestPost
+	post /test/post (Empty) returns (YapiResp)
+
+	@doc "测试 PUT 回显"
+	@handler TestPut
+	put /test/put (Empty) returns (YapiResp)
+
+	@doc "测试 DELETE 回显"
+	@handler TestDelete
+	delete /test/delete (Empty) returns (YapiResp)
+
+	@doc "测试 HEAD 回显"
+	@handler TestHead
+	head /test/head (Empty) returns (YapiResp)
+
+	@doc "测试 OPTIONS 回显"
+	@handler TestOptions
+	options /test/options (Empty) returns (YapiResp)
+
+	@doc "测试 PATCH 回显"
+	@handler TestPatch
+	patch /test/patch (Empty) returns (YapiResp)
+
+	@doc "测试多文件上传"
+	@handler TestFilesUpload
+	post /test/files/upload (Empty) returns (YapiResp)
+
+	@doc "测试单文件上传"
+	@handler TestSingleUpload
+	post /test/single/upload (Empty) returns (YapiResp)
+
+	@doc "测试 HTTP 状态码"
+	@handler TestHttpCode
+	post /test/http/code (TestHttpCodeReq) returns (YapiResp)
+
+	@doc "测试 raw body"
+	@handler TestRaw
+	post /test/raw (Empty) returns (YapiResp)
+
+	@doc "测试非 envelope 响应"
+	@handler TestResponse
+	get /test/response (Empty) returns (YapiResp)
 }
 

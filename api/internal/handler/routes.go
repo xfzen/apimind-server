@@ -459,6 +459,78 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.UpsetProjectHandler(serverCtx),
 			},
 			{
+				// 测试 DELETE 回显
+				Method:  http.MethodDelete,
+				Path:    "/test/delete",
+				Handler: apimind.TestDeleteHandler(serverCtx),
+			},
+			{
+				// 测试多文件上传
+				Method:  http.MethodPost,
+				Path:    "/test/files/upload",
+				Handler: apimind.TestFilesUploadHandler(serverCtx),
+			},
+			{
+				// 测试 GET 回显
+				Method:  http.MethodGet,
+				Path:    "/test/get",
+				Handler: apimind.TestGetHandler(serverCtx),
+			},
+			{
+				// 测试 HEAD 回显
+				Method:  http.MethodHead,
+				Path:    "/test/head",
+				Handler: apimind.TestHeadHandler(serverCtx),
+			},
+			{
+				// 测试 HTTP 状态码
+				Method:  http.MethodPost,
+				Path:    "/test/http/code",
+				Handler: apimind.TestHttpCodeHandler(serverCtx),
+			},
+			{
+				// 测试 OPTIONS 回显
+				Method:  http.MethodOptions,
+				Path:    "/test/options",
+				Handler: apimind.TestOptionsHandler(serverCtx),
+			},
+			{
+				// 测试 PATCH 回显
+				Method:  http.MethodPatch,
+				Path:    "/test/patch",
+				Handler: apimind.TestPatchHandler(serverCtx),
+			},
+			{
+				// 测试 POST 回显
+				Method:  http.MethodPost,
+				Path:    "/test/post",
+				Handler: apimind.TestPostHandler(serverCtx),
+			},
+			{
+				// 测试 PUT 回显
+				Method:  http.MethodPut,
+				Path:    "/test/put",
+				Handler: apimind.TestPutHandler(serverCtx),
+			},
+			{
+				// 测试 raw body
+				Method:  http.MethodPost,
+				Path:    "/test/raw",
+				Handler: apimind.TestRawHandler(serverCtx),
+			},
+			{
+				// 测试非 envelope 响应
+				Method:  http.MethodGet,
+				Path:    "/test/response",
+				Handler: apimind.TestResponseHandler(serverCtx),
+			},
+			{
+				// 测试单文件上传
+				Method:  http.MethodPost,
+				Path:    "/test/single/upload",
+				Handler: apimind.TestSingleUploadHandler(serverCtx),
+			},
+			{
 				// 获取用户头像
 				Method:  http.MethodGet,
 				Path:    "/user/avatar",

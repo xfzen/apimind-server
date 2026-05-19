@@ -733,6 +733,10 @@ type SwaggerUrlResp struct {
 	Data interface{} // imported content or parsed result
 }
 
+type TestHttpCodeReq struct {
+	Code int64 `form:"code,optional"`
+}
+
 type UpCaseReq struct {
 	Id            int64
 	Casename      string
