@@ -34,6 +34,10 @@ Upgrade work must prioritize compatibility with:
 - Prefer current major-line upgrades before cross-major rewrites when the current YApi Web APIs still depend on old React or antd behavior.
 - If a cross-major upgrade requires broad component rewrites, first add a smoke gate that covers login, project creation, interface creation, interface edit/save, interface run, member management, test collection, mock server, and mock client.
 
+## High-Risk Upgrade Gates
+
+React, antd, and Milkdown decisions are governed by `apimind/docs/designs/yapi-react-antd-upgrade-gates.md`.
+
 ## Current Inventory
 
 Generated with:

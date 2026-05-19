@@ -1252,7 +1252,7 @@ Verification and planning files:
 - Modify: `apimind/docs/audits/yapi-web-dependency-inventory.md`
 - Create: `apimind/docs/designs/yapi-react-antd-upgrade-gates.md`
 
-- [ ] **Step 1: Create the React/antd gate document**
+- [x] **Step 1: Create the React/antd gate document**
 
   Create `apimind/docs/designs/yapi-react-antd-upgrade-gates.md`:
 
@@ -1291,7 +1291,7 @@ Verification and planning files:
 
   - High-risk upgrades have explicit gates before implementation begins.
 
-- [ ] **Step 2: Link gates from dependency inventory**
+- [x] **Step 2: Link gates from dependency inventory**
 
   Add to `apimind/docs/audits/yapi-web-dependency-inventory.md`:
 
@@ -1301,7 +1301,7 @@ Verification and planning files:
   React, antd, and Milkdown decisions are governed by `apimind/docs/designs/yapi-react-antd-upgrade-gates.md`.
   ```
 
-- [ ] **Step 3: Commit gate docs**
+- [x] **Step 3: Commit gate docs**
 
   ```bash
   cd /Users/xguo/jsgroup/apimind-dev
