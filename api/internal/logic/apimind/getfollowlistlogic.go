@@ -25,7 +25,18 @@ func NewGetFollowListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Get
 }
 
 func (l *GetFollowListLogic) GetFollowList(req *types.FollowListReq) (resp *types.FollowListResp, err error) {
-	// todo: add your logic here and delete this line
+	follows, err := l.svcCtx.Follows.List(l.ctx, req.Uid)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	data := make([]types.FollowItem, 0, len(follows))
+	for _, follow := range follows {
+		data = append(data, types.FollowItem{
+			Id:        follow.ID,
+			ProjectId: follow.ProjectID,
+			Name:      follow.ProjectName,
+		})
+	}
+	return &types.FollowListResp{YapiResp: okResp(data), Data: data}, nil
 }

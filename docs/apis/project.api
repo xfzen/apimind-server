@@ -194,6 +194,6 @@ type ProjectSearchReq {
 }
 
 type ProjectSearchResp {
-	YapiResp
-	data string // Compatibility note: mixed group/project/interface results
+  YapiResp
+  data interface{} // Compatibility note: mixed group/project/interface results
 }

@@ -31,12 +31,18 @@ type LogListResp {
   data PageRespLogItem `json:"data"`
 }
 
+type UpdateLogAPI {
+  method string `json:"method,optional"`
+  path   string `json:"path,optional"`
+}
+
 type ListByUpdateReq {
-  // Compatibility note: request body inferred from client usage
-  projectId int64 // optional
+  typeid int64          `json:"typeid,optional" form:"typeid,optional"`
+  Type   string         `json:"type,optional" form:"type,optional"`
+  apis   []UpdateLogAPI `json:"apis,optional"`
 }
 
 type ListByUpdateResp {
   YapiResp
-  data PageRespLogItem
+  data []LogItem
 }

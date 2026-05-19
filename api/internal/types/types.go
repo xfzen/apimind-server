@@ -205,6 +205,7 @@ type FollowListResp struct {
 
 type FollowOpReq struct {
 	ProjectId int64
+	Uid       int64 `json:"uid,optional" form:"uid,optional"`
 }
 
 type FollowOpResp struct {
@@ -512,12 +513,14 @@ type LdapLoginReq struct {
 }
 
 type ListByUpdateReq struct {
-	ProjectId int64 // optional
+	Typeid int64          `json:"typeid,optional" form:"typeid,optional"`
+	Type   string         `json:"type,optional" form:"type,optional"`
+	Apis   []UpdateLogAPI `json:"apis,optional"`
 }
 
 type ListByUpdateResp struct {
 	YapiResp
-	Data PageRespLogItem
+	Data []LogItem
 }
 
 type ListOpenReq struct {
@@ -656,7 +659,7 @@ type ProjectSearchReq struct {
 
 type ProjectSearchResp struct {
 	YapiResp
-	Data string // Compatibility note: mixed group/project/interface results
+	Data interface{} // Compatibility note: mixed group/project/interface results
 }
 
 type ProjectTag struct {
@@ -735,6 +738,11 @@ type UpdateEnvReq struct {
 
 type UpdateEnvResp struct {
 	YapiResp
+}
+
+type UpdateLogAPI struct {
+	Method string `json:"method,optional"`
+	Path   string `json:"path,optional"`
 }
 
 type UpdateProjectReq struct {

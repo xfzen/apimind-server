@@ -2,6 +2,7 @@ package apimind
 
 import (
 	"context"
+	"strings"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
@@ -25,7 +26,63 @@ func NewSearchLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SearchLogi
 }
 
 func (l *SearchLogic) Search(req *types.ProjectSearchReq) (resp *types.ProjectSearchResp, err error) {
-	// todo: add your logic here and delete this line
+	keyword := strings.TrimSpace(req.Q)
+	if keyword == "" {
+		return &types.ProjectSearchResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "No keyword.", Data: nil}}, nil
+	}
+	projects, err := l.svcCtx.Projects.Search(l.ctx, keyword, 10)
+	if err != nil {
+		return nil, err
+	}
+	groups, err := l.svcCtx.Groups.Search(l.ctx, keyword, 10)
+	if err != nil {
+		return nil, err
+	}
+	interfaces, err := l.svcCtx.Interfaces.Search(l.ctx, keyword, 10)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	projectList := make([]map[string]any, 0, len(projects))
+	for _, project := range projects {
+		projectList = append(projectList, map[string]any{
+			"_id":      project.ID,
+			"name":     project.Name,
+			"basepath": project.BasePath,
+			"uid":      project.UID,
+			"env":      project.Env,
+			"members":  project.Members,
+			"groupId":  project.GroupID,
+			"upTime":   project.UpTime,
+			"addTime":  project.AddTime,
+		})
+	}
+	groupList := make([]map[string]any, 0, len(groups))
+	for _, group := range groups {
+		groupList = append(groupList, map[string]any{
+			"_id":       group.ID,
+			"uid":       group.UID,
+			"groupName": group.Name,
+			"groupDesc": group.Description,
+			"addTime":   group.AddTime,
+			"upTime":    group.UpTime,
+		})
+	}
+	interfaceList := make([]map[string]any, 0, len(interfaces))
+	for _, iface := range interfaces {
+		interfaceList = append(interfaceList, map[string]any{
+			"_id":       iface.ID,
+			"uid":       iface.UID,
+			"title":     iface.Title,
+			"projectId": iface.ProjectID,
+			"addTime":   iface.AddTime,
+			"upTime":    iface.UpTime,
+		})
+	}
+	data := map[string]any{
+		"project":   projectList,
+		"group":     groupList,
+		"interface": interfaceList,
+	}
+	return &types.ProjectSearchResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "ok", Data: data}, Data: data}, nil
 }

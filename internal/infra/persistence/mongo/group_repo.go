@@ -152,6 +152,25 @@ func (r *GroupRepository) ListPublic(ctx context.Context) ([]domain.Group, error
 	return groups, nil
 }
 
+// Search performs fuzzy lookup by group name.
+func (r *GroupRepository) Search(ctx context.Context, keyword string, limit int64) ([]domain.Group, error) {
+	if limit <= 0 {
+		limit = 10
+	}
+	regex := bson.M{"$regex": keyword, "$options": "i"}
+	cursor, err := r.coll.Find(ctx, bson.M{"group_name": regex}, options.Find().SetLimit(limit))
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var groups []domain.Group
+	if err := cursor.All(ctx, &groups); err != nil {
+		return nil, err
+	}
+	return groups, nil
+}
+
 // GetAuthorizedList returns groups accessible for a user.
 func (r *GroupRepository) GetAuthorizedList(ctx context.Context, uid int64) ([]domain.Group, error) {
 	filter := bson.M{"$or": []bson.M{

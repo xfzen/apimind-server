@@ -21,9 +21,9 @@ type FollowListResp {
 
 type FollowOpReq {
   projectId int64
+  uid       int64 `json:"uid,optional" form:"uid,optional"`
 }
 
 type FollowOpResp {
   YapiResp
 }
-

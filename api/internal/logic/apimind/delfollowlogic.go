@@ -25,7 +25,12 @@ func NewDelFollowLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DelFoll
 }
 
 func (l *DelFollowLogic) DelFollow(req *types.FollowOpReq) (resp *types.FollowOpResp, err error) {
-	// todo: add your logic here and delete this line
+	if req.ProjectId <= 0 {
+		return &types.FollowOpResp{YapiResp: types.YapiResp{Errcode: 400, Errmsg: "projectId不能为空", Data: nil}}, nil
+	}
+	if err := l.svcCtx.Follows.Delete(l.ctx, req.ProjectId, req.Uid); err != nil {
+		return nil, err
+	}
 
-	return
+	return &types.FollowOpResp{YapiResp: okResp(true)}, nil
 }

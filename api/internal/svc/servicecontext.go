@@ -32,6 +32,7 @@ type ServiceContext struct {
 	Collections      *persist.InterfaceCollectionRepository
 	Cases            *persist.InterfaceCaseRepository
 	Tokens           *persist.TokenRepository
+	Follows          *persist.FollowRepository
 	Logs             *persist.LogRepository
 	MockServer       *mockruntime.Dependencies
 	Sessions         *yapisession.Codec
@@ -104,6 +105,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize token repository: %v", err))
 	}
+	followRepo, err := persist.NewFollowRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize follow repository: %v", err))
+	}
 	sessionCodec := yapisession.NewCodec(30 * 24 * time.Hour)
 	userService := &usersvc.Service{
 		Users:           userRepo,
@@ -144,6 +150,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Collections:      collectionRepo,
 		Cases:            caseRepo,
 		Tokens:           tokenRepo,
+		Follows:          followRepo,
 		Logs:             logRepo,
 		MockServer:       mockDeps,
 		Sessions:         sessionCodec,
