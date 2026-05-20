@@ -10,6 +10,7 @@ import (
 	ifacesvc "apimind/internal/service/interface"
 	projectsvc "apimind/internal/service/project"
 	usersvc "apimind/internal/service/user"
+	wikisvc "apimind/internal/service/wiki"
 	"apimind/pkg/mongocompat"
 	yapisession "apimind/pkg/yapi/session"
 	"context"
@@ -46,6 +47,7 @@ type ServiceContext struct {
 	InterfaceService  *ifacesvc.Service
 	ColService        *colsvc.Service
 	AdvMockService    *advmocksvc.Service
+	WikiService       *wikisvc.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -142,6 +144,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Collections: collectionRepo, Interfaces: interfaceRepo}
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
 	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
+	wikiService := wikisvc.NewService(wikiRepo, logRepo)
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -185,5 +188,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		InterfaceService:  interfaceService,
 		ColService:        colService,
 		AdvMockService:    advMockService,
+		WikiService:       wikiService,
 	}
 }

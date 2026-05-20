@@ -7,19 +7,74 @@ import "common.api"
 
 
 type AdvMockCaseLite {
-  id          int64  `json:"_id"`
-  interfaceId int64  `json:"interface_id"`
-  name        string `json:"name"`
-  desc        string `json:"desc"`
+  id          int64          `json:"_id"`
+  interfaceId int64          `json:"interface_id"`
+  projectId   int64          `json:"project_id"`
+  ip          string         `json:"ip"`
+  ipEnable    bool           `json:"ip_enable"`
+  name        string         `json:"name"`
+  desc        string         `json:"desc"`
+  code        int            `json:"code"`
+  delay       int            `json:"delay"`
+  headers     []CaseKeyValue `json:"headers"`
+  params      map[string]interface{} `json:"params"`
+  uid         int64          `json:"uid"`
+  username    string         `json:"username"`
+  upTime      int64          `json:"up_time"`
+  resBody     string         `json:"res_body"`
+  caseEnable  bool           `json:"case_enable"`
 }
 
 type AdvMockCaseListReq {
   interfaceId int64 `form:"interface_id,optional"` // query
 }
 
+type AdvMockReq {
+  interfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
+  projectId   int64  `json:"project_id,optional" form:"project_id,optional"`
+  mockScript  string `json:"mock_script,optional" form:"mock_script,optional"`
+  enable      bool   `json:"enable,optional" form:"enable,optional"`
+}
+
+type AdvMockCaseReq {
+  id          int64          `json:"id,optional" form:"id,optional"`
+  interfaceId int64          `json:"interface_id,optional" form:"interface_id,optional"`
+  projectId   int64          `json:"project_id,optional" form:"project_id,optional"`
+  ip          string         `json:"ip,optional" form:"ip,optional"`
+  ipEnable    bool           `json:"ip_enable,optional" form:"ip_enable,optional"`
+  name        string         `json:"name,optional" form:"name,optional"`
+  code        int            `json:"code,optional" form:"code,optional"`
+  delay       int            `json:"delay,optional" form:"delay,optional"`
+  headers     []CaseKeyValue `json:"headers,optional"`
+  params      map[string]interface{} `json:"params,optional"`
+  uid         int64          `json:"uid,optional" form:"uid,optional"`
+  resBody     string         `json:"res_body,optional" form:"res_body,optional"`
+  caseEnable  bool           `json:"case_enable,optional" form:"case_enable,optional"`
+}
+
+type AdvMockCaseGetReq {
+  id int64 `form:"id,optional"`
+}
+
+type AdvMockCaseDeleteReq {
+  id int64 `json:"id,optional" form:"id,optional"`
+}
+
+type AdvMockCaseHideReq {
+  id     int64 `json:"id,optional" form:"id,optional"`
+  enable bool  `json:"enable,optional" form:"enable,optional"`
+}
+
 type AdvMockCaseListResp {
   YapiResp
   data []AdvMockCaseLite `json:"data"`
+}
+
+type WikiDescReq {
+  projectId   int64  `json:"project_id,optional" form:"project_id,optional"`
+  desc        string `json:"desc,optional" form:"desc,optional"`
+  markdown    string `json:"markdown,optional" form:"markdown,optional"`
+  emailNotice bool   `json:"email_notice,optional" form:"email_notice,optional"`
 }
 
 type OpenPluginExportFullReq {

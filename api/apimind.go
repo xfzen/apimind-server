@@ -34,6 +34,11 @@ func main() {
 		Path:    "/api/interface/solve_conflict",
 		Handler: apimindhandler.SolveConflictHandler(ctx),
 	})
+	server.AddRoute(rest.Route{
+		Method:  http.MethodGet,
+		Path:    "/api/ws_plugin/wiki_desc/solve_conflict",
+		Handler: apimindhandler.WikiConflictHandler(ctx),
+	})
 	handler.RegisterHandlers(server, ctx)
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)

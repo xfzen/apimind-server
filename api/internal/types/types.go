@@ -115,6 +115,13 @@ type AdvMockCaseLite struct {
 	CaseEnable  bool                   `json:"case_enable"`
 }
 
+type WikiDescReq struct {
+	ProjectId   int64  `json:"project_id,optional" form:"project_id,optional"`
+	Desc        string `json:"desc,optional" form:"desc,optional"`
+	Markdown    string `json:"markdown,optional" form:"markdown,optional"`
+	EmailNotice bool   `json:"email_notice,optional" form:"email_notice,optional"`
+}
+
 type AvatarReq struct {
 	Uid int64 `form:"uid,optional"` // query
 }

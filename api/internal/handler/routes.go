@@ -393,6 +393,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ExportSwaggerPluginDataHandler(serverCtx),
 			},
 			{
+				// Wiki 信息获取
+				Method:  http.MethodGet,
+				Path:    "/plugin/wiki_desc/get",
+				Handler: apimind.GetWikiDescHandler(serverCtx),
+			},
+			{
+				// Wiki 信息更新
+				Method:  http.MethodPost,
+				Path:    "/plugin/wiki_desc/up",
+				Handler: apimind.UpdateWikiDescHandler(serverCtx),
+			},
+			{
 				// 生成 ts services 完整接口导出
 				Method:  http.MethodGet,
 				Path:    "/open/plugin/export-full",

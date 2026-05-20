@@ -367,9 +367,33 @@ service apimind {
 	@handler DelFollow
 	post /follow/del (FollowOpReq) returns (FollowOpResp)
 
+	@doc "高级Mock脚本获取"
+	@handler GetAdvMock
+	get /plugin/advmock/get (AdvMockReq) returns (YapiResp)
+
+	@doc "高级Mock脚本保存"
+	@handler SaveAdvMock
+	post /plugin/advmock/save (AdvMockReq) returns (YapiResp)
+
+	@doc "高级Mock用例保存"
+	@handler SaveAdvMockCase
+	post /plugin/advmock/case/save (AdvMockCaseReq) returns (YapiResp)
+
+	@doc "高级Mock用例获取"
+	@handler GetAdvMockCase
+	get /plugin/advmock/case/get (AdvMockCaseGetReq) returns (YapiResp)
+
 	@doc "高级Mock用例列表"
 	@handler ListAdvMockCases
 	get /plugin/advmock/case/list (AdvMockCaseListReq) returns (AdvMockCaseListResp)
+
+	@doc "高级Mock用例删除"
+	@handler DeleteAdvMockCase
+	post /plugin/advmock/case/del (AdvMockCaseDeleteReq) returns (YapiResp)
+
+	@doc "高级Mock用例隐藏"
+	@handler HideAdvMockCase
+	post /plugin/advmock/case/hide (AdvMockCaseHideReq) returns (YapiResp)
 
 	@doc "数据管理导出"
 	@handler ExportPluginData
@@ -378,6 +402,14 @@ service apimind {
 	@doc "数据管理 Swagger 导出"
 	@handler ExportSwaggerPluginData
 	get /plugin/exportSwagger (PluginExportReq)
+
+	@doc "Wiki 信息获取"
+	@handler GetWikiDesc
+	get /plugin/wiki_desc/get (WikiDescReq) returns (YapiResp)
+
+	@doc "Wiki 信息更新"
+	@handler UpdateWikiDesc
+	post /plugin/wiki_desc/up (WikiDescReq) returns (YapiResp)
 
 	@doc "生成 ts services 完整接口导出"
 	@handler ExportFullPluginData
