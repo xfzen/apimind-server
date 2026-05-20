@@ -475,3 +475,4 @@ service apimind {
 	@handler TestResponse
 	get /test/response (Empty) returns (YapiResp)
 }
+

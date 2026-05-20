@@ -322,6 +322,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ImportOpenDataHandler(serverCtx),
 			},
 			{
+				// 生成 ts services 完整接口导出
+				Method:  http.MethodGet,
+				Path:    "/open/plugin/export-full",
+				Handler: apimind.ExportFullPluginDataHandler(serverCtx),
+			},
+			{
 				// OpenAPI 获取项目接口数据
 				Method:  http.MethodGet,
 				Path:    "/open/project_interface_data",
@@ -339,6 +345,36 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ApimindPingHandler(serverCtx),
 			},
 			{
+				// 高级Mock用例删除
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/del",
+				Handler: apimind.DeleteAdvMockCaseHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例获取
+				Method:  http.MethodGet,
+				Path:    "/plugin/advmock/case/get",
+				Handler: apimind.GetAdvMockCaseHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例隐藏
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/hide",
+				Handler: apimind.HideAdvMockCaseHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例列表
+				Method:  http.MethodGet,
+				Path:    "/plugin/advmock/case/list",
+				Handler: apimind.ListAdvMockCasesHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例保存
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/save",
+				Handler: apimind.SaveAdvMockCaseHandler(serverCtx),
+			},
+			{
 				// 高级Mock脚本获取
 				Method:  http.MethodGet,
 				Path:    "/plugin/advmock/get",
@@ -349,36 +385,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/plugin/advmock/save",
 				Handler: apimind.SaveAdvMockHandler(serverCtx),
-			},
-			{
-				// 高级Mock用例保存
-				Method:  http.MethodPost,
-				Path:    "/plugin/advmock/case/save",
-				Handler: apimind.SaveAdvMockCaseHandler(serverCtx),
-			},
-			{
-				// 高级Mock用例获取
-				Method:  http.MethodGet,
-				Path:    "/plugin/advmock/case/get",
-				Handler: apimind.GetAdvMockCaseHandler(serverCtx),
-			},
-			{
-				// 高级Mock用例列表
-				Method:  http.MethodGet,
-				Path:    "/plugin/advmock/case/list",
-				Handler: apimind.ListAdvMockCasesHandler(serverCtx),
-			},
-			{
-				// 高级Mock用例删除
-				Method:  http.MethodPost,
-				Path:    "/plugin/advmock/case/del",
-				Handler: apimind.DeleteAdvMockCaseHandler(serverCtx),
-			},
-			{
-				// 高级Mock用例隐藏
-				Method:  http.MethodPost,
-				Path:    "/plugin/advmock/case/hide",
-				Handler: apimind.HideAdvMockCaseHandler(serverCtx),
 			},
 			{
 				// 数据管理导出
@@ -403,12 +409,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/plugin/wiki_desc/up",
 				Handler: apimind.UpdateWikiDescHandler(serverCtx),
-			},
-			{
-				// 生成 ts services 完整接口导出
-				Method:  http.MethodGet,
-				Path:    "/open/plugin/export-full",
-				Handler: apimind.ExportFullPluginDataHandler(serverCtx),
 			},
 			{
 				// 创建项目

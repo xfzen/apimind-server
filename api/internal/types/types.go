@@ -51,44 +51,21 @@ type AddProjectResp struct {
 	Data ProjectDetail `json:"data"`
 }
 
-type AdvMockCaseListReq struct {
-	InterfaceId int64 `form:"interface_id,optional"` // query
-}
-
-type AdvMockReq struct {
-	InterfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
-	ProjectId   int64  `json:"project_id,optional" form:"project_id,optional"`
-	MockScript  string `json:"mock_script,optional" form:"mock_script,optional"`
-	Enable      bool   `json:"enable,optional" form:"enable,optional"`
-}
-
-type AdvMockCaseReq struct {
-	Id          int64                  `json:"id,optional" form:"id,optional"`
-	InterfaceId int64                  `json:"interface_id,optional" form:"interface_id,optional"`
-	ProjectId   int64                  `json:"project_id,optional" form:"project_id,optional"`
-	Ip          string                 `json:"ip,optional" form:"ip,optional"`
-	IpEnable    bool                   `json:"ip_enable,optional" form:"ip_enable,optional"`
-	Name        string                 `json:"name,optional" form:"name,optional"`
-	Code        int                    `json:"code,optional" form:"code,optional"`
-	Delay       int                    `json:"delay,optional" form:"delay,optional"`
-	Headers     []CaseKeyValue         `json:"headers,optional"`
-	Params      map[string]interface{} `json:"params,optional"`
-	Uid         int64                  `json:"uid,optional" form:"uid,optional"`
-	ResBody     string                 `json:"res_body,optional" form:"res_body,optional"`
-	CaseEnable  bool                   `json:"case_enable,optional" form:"case_enable,optional"`
+type AdvMockCaseDeleteReq struct {
+	Id int64 `json:"id,optional" form:"id,optional"`
 }
 
 type AdvMockCaseGetReq struct {
 	Id int64 `form:"id,optional"`
 }
 
-type AdvMockCaseDeleteReq struct {
-	Id int64 `json:"id,optional" form:"id,optional"`
-}
-
 type AdvMockCaseHideReq struct {
 	Id     int64 `json:"id,optional" form:"id,optional"`
 	Enable bool  `json:"enable,optional" form:"enable,optional"`
+}
+
+type AdvMockCaseListReq struct {
+	InterfaceId int64 `form:"interface_id,optional"` // query
 }
 
 type AdvMockCaseListResp struct {
@@ -115,11 +92,27 @@ type AdvMockCaseLite struct {
 	CaseEnable  bool                   `json:"case_enable"`
 }
 
-type WikiDescReq struct {
+type AdvMockCaseReq struct {
+	Id          int64                  `json:"id,optional" form:"id,optional"`
+	InterfaceId int64                  `json:"interface_id,optional" form:"interface_id,optional"`
+	ProjectId   int64                  `json:"project_id,optional" form:"project_id,optional"`
+	Ip          string                 `json:"ip,optional" form:"ip,optional"`
+	IpEnable    bool                   `json:"ip_enable,optional" form:"ip_enable,optional"`
+	Name        string                 `json:"name,optional" form:"name,optional"`
+	Code        int                    `json:"code,optional" form:"code,optional"`
+	Delay       int                    `json:"delay,optional" form:"delay,optional"`
+	Headers     []CaseKeyValue         `json:"headers,optional"`
+	Params      map[string]interface{} `json:"params,optional"`
+	Uid         int64                  `json:"uid,optional" form:"uid,optional"`
+	ResBody     string                 `json:"res_body,optional" form:"res_body,optional"`
+	CaseEnable  bool                   `json:"case_enable,optional" form:"case_enable,optional"`
+}
+
+type AdvMockReq struct {
+	InterfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
 	ProjectId   int64  `json:"project_id,optional" form:"project_id,optional"`
-	Desc        string `json:"desc,optional" form:"desc,optional"`
-	Markdown    string `json:"markdown,optional" form:"markdown,optional"`
-	EmailNotice bool   `json:"email_notice,optional" form:"email_notice,optional"`
+	MockScript  string `json:"mock_script,optional" form:"mock_script,optional"`
+	Enable      bool   `json:"enable,optional" form:"enable,optional"`
 }
 
 type AvatarReq struct {
@@ -834,16 +827,8 @@ type OpenImportDataReq struct {
 
 type OpenPluginExportFullReq struct {
 	Pid    int64  `form:"pid,optional"`
-	Type   string `form:"type,optional"`
+	Typ    string `form:"type,optional"`
 	Status string `form:"status,optional"`
-	Token  string `form:"token,optional"`
-}
-
-type PluginExportReq struct {
-	Pid    int64  `form:"pid,optional"`
-	Type   string `form:"type,optional"`
-	Status string `form:"status,optional"`
-	IsWiki bool   `form:"isWiki,optional"`
 	Token  string `form:"token,optional"`
 }
 
@@ -886,6 +871,14 @@ type PageRespUserLite struct {
 	Count int64      `json:"count"`
 	List  []UserLite `json:"list"`
 	Total int64      `json:"total"` // count
+}
+
+type PluginExportReq struct {
+	Pid    int64  `form:"pid,optional"`
+	Typ    string `form:"type,optional"`
+	Status string `form:"status,optional"`
+	IsWiki bool   `form:"isWiki,optional"`
+	Token  string `form:"token,optional"`
 }
 
 type ProjectDetail struct {
@@ -1168,6 +1161,13 @@ type UserUpdateReq struct {
 	Username string `json:"username,optional" form:"username,optional"`
 	Email    string `json:"email,optional" form:"email,optional"`
 	Role     string `json:"role,optional" form:"role,optional"`
+}
+
+type WikiDescReq struct {
+	ProjectId   int64  `json:"project_id,optional" form:"project_id,optional"`
+	Desc        string `json:"desc,optional" form:"desc,optional"`
+	Markdown    string `json:"markdown,optional" form:"markdown,optional"`
+	EmailNotice bool   `json:"email_notice,optional" form:"email_notice,optional"`
 }
 
 type YapiListResp struct {

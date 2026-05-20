@@ -34,23 +34,23 @@ APIMIND_API_PORT=8889 YAPI_PLUGIN_SMOKE_KEEP=1 scripts/yapi-plugin-smoke.sh
 
 ## Latest Result
 
-Result: passed on 2026-05-20 15:23:06 CST against `http://127.0.0.1:8889`.
+Result: passed on 2026-05-20 15:30:26 CST against `http://127.0.0.1:8889`.
 
 Created resources:
 
 | Resource | ID |
 | --- | --- |
-| Project | `24` |
-| Category | `34` |
-| Interface | `23` |
-| Collection | `26` |
-| Case | `18` |
-| Advanced mock case | `12` |
+| Project | `25` |
+| Category | `37` |
+| Interface | `25` |
+| Collection | `28` |
+| Case | `19` |
+| Advanced mock case | `13` |
 
 Mock URL:
 
 ```bash
-http://127.0.0.1:8889/mock/24/codex-plugin-smoke-20260520152306/ping?q=ok
+http://127.0.0.1:8889/mock/25/codex-plugin-smoke-20260520153026/ping?q=ok
 ```
 
 Verified:

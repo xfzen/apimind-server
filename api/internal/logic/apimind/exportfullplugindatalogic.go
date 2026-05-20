@@ -29,7 +29,7 @@ func (l *ExportFullPluginDataLogic) ExportFullPluginData(req *types.OpenPluginEx
 	if req.Pid <= 0 {
 		return nil, 200, "pid 不为空", nil
 	}
-	if req.Type != "" && req.Type != "json" {
+	if req.Typ != "" && req.Typ != "json" {
 		return nil, 400, "仅支持 json 导出", nil
 	}
 	projectID, invalid, err := openProjectID(l.ctx, l.svcCtx, req.Token)
@@ -50,11 +50,11 @@ func ExportPluginData(ctx context.Context, svcCtx *svc.ServiceContext, req *type
 	if err != nil || code != 0 {
 		return nil, code, msg, err
 	}
-	return newExportService(svcCtx).DataExport(ctx, projectID, req.Type, req.Status, req.IsWiki)
+	return newExportService(svcCtx).DataExport(ctx, projectID, req.Typ, req.Status, req.IsWiki)
 }
 
 func ExportSwaggerPluginData(ctx context.Context, svcCtx *svc.ServiceContext, req *types.PluginExportReq) (*exportsvc.File, int64, string, error) {
-	if req.Type != "" && req.Type != "OpenAPIV2" {
+	if req.Typ != "" && req.Typ != "OpenAPIV2" {
 		return nil, 400, "type 无效参数", nil
 	}
 	projectID, code, msg, err := resolvePluginExportProjectID(ctx, svcCtx, req.Pid, req.Token)
