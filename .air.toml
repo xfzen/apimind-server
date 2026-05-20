@@ -1,0 +1,21 @@
+root = "."
+tmp_dir = "/tmp/apimind-air"
+
+[build]
+cmd = "go build -o /tmp/apimind-air/apimind-api ./api"
+entrypoint = ["/bin/sh", "./scripts/air-run.sh"]
+delay = 1000
+stop_on_error = true
+send_interrupt = true
+kill_delay = "500ms"
+include_ext = ["go", "yaml", "yml"]
+exclude_dir = ["tmp", "vendor", ".git", "static"]
+include_dir = ["api", "config", "internal", "pkg", "etc"]
+exclude_regex = ["_test.go"]
+
+[log]
+time = true
+
+[screen]
+clear_on_rebuild = false
+keep_scroll = true
