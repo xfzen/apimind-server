@@ -24,8 +24,9 @@ func GetAvatarHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			}
 		}
 		if uid <= 0 {
-			w.Header().Set("Content-Type", "image/png")
-			_, _ = w.Write(defaultAvatarPNG())
+			data, contentType := defaultAvatarImage()
+			w.Header().Set("Content-Type", contentType)
+			_, _ = w.Write(data)
 			return
 		}
 		avatar, err := svcCtx.Avatars.Get(r.Context(), uid)
@@ -34,8 +35,9 @@ func GetAvatarHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 		if avatar == nil || avatar.Basecode == "" {
-			w.Header().Set("Content-Type", "image/png")
-			_, _ = w.Write(defaultAvatarPNG())
+			data, contentType := defaultAvatarImage()
+			w.Header().Set("Content-Type", contentType)
+			_, _ = w.Write(data)
 			return
 		}
 		payload, err := decodeAvatarBasecode(avatar.Basecode)

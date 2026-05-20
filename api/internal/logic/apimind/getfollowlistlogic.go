@@ -33,10 +33,14 @@ func (l *GetFollowListLogic) GetFollowList(req *types.FollowListReq) (resp *type
 	data := make([]types.FollowItem, 0, len(follows))
 	for _, follow := range follows {
 		data = append(data, types.FollowItem{
-			Id:        follow.ID,
-			ProjectId: follow.ProjectID,
-			Name:      follow.ProjectName,
+			Id:          follow.ProjectID,
+			ProjectId:   follow.ProjectID,
+			Name:        follow.ProjectName,
+			ProjectName: follow.ProjectName,
+			Icon:        follow.Icon,
+			Color:       follow.Color,
 		})
 	}
-	return &types.FollowListResp{YapiResp: okResp(data), Data: data}, nil
+	payload := types.FollowListData{List: data}
+	return &types.FollowListResp{YapiResp: okResp(payload), Data: payload}, nil
 }

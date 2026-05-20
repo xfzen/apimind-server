@@ -33,6 +33,9 @@ func (l *GetGroupLogic) GetGroup(req *types.GroupGetReq) (resp *types.GroupGetRe
 		return &types.GroupGetResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 	}
 	data := groupInfo(group)
+	if data.Typ == "private" {
+		data.GroupName = "个人空间"
+	}
 	return &types.GroupGetResp{
 		YapiResp: okResp(data),
 		Data:     data,

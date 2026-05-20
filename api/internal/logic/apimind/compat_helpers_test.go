@@ -1,6 +1,7 @@
 package apimind
 
 import (
+	"reflect"
 	"testing"
 
 	"apimind/internal/domain"
@@ -20,5 +21,13 @@ func TestProjectDetailDefaultsEmptyEnvToLocal(t *testing.T) {
 	}
 	if detail.Env[0].Header == nil {
 		t.Fatal("expected default env header to be an empty array, got nil")
+	}
+}
+
+func TestParseFlexibleInt64ListAcceptsYapiMemberUids(t *testing.T) {
+	got := parseFlexibleInt64List([]string{"11", "", "bad", "13"})
+	want := []int64{11, 13}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("expected %#v, got %#v", want, got)
 	}
 }

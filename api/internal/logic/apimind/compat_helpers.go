@@ -345,6 +345,17 @@ func parseFlexibleInt64(value any) int64 {
 	}
 }
 
+func parseFlexibleInt64List(values []string) []int64 {
+	ids := make([]int64, 0, len(values))
+	for _, value := range values {
+		id := parseInt64String(value)
+		if id > 0 {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
 func parseInt64String(value string) int64 {
 	value = strings.TrimSpace(value)
 	if value == "" {

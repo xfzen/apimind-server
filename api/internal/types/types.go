@@ -274,9 +274,16 @@ type FinishStudyResp struct {
 }
 
 type FollowItem struct {
-	Id        int64  `json:"_id"`
-	ProjectId int64  `json:"projectid"`
-	Name      string `json:"name"`
+	Id          int64  `json:"_id"`
+	ProjectId   int64  `json:"projectid"`
+	Name        string `json:"name"`
+	ProjectName string `json:"projectname"`
+	Icon        string `json:"icon"`
+	Color       string `json:"color"`
+}
+
+type FollowListData struct {
+	List []FollowItem `json:"list"`
 }
 
 type FollowListReq struct {
@@ -285,7 +292,7 @@ type FollowListReq struct {
 
 type FollowListResp struct {
 	YapiResp
-	Data []FollowItem `json:"data"`
+	Data FollowListData `json:"data"`
 }
 
 type FollowOpReq struct {
@@ -420,12 +427,12 @@ type GroupMemberLite struct {
 }
 
 type GroupMemberReq struct {
-	Id         int64   `json:"id,optional" form:"id,optional"`
-	MemberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
-	MemberUids []int64 `json:"member_uids,optional"`
-	GroupId    int64   `json:"groupId,optional" form:"groupId,optional"`
-	UserId     int64   `json:"userId,optional" form:"userId,optional"`
-	Role       string  `json:"role,optional" form:"role,optional"`
+	Id         int64    `json:"id,optional" form:"id,optional"`
+	MemberUid  int64    `json:"member_uid,optional" form:"member_uid,optional"`
+	MemberUids []string `json:"member_uids,optional"`
+	GroupId    int64    `json:"groupId,optional" form:"groupId,optional"`
+	UserId     int64    `json:"userId,optional" form:"userId,optional"`
+	Role       string   `json:"role,optional" form:"role,optional"`
 }
 
 type GroupMyGroupResp struct {
@@ -752,12 +759,12 @@ type MemberLite struct {
 }
 
 type MemberOpReq struct {
-	Id         int64   `json:"id,optional" form:"id,optional"` // project id
-	MemberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
-	MemberUids []int64 `json:"member_uids,optional"`
-	UserId     int64   `json:"userId,optional" form:"userId,optional"`
-	Role       string  `json:"role,optional" form:"role,optional"` // for change role
-	Notice     bool    `json:"notice,optional" form:"notice,optional"`
+	Id         int64    `json:"id,optional" form:"id,optional"` // project id
+	MemberUid  int64    `json:"member_uid,optional" form:"member_uid,optional"`
+	MemberUids []string `json:"member_uids,optional"`
+	UserId     int64    `json:"userId,optional" form:"userId,optional"`
+	Role       string   `json:"role,optional" form:"role,optional"` // for change role
+	Notice     bool     `json:"notice,optional" form:"notice,optional"`
 }
 
 type OpenImportDataReq struct {
@@ -768,6 +775,21 @@ type OpenImportDataReq struct {
 	ProjectId string `json:"project_id,optional" form:"project_id,optional"`
 	Merge     string `json:"merge,optional" form:"merge,optional"`
 	DataSync  string `json:"dataSync,optional" form:"dataSync,optional"`
+}
+
+type OpenPluginExportFullReq struct {
+	Pid    int64  `form:"pid,optional"`
+	Type   string `form:"type,optional"`
+	Status string `form:"status,optional"`
+	Token  string `form:"token,optional"`
+}
+
+type PluginExportReq struct {
+	Pid    int64  `form:"pid,optional"`
+	Type   string `form:"type,optional"`
+	Status string `form:"status,optional"`
+	IsWiki bool   `form:"isWiki,optional"`
+	Token  string `form:"token,optional"`
 }
 
 type OpenProjectInterfaceDataReq struct {

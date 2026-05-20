@@ -26,7 +26,7 @@ func NewAddProjectMemberLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *AddProjectMemberLogic) AddProjectMember(req *types.MemberOpReq) (resp *types.ProjectOpResp, err error) {
-	memberUIDs := req.MemberUids
+	memberUIDs := parseFlexibleInt64List(req.MemberUids)
 	if len(memberUIDs) == 0 {
 		if req.MemberUid > 0 {
 			memberUIDs = []int64{req.MemberUid}

@@ -371,6 +371,18 @@ service apimind {
 	@handler ListAdvMockCases
 	get /plugin/advmock/case/list (AdvMockCaseListReq) returns (AdvMockCaseListResp)
 
+	@doc "数据管理导出"
+	@handler ExportPluginData
+	get /plugin/export (PluginExportReq)
+
+	@doc "数据管理 Swagger 导出"
+	@handler ExportSwaggerPluginData
+	get /plugin/exportSwagger (PluginExportReq)
+
+	@doc "生成 ts services 完整接口导出"
+	@handler ExportFullPluginData
+	get /open/plugin/export-full (OpenPluginExportFullReq)
+
 	@doc "OpenAPI 获取项目接口数据"
 	@handler GetOpenProjectInterfaceData
 	get /open/project_interface_data (OpenProjectInterfaceDataReq) returns (YapiResp)
@@ -431,4 +443,3 @@ service apimind {
 	@handler TestResponse
 	get /test/response (Empty) returns (YapiResp)
 }
-

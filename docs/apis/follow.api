@@ -8,6 +8,13 @@ type FollowItem {
   id        int64  `json:"_id"`
   projectId int64  `json:"projectid"`
   name      string `json:"name"`
+  projectName string `json:"projectname"`
+  icon      string `json:"icon"`
+  color     string `json:"color"`
+}
+
+type FollowListData {
+  list []FollowItem `json:"list"`
 }
 
 type FollowListReq {
@@ -16,7 +23,7 @@ type FollowListReq {
 
 type FollowListResp {
   YapiResp
-  data []FollowItem `json:"data"`
+  data FollowListData `json:"data"`
 }
 
 type FollowOpReq {

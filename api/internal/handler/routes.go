@@ -345,6 +345,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ListAdvMockCasesHandler(serverCtx),
 			},
 			{
+				// 数据管理导出
+				Method:  http.MethodGet,
+				Path:    "/plugin/export",
+				Handler: apimind.ExportPluginDataHandler(serverCtx),
+			},
+			{
+				// 数据管理 Swagger 导出
+				Method:  http.MethodGet,
+				Path:    "/plugin/exportSwagger",
+				Handler: apimind.ExportSwaggerPluginDataHandler(serverCtx),
+			},
+			{
+				// 生成 ts services 完整接口导出
+				Method:  http.MethodGet,
+				Path:    "/open/plugin/export-full",
+				Handler: apimind.ExportFullPluginDataHandler(serverCtx),
+			},
+			{
 				// 创建项目
 				Method:  http.MethodPost,
 				Path:    "/project/add",

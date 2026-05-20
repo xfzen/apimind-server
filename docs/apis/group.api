@@ -80,7 +80,7 @@ type GroupMemberChangeReq {
 type GroupMemberReq {
   id         int64   `json:"id,optional" form:"id,optional"`
   memberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
-  memberUids []int64 `json:"member_uids,optional"`
+  memberUids []string `json:"member_uids,optional"`
   groupId    int64   `json:"groupId,optional" form:"groupId,optional"`
   userId     int64   `json:"userId,optional" form:"userId,optional"`
   role       string  `json:"role,optional" form:"role,optional"`

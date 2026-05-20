@@ -208,7 +208,7 @@ type CopyProjectResp {
 type MemberOpReq {
 	id         int64   `json:"id,optional" form:"id,optional"` // project id
 	memberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
-	memberUids []int64 `json:"member_uids,optional"`
+	memberUids []string `json:"member_uids,optional"`
 	userId     int64   `json:"userId,optional" form:"userId,optional"`
 	role       string  `json:"role,optional" form:"role,optional"` // for change role
 	notice     bool    `json:"notice,optional" form:"notice,optional"`

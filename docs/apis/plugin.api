@@ -21,3 +21,18 @@ type AdvMockCaseListResp {
   YapiResp
   data []AdvMockCaseLite `json:"data"`
 }
+
+type OpenPluginExportFullReq {
+  pid    int64  `form:"pid,optional"`
+  type   string `form:"type,optional"`
+  status string `form:"status,optional"`
+  token  string `form:"token,optional"`
+}
+
+type PluginExportReq {
+  pid    int64  `form:"pid,optional"`
+  type   string `form:"type,optional"`
+  status string `form:"status,optional"`
+  isWiki bool   `form:"isWiki,optional"`
+  token  string `form:"token,optional"`
+}

@@ -30,7 +30,7 @@ func (l *AddGroupMemberLogic) AddGroupMember(req *types.GroupMemberReq) (resp *t
 	if groupID == 0 {
 		groupID = req.GroupId
 	}
-	memberUIDs := req.MemberUids
+	memberUIDs := parseFlexibleInt64List(req.MemberUids)
 	if len(memberUIDs) == 0 {
 		if req.MemberUid > 0 {
 			memberUIDs = []int64{req.MemberUid}
