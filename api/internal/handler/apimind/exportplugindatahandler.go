@@ -29,7 +29,7 @@ func ExportPluginDataHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		w.Header().Set("Content-Type", data.ContentTyp)
+		w.Header().Set("Content-Type", data.ContentType)
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%s", data.Filename))
 		_, _ = w.Write(data.Body)
 	}
