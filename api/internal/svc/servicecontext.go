@@ -4,6 +4,7 @@ import (
 	"apimind/config"
 	persist "apimind/internal/infra/persistence/mongo"
 	mockruntime "apimind/internal/mock"
+	advmocksvc "apimind/internal/service/advmock"
 	colsvc "apimind/internal/service/col"
 	groupsvc "apimind/internal/service/group"
 	ifacesvc "apimind/internal/service/interface"
@@ -19,29 +20,32 @@ import (
 )
 
 type ServiceContext struct {
-	Config           config.Config
-	MongoClient      *mongo.Client
-	MongoDB          *mongo.Database
-	Sequences        *mongocompat.SequenceStore
-	Users            *persist.UserRepository
-	Avatars          *persist.AvatarRepository
-	Groups           *persist.GroupRepository
-	Projects         *persist.ProjectRepository
-	Interfaces       *persist.InterfaceRepository
-	Categories       *persist.InterfaceCategoryRepository
-	Collections      *persist.InterfaceCollectionRepository
-	Cases            *persist.InterfaceCaseRepository
-	Wikis            *persist.WikiRepository
-	Tokens           *persist.TokenRepository
-	Follows          *persist.FollowRepository
-	Logs             *persist.LogRepository
-	MockServer       *mockruntime.Dependencies
-	Sessions         *yapisession.Codec
-	UserService      *usersvc.Service
-	GroupService     *groupsvc.Service
-	ProjectService   *projectsvc.Service
-	InterfaceService *ifacesvc.Service
-	ColService       *colsvc.Service
+	Config            config.Config
+	MongoClient       *mongo.Client
+	MongoDB           *mongo.Database
+	Sequences         *mongocompat.SequenceStore
+	Users             *persist.UserRepository
+	Avatars           *persist.AvatarRepository
+	Groups            *persist.GroupRepository
+	Projects          *persist.ProjectRepository
+	Interfaces        *persist.InterfaceRepository
+	Categories        *persist.InterfaceCategoryRepository
+	Collections       *persist.InterfaceCollectionRepository
+	Cases             *persist.InterfaceCaseRepository
+	Wikis             *persist.WikiRepository
+	AdvancedMocks     *persist.AdvancedMockRepository
+	AdvancedMockCases *persist.AdvancedMockCaseRepository
+	Tokens            *persist.TokenRepository
+	Follows           *persist.FollowRepository
+	Logs              *persist.LogRepository
+	MockServer        *mockruntime.Dependencies
+	Sessions          *yapisession.Codec
+	UserService       *usersvc.Service
+	GroupService      *groupsvc.Service
+	ProjectService    *projectsvc.Service
+	InterfaceService  *ifacesvc.Service
+	ColService        *colsvc.Service
+	AdvMockService    *advmocksvc.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -138,33 +142,48 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	projectService := &projectsvc.Service{Projects: projectRepo, Categories: categoryRepo, Collections: collectionRepo, Interfaces: interfaceRepo}
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
 	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
+	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize advanced mock repository: %v", err))
+	}
+	advMockCaseRepo, err := persist.NewAdvancedMockCaseRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize advanced mock case repository: %v", err))
+	}
+	advMockService := advmocksvc.NewService(advMockRepo, advMockCaseRepo, colService.Script)
 	mockDeps := &mockruntime.Dependencies{
 		Projects:   projectRepo,
 		Interfaces: interfaceRepo,
+		Hook:       advMockService,
 	}
 	return &ServiceContext{
-		Config:           c,
-		MongoClient:      client,
-		MongoDB:          db,
-		Sequences:        sequences,
-		Users:            userRepo,
-		Avatars:          avatarRepo,
-		Groups:           groupRepo,
-		Projects:         projectRepo,
-		Interfaces:       interfaceRepo,
-		Categories:       categoryRepo,
-		Collections:      collectionRepo,
-		Cases:            caseRepo,
-		Wikis:            wikiRepo,
-		Tokens:           tokenRepo,
-		Follows:          followRepo,
-		Logs:             logRepo,
-		MockServer:       mockDeps,
-		Sessions:         sessionCodec,
-		UserService:      userService,
-		GroupService:     groupService,
-		ProjectService:   projectService,
-		InterfaceService: interfaceService,
-		ColService:       colService,
+		Config:            c,
+		MongoClient:       client,
+		MongoDB:           db,
+		Sequences:         sequences,
+		Users:             userRepo,
+		Avatars:           avatarRepo,
+		Groups:            groupRepo,
+		Projects:          projectRepo,
+		Interfaces:        interfaceRepo,
+		Categories:        categoryRepo,
+		Collections:       collectionRepo,
+		Cases:             caseRepo,
+		Wikis:             wikiRepo,
+		AdvancedMocks:     advMockRepo,
+		AdvancedMockCases: advMockCaseRepo,
+		Tokens:            tokenRepo,
+		Follows:           followRepo,
+		Logs:              logRepo,
+		MockServer:        mockDeps,
+		Sessions:          sessionCodec,
+		UserService:       userService,
+		GroupService:      groupService,
+		ProjectService:    projectService,
+		InterfaceService:  interfaceService,
+		ColService:        colService,
+		AdvMockService:    advMockService,
 	}
 }

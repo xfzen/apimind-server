@@ -29,5 +29,13 @@ func (l *DeleteInterfaceLogic) DeleteInterface(req *types.InterfaceDelReq) (resp
 	if err != nil {
 		return nil, err
 	}
+	if code == 0 {
+		if err := l.svcCtx.AdvancedMocks.DeleteByInterface(l.ctx, req.Id); err != nil {
+			return nil, err
+		}
+		if err := l.svcCtx.AdvancedMockCases.DeleteByInterface(l.ctx, req.Id); err != nil {
+			return nil, err
+		}
+	}
 	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

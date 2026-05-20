@@ -55,16 +55,64 @@ type AdvMockCaseListReq struct {
 	InterfaceId int64 `form:"interface_id,optional"` // query
 }
 
+type AdvMockReq struct {
+	InterfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
+	ProjectId   int64  `json:"project_id,optional" form:"project_id,optional"`
+	MockScript  string `json:"mock_script,optional" form:"mock_script,optional"`
+	Enable      bool   `json:"enable,optional" form:"enable,optional"`
+}
+
+type AdvMockCaseReq struct {
+	Id          int64                  `json:"id,optional" form:"id,optional"`
+	InterfaceId int64                  `json:"interface_id,optional" form:"interface_id,optional"`
+	ProjectId   int64                  `json:"project_id,optional" form:"project_id,optional"`
+	Ip          string                 `json:"ip,optional" form:"ip,optional"`
+	IpEnable    bool                   `json:"ip_enable,optional" form:"ip_enable,optional"`
+	Name        string                 `json:"name,optional" form:"name,optional"`
+	Code        int                    `json:"code,optional" form:"code,optional"`
+	Delay       int                    `json:"delay,optional" form:"delay,optional"`
+	Headers     []CaseKeyValue         `json:"headers,optional"`
+	Params      map[string]interface{} `json:"params,optional"`
+	Uid         int64                  `json:"uid,optional" form:"uid,optional"`
+	ResBody     string                 `json:"res_body,optional" form:"res_body,optional"`
+	CaseEnable  bool                   `json:"case_enable,optional" form:"case_enable,optional"`
+}
+
+type AdvMockCaseGetReq struct {
+	Id int64 `form:"id,optional"`
+}
+
+type AdvMockCaseDeleteReq struct {
+	Id int64 `json:"id,optional" form:"id,optional"`
+}
+
+type AdvMockCaseHideReq struct {
+	Id     int64 `json:"id,optional" form:"id,optional"`
+	Enable bool  `json:"enable,optional" form:"enable,optional"`
+}
+
 type AdvMockCaseListResp struct {
 	YapiResp
 	Data []AdvMockCaseLite `json:"data"`
 }
 
 type AdvMockCaseLite struct {
-	Id          int64  `json:"_id"`
-	InterfaceId int64  `json:"interface_id"`
-	Name        string `json:"name"`
-	Desc        string `json:"desc"`
+	Id          int64                  `json:"_id"`
+	InterfaceId int64                  `json:"interface_id"`
+	ProjectId   int64                  `json:"project_id"`
+	Ip          string                 `json:"ip"`
+	IpEnable    bool                   `json:"ip_enable"`
+	Name        string                 `json:"name"`
+	Desc        string                 `json:"desc"`
+	Code        int                    `json:"code"`
+	Delay       int                    `json:"delay"`
+	Headers     []CaseKeyValue         `json:"headers"`
+	Params      map[string]interface{} `json:"params"`
+	Uid         int64                  `json:"uid"`
+	Username    string                 `json:"username"`
+	UpTime      int64                  `json:"up_time"`
+	ResBody     string                 `json:"res_body"`
+	CaseEnable  bool                   `json:"case_enable"`
 }
 
 type AvatarReq struct {

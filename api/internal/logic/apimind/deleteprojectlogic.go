@@ -29,5 +29,13 @@ func (l *DeleteProjectLogic) DeleteProject(req *types.DelProjectReq) (resp *type
 	if err != nil {
 		return nil, err
 	}
+	if code == 0 {
+		if err := l.svcCtx.AdvancedMocks.DeleteByProject(l.ctx, req.Id); err != nil {
+			return nil, err
+		}
+		if err := l.svcCtx.AdvancedMockCases.DeleteByProject(l.ctx, req.Id); err != nil {
+			return nil, err
+		}
+	}
 	return &types.ProjectOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
 }

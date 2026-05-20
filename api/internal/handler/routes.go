@@ -339,10 +339,46 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ApimindPingHandler(serverCtx),
 			},
 			{
+				// 高级Mock脚本获取
+				Method:  http.MethodGet,
+				Path:    "/plugin/advmock/get",
+				Handler: apimind.GetAdvMockHandler(serverCtx),
+			},
+			{
+				// 高级Mock脚本保存
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/save",
+				Handler: apimind.SaveAdvMockHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例保存
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/save",
+				Handler: apimind.SaveAdvMockCaseHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例获取
+				Method:  http.MethodGet,
+				Path:    "/plugin/advmock/case/get",
+				Handler: apimind.GetAdvMockCaseHandler(serverCtx),
+			},
+			{
 				// 高级Mock用例列表
 				Method:  http.MethodGet,
 				Path:    "/plugin/advmock/case/list",
 				Handler: apimind.ListAdvMockCasesHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例删除
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/del",
+				Handler: apimind.DeleteAdvMockCaseHandler(serverCtx),
+			},
+			{
+				// 高级Mock用例隐藏
+				Method:  http.MethodPost,
+				Path:    "/plugin/advmock/case/hide",
+				Handler: apimind.HideAdvMockCaseHandler(serverCtx),
 			},
 			{
 				// 数据管理导出

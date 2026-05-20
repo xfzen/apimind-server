@@ -12,13 +12,16 @@ import (
 )
 
 type requestData struct {
-	Query map[string]string
-	Body  any
-	Raw   []byte
+	Query       map[string]string
+	Body        any
+	Raw         []byte
+	HTTPRequest *http.Request
 }
 
+type RequestData = requestData
+
 func readRequestData(r *http.Request) (requestData, error) {
-	out := requestData{Query: map[string]string{}}
+	out := requestData{Query: map[string]string{}, HTTPRequest: r}
 	for k, values := range r.URL.Query() {
 		if len(values) > 0 {
 			out.Query[k] = values[0]

@@ -130,6 +130,24 @@ func TestServerSchemaMockAndProjectScript(t *testing.T) {
 	}
 }
 
+func TestServerAdvancedMockHookOverridesResponse(t *testing.T) {
+	h := NewServer(Dependencies{
+		Projects:   fakeProjectStore{project: domain.Project{ID: 11, BasePath: "/api"}},
+		Interfaces: fakeInterfaceStore{items: []domain.Interface{{ID: 1, ProjectID: 11, Method: "GET", Path: "/advanced", ResBodyType: "json", ResBody: `{"base":true}`}}},
+		Hook: fakeAfterMockHook{fn: func(ctx context.Context, mc *Context) error {
+			mc.MockJSON = map[string]any{"advanced": true}
+			mc.ResHeader = map[string]any{"X-Advanced": "yes"}
+			mc.HTTPCode = http.StatusAccepted
+			return nil
+		}},
+	})
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/mock/11/api/advanced?mode=case", nil))
+	if rr.Code != http.StatusAccepted || rr.Header().Get("X-Advanced") != "yes" || !strings.Contains(rr.Body.String(), `"advanced":true`) {
+		t.Fatalf("advanced mock hook did not override response: code=%d header=%s body=%s", rr.Code, rr.Header().Get("X-Advanced"), rr.Body.String())
+	}
+}
+
 func TestServerOldErrorBodiesAndCORS(t *testing.T) {
 	h := testServer([]domain.Interface{})
 	rr := httptest.NewRecorder()
@@ -162,6 +180,14 @@ func TestServerOldErrorBodiesAndCORS(t *testing.T) {
 	if rr.Code != http.StatusOK || rr.Body.String() != "ok" {
 		t.Fatalf("unexpected bare options response: status=%d body=%s headers=%v", rr.Code, rr.Body.String(), rr.Header())
 	}
+}
+
+type fakeAfterMockHook struct {
+	fn func(context.Context, *Context) error
+}
+
+func (h fakeAfterMockHook) AfterMock(ctx context.Context, mc *Context) error {
+	return h.fn(ctx, mc)
 }
 
 func testServer(ifaces []domain.Interface) http.Handler {
