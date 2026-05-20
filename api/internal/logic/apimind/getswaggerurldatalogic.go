@@ -3,12 +3,11 @@ package apimind
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 	"net/url"
-	"time"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/pkg/yapi/safehttp"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -36,15 +35,13 @@ func (l *GetSwaggerUrlDataLogic) GetSwaggerUrlData(req *types.SwaggerUrlReq) (re
 	if err != nil {
 		target = req.Url
 	}
-	client := &http.Client{Timeout: 10 * time.Second}
-	httpResp, err := client.Get(target)
+	body, err := safehttp.FetchBytes(l.ctx, target, 10<<20)
 	if err != nil {
 		return &types.SwaggerUrlResp{YapiResp: types.YapiResp{Errcode: 402, Errmsg: err.Error(), Data: nil}}, nil
 	}
-	defer httpResp.Body.Close()
 
 	var data any
-	if err := json.NewDecoder(httpResp.Body).Decode(&data); err != nil {
+	if err := json.Unmarshal(body, &data); err != nil {
 		return &types.SwaggerUrlResp{YapiResp: types.YapiResp{Errcode: 402, Errmsg: err.Error(), Data: nil}}, nil
 	}
 

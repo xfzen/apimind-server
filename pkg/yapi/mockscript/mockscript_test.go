@@ -62,4 +62,16 @@ func TestSandboxBlocksNetworkAndFilePrimitives(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected blocked fetch")
 	}
+	_, err = NewRunner(SandboxConfig{Enabled: true, Timeout: time.Second}).Run(context.Background(), map[string]any{}, `Function("return this")().fetch("https://example.com")`)
+	if err == nil {
+		t.Fatal("expected blocked global fetch")
+	}
+	_, err = NewRunner(SandboxConfig{Enabled: true, Timeout: time.Second}).Run(context.Background(), map[string]any{}, `eval("context.ok = true")`)
+	if err == nil {
+		t.Fatal("expected blocked eval")
+	}
+	_, err = NewRunner(SandboxConfig{Enabled: true, Timeout: time.Second}).Run(context.Background(), map[string]any{}, `Function("context.ok = true")()`)
+	if err == nil {
+		t.Fatal("expected blocked Function")
+	}
 }

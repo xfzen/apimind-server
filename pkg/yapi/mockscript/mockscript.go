@@ -103,7 +103,7 @@ func installSandbox(vm *goja.Runtime) error {
 			panic(vm.ToValue(fmt.Sprintf("%s is disabled", name)))
 		}
 	}
-	for _, name := range []string{"require", "fetch", "XMLHttpRequest"} {
+	for _, name := range []string{"require", "fetch", "XMLHttpRequest", "eval", "Function"} {
 		if err := vm.Set(name, blocked(name)); err != nil {
 			return err
 		}

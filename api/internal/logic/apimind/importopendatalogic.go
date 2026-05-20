@@ -3,12 +3,10 @@ package apimind
 import (
 	"context"
 	"encoding/json"
-	"io"
-	"net/http"
-	"time"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/pkg/yapi/safehttp"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -35,15 +33,9 @@ func (l *ImportOpenDataLogic) ImportOpenData(req *types.OpenImportDataReq) (resp
 	}
 	content := req.Json
 	if req.Url != "" {
-		client := &http.Client{Timeout: 10 * time.Second}
-		httpResp, err := client.Get(req.Url)
+		body, err := safehttp.FetchBytes(l.ctx, req.Url, 10<<20)
 		if err != nil {
 			return &types.YapiResp{Errcode: 40022, Errmsg: "json 格式有误:" + err.Error(), Data: nil}, nil
-		}
-		defer httpResp.Body.Close()
-		body, err := io.ReadAll(httpResp.Body)
-		if err != nil {
-			return nil, err
 		}
 		content = string(body)
 	}
