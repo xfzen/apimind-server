@@ -5,6 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/internal/contract"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -25,9 +26,16 @@ func NewUpdateInterfaceCatLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 }
 
 func (l *UpdateInterfaceCatLogic) UpdateInterfaceCat(req *types.InterfaceCatChangeReq) (resp *types.InterfaceOpResp, err error) {
-	code, msg, err := l.svcCtx.InterfaceService.UpdateCategory(l.ctx, req.Catid, req.Name, req.Desc)
+	_, err = l.svcCtx.ContractService.UpdateGroup(l.ctx, manualContractContext(), contract.UpdateGroupInput{
+		ID:   req.Catid,
+		Name: req.Name,
+		Desc: req.Desc,
+	}, manualChangeMeta("update interface category"))
 	if err != nil {
+		if resp := contractErrResp(err); resp != nil {
+			return &types.InterfaceOpResp{YapiResp: *resp}, nil
+		}
 		return nil, err
 	}
-	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
+	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: nil}}, nil
 }

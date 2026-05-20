@@ -5,7 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
-	ifacesvc "apimind/internal/service/interface"
+	"apimind/internal/contract"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -39,12 +39,12 @@ func (l *AddInterfaceLogic) AddInterface(req *types.InterfaceCreateReq) (resp *t
 	if resBody == "" {
 		resBody = req.ResBodyLegacy
 	}
-	iface, code, msg, err := l.svcCtx.InterfaceService.Add(l.ctx, ifacesvc.AddInput{
+	detail, err := l.svcCtx.ContractService.CreateInterface(l.ctx, manualContractContext(), contract.CreateInterfaceInput{
 		ProjectID:           projectID,
 		Title:               req.Title,
 		Path:                req.Path,
 		Method:              req.Method,
-		CatID:               catID,
+		GroupID:             catID,
 		Desc:                req.Desc,
 		Markdown:            req.Markdown,
 		Status:              req.Status,
@@ -61,16 +61,17 @@ func (l *AddInterfaceLogic) AddInterface(req *types.InterfaceCreateReq) (resp *t
 		CustomFieldValue:    req.CustomFieldValue,
 		APIOpened:           req.ApiOpened,
 		Tag:                 req.Tag,
-	})
+	}, manualChangeMeta("create interface "+req.Title))
 	if err != nil {
+		if resp := contractErrResp(err); resp != nil {
+			return &types.InterfaceCreateResp{YapiResp: *resp, Data: nil}, nil
+		}
 		return nil, err
 	}
-	if code != 0 {
-		return &types.InterfaceCreateResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}, Data: nil}, nil
-	}
-	data := interfaceDetail(iface)
+	iface := domainInterfaceFromContract(detail)
+	data := interfaceDetail(&iface)
 	return &types.InterfaceCreateResp{
-		YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: data},
+		YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: data},
 		Data:     data,
 	}, nil
 }

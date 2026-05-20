@@ -1,0 +1,328 @@
+package contract
+
+import (
+	"context"
+	"testing"
+
+	"apimind/internal/domain"
+	"go.mongodb.org/mongo-driver/bson"
+)
+
+func TestServiceListSpacesReadOnly(t *testing.T) {
+	svc, _ := newServiceWithObservableFakes()
+	got, err := svc.ListSpaces(context.Background(), RequestContext{}, ListSpacesInput{Keyword: "core"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 1 || got.Items[0].Name != "core" {
+		t.Fatalf("unexpected spaces: %+v", got.Items)
+	}
+}
+
+func TestServiceListProjectsEnforcesScope(t *testing.T) {
+	svc, _ := newServiceWithObservableFakes()
+	rc := RequestContext{Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	got, err := svc.ListProjects(context.Background(), rc, ListProjectsInput{SpaceID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 1 || got.Items[0].ID != 101 {
+		t.Fatalf("unexpected projects: %+v", got.Items)
+	}
+}
+
+func TestServiceSearchInterfacesEnforcesProjectScope(t *testing.T) {
+	svc, _ := newServiceWithObservableFakes()
+	rc := RequestContext{Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	_, err := svc.SearchInterfaces(context.Background(), rc, SearchInterfacesInput{ProjectID: 202, Keyword: "order"})
+	if !IsPermissionDenied(err) {
+		t.Fatalf("expected permission denied, got %v", err)
+	}
+}
+
+func TestServiceUpsertGroupCreatesAndAudits(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceCodex, ChangeReason: "new resource", ChangeSummary: "add order group"}
+
+	got, err := svc.UpsertGroup(context.Background(), rc, UpsertGroupInput{ProjectID: 101, Name: "Orders"}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Action != "create" {
+		t.Fatalf("expected create, got %s", got.Action)
+	}
+	created := stores.Categories.Created[0]
+	if created.Source != "codex" || created.LastChangeReason != "new resource" || created.LastChangeSummary != "add order group" || created.LastChangedBy != int64(7) {
+		t.Fatalf("category change metadata not persisted: %+v", created)
+	}
+	if len(stores.Logs.Created) != 1 {
+		t.Fatalf("expected one audit log")
+	}
+}
+
+func TestServiceUpsertInterfaceUpdatesByPathMethod(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	stores.Interfaces.Items = append(stores.Interfaces.Items, domain.Interface{ID: 33, ProjectID: 101, Path: "/orders", Method: "GET", Title: "Old"})
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceCodex, ChangeReason: "sync implementation", ChangeSummary: "update response schema"}
+
+	got, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
+		CreateInterfaceInput: CreateInterfaceInput{ProjectID: 101, Path: "/orders", Method: "GET", Title: "List orders"},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Action != "update" || got.Interface.ID != 33 {
+		t.Fatalf("unexpected result: %+v", got)
+	}
+	if stores.Interfaces.Updated[33]["edit_uid"] != int64(7) {
+		t.Fatalf("edit_uid not set")
+	}
+	if stores.Interfaces.Updated[33]["source"] != "codex" || stores.Interfaces.Updated[33]["last_change_reason"] != "sync implementation" || stores.Interfaces.Updated[33]["last_change_summary"] != "update response schema" || stores.Interfaces.Updated[33]["last_changed_by"] != int64(7) {
+		t.Fatalf("interface change metadata not persisted: %#v", stores.Interfaces.Updated[33])
+	}
+}
+
+func TestServiceCreateInterfaceRejectsMissingChangeSummary(t *testing.T) {
+	svc, _ := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	_, err := svc.CreateInterface(context.Background(), rc, CreateInterfaceInput{ProjectID: 101, Title: "x", Path: "/x", Method: "GET"}, ChangeMeta{Source: SourceCodex, ChangeReason: "reason"})
+	if err == nil {
+		t.Fatalf("expected validation error")
+	}
+}
+
+type observableStores struct {
+	Groups     *fakeGroupStore
+	Projects   *fakeProjectStore
+	Categories *fakeCategoryStore
+	Interfaces *fakeInterfaceStore
+	Logs       *fakeLogStore
+}
+
+func newServiceWithObservableFakes() (*Service, *observableStores) {
+	stores := &observableStores{
+		Groups: &fakeGroupStore{Items: []domain.Group{
+			{ID: 1, Name: "core", Type: "public"},
+			{ID: 2, Name: "other", Type: "public"},
+		}},
+		Projects: &fakeProjectStore{Items: []domain.Project{
+			{ID: 101, GroupID: 1, Name: "orders"},
+			{ID: 202, GroupID: 1, Name: "billing"},
+		}},
+		Categories: &fakeCategoryStore{Items: []domain.InterfaceCategory{{ID: 11, ProjectID: 101, Name: "Default"}}},
+		Interfaces: &fakeInterfaceStore{Updated: map[int64]bson.M{}},
+		Logs:       &fakeLogStore{},
+	}
+	return NewService(Deps{
+		Groups:     stores.Groups,
+		Projects:   stores.Projects,
+		Categories: stores.Categories,
+		Interfaces: stores.Interfaces,
+		Logs:       stores.Logs,
+	}), stores
+}
+
+type fakeGroupStore struct {
+	Items []domain.Group
+}
+
+func (s *fakeGroupStore) Get(ctx context.Context, id int64) (*domain.Group, error) {
+	for i := range s.Items {
+		if s.Items[i].ID == id {
+			return &s.Items[i], nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *fakeGroupStore) ListPublic(ctx context.Context) ([]domain.Group, error) {
+	return s.Items, nil
+}
+
+func (s *fakeGroupStore) Search(ctx context.Context, keyword string, limit int64) ([]domain.Group, error) {
+	var out []domain.Group
+	for _, item := range s.Items {
+		if item.Name == keyword {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+type fakeProjectStore struct {
+	Items []domain.Project
+}
+
+func (s *fakeProjectStore) Get(ctx context.Context, id int64) (*domain.Project, error) {
+	for i := range s.Items {
+		if s.Items[i].ID == id {
+			return &s.Items[i], nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *fakeProjectStore) ListByGroupWithPaging(ctx context.Context, groupID, page, limit int64) ([]domain.Project, error) {
+	var out []domain.Project
+	for _, item := range s.Items {
+		if item.GroupID == groupID {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeProjectStore) Search(ctx context.Context, keyword string, limit int64) ([]domain.Project, error) {
+	var out []domain.Project
+	for _, item := range s.Items {
+		if item.Name == keyword {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+type fakeCategoryStore struct {
+	Items   []domain.InterfaceCategory
+	Created []domain.InterfaceCategory
+	Updated map[int64]bson.M
+	nextID  int64
+}
+
+func (s *fakeCategoryStore) Create(ctx context.Context, cat *domain.InterfaceCategory) error {
+	if cat.ID == 0 {
+		s.nextID++
+		cat.ID = 1000 + s.nextID
+	}
+	s.Items = append(s.Items, *cat)
+	s.Created = append(s.Created, *cat)
+	return nil
+}
+
+func (s *fakeCategoryStore) Get(ctx context.Context, id int64) (*domain.InterfaceCategory, error) {
+	for i := range s.Items {
+		if s.Items[i].ID == id {
+			return &s.Items[i], nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *fakeCategoryStore) FindByProjectAndName(ctx context.Context, projectID int64, name string) (*domain.InterfaceCategory, error) {
+	for i := range s.Items {
+		if s.Items[i].ProjectID == projectID && s.Items[i].Name == name {
+			return &s.Items[i], nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *fakeCategoryStore) ListByProject(ctx context.Context, projectID int64) ([]domain.InterfaceCategory, error) {
+	var out []domain.InterfaceCategory
+	for _, item := range s.Items {
+		if item.ProjectID == projectID {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeCategoryStore) Update(ctx context.Context, id int64, updates bson.M) error {
+	if s.Updated == nil {
+		s.Updated = map[int64]bson.M{}
+	}
+	s.Updated[id] = updates
+	return nil
+}
+
+type fakeInterfaceStore struct {
+	Items   []domain.Interface
+	Created []domain.Interface
+	Updated map[int64]bson.M
+	nextID  int64
+}
+
+func (s *fakeInterfaceStore) Create(ctx context.Context, iface *domain.Interface) error {
+	if iface.ID == 0 {
+		s.nextID++
+		iface.ID = 2000 + s.nextID
+	}
+	s.Items = append(s.Items, *iface)
+	s.Created = append(s.Created, *iface)
+	return nil
+}
+
+func (s *fakeInterfaceStore) Get(ctx context.Context, id int64) (*domain.Interface, error) {
+	for i := range s.Items {
+		if s.Items[i].ID == id {
+			return &s.Items[i], nil
+		}
+	}
+	return nil, nil
+}
+
+func (s *fakeInterfaceStore) FindByPath(ctx context.Context, projectID int64, path, method string, projection bson.M) ([]domain.Interface, error) {
+	var out []domain.Interface
+	for _, item := range s.Items {
+		if item.ProjectID == projectID && item.Path == path && item.Method == method {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeInterfaceStore) ListByProjectWithPage(ctx context.Context, projectID, page, limit int64) ([]domain.Interface, error) {
+	var out []domain.Interface
+	for _, item := range s.Items {
+		if item.ProjectID == projectID {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeInterfaceStore) ListByCategoryWithPage(ctx context.Context, catID, page, limit int64) ([]domain.Interface, error) {
+	var out []domain.Interface
+	for _, item := range s.Items {
+		if item.CatID == catID {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeInterfaceStore) SearchByProject(ctx context.Context, projectID int64, keyword string, limit int64) ([]domain.Interface, error) {
+	var out []domain.Interface
+	for _, item := range s.Items {
+		if item.ProjectID == projectID && (item.Title == keyword || item.Path == keyword) {
+			out = append(out, item)
+		}
+	}
+	return out, nil
+}
+
+func (s *fakeInterfaceStore) Update(ctx context.Context, id int64, updateFields bson.M) error {
+	if s.Updated == nil {
+		s.Updated = map[int64]bson.M{}
+	}
+	s.Updated[id] = updateFields
+	for i := range s.Items {
+		if s.Items[i].ID == id {
+			if v, ok := updateFields["title"].(string); ok {
+				s.Items[i].Title = v
+			}
+		}
+	}
+	return nil
+}
+
+type fakeLogStore struct {
+	Created []domain.Log
+}
+
+func (s *fakeLogStore) Create(ctx context.Context, log *domain.Log) error {
+	s.Created = append(s.Created, *log)
+	return nil
+}

@@ -6,9 +6,9 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/internal/contract"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 type SaveImportDataLogic struct {
@@ -48,23 +48,36 @@ func (l *SaveImportDataLogic) SaveImportData(req *types.InterfaceImportReq) (res
 		}
 	}
 
-	existing, err := l.svcCtx.Interfaces.FindByPath(l.ctx, req.ProjectId, strings.TrimSpace(req.Path), method, bson.M{"_id": 1})
+	result, err := l.svcCtx.ContractService.UpsertInterface(l.ctx, manualContractContext(), contract.UpsertInterfaceInput{
+		CreateInterfaceInput: contract.CreateInterfaceInput{
+			ProjectID:           req.ProjectId,
+			GroupID:             req.Catid,
+			Title:               req.Title,
+			Path:                req.Path,
+			Method:              method,
+			Desc:                req.Desc,
+			Markdown:            req.Markdown,
+			Status:              req.Status,
+			ReqParams:           domainInterfaceParams(req.ReqParams),
+			ReqQuery:            domainInterfaceKeyValues(req.ReqQuery),
+			ReqHeaders:          domainInterfaceKeyValues(req.ReqHeaders),
+			ReqBodyType:         req.ReqBodyType,
+			ReqBodyIsJSONSchema: req.ReqBodyIsJsonSchema,
+			ReqBodyForm:         domainInterfaceKeyValues(req.ReqBodyForm),
+			ReqBodyOther:        req.ReqBodyOther,
+			ResBodyType:         req.ResBodyType,
+			ResBody:             req.ResBody,
+			ResBodyIsJSONSchema: req.ResBodyIsJsonSchema,
+			APIOpened:           req.ApiOpened,
+			Tag:                 req.Tag,
+		},
+	}, manualChangeMeta("save imported interface "+req.Title))
 	if err != nil {
-		return nil, err
-	}
-	if len(existing) > 0 {
-		fields := interfaceSaveFields(req)
-		for _, item := range existing {
-			if err := l.svcCtx.Interfaces.Update(l.ctx, item.ID, fields); err != nil {
-				return nil, err
-			}
+		if resp := contractErrResp(err); resp != nil {
+			return &types.InterfaceOpResp{YapiResp: *resp}, nil
 		}
-		return &types.InterfaceOpResp{YapiResp: okResp(interfaceList(existing))}, nil
-	}
-
-	item := interfaceFromSaveReq(req)
-	if err := l.svcCtx.Interfaces.Create(l.ctx, &item); err != nil {
 		return nil, err
 	}
+	item := domainInterfaceFromContract(result.Interface)
 	return &types.InterfaceOpResp{YapiResp: okResp(interfaceLite(item))}, nil
 }

@@ -5,7 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
-	ifacesvc "apimind/internal/service/interface"
+	"apimind/internal/contract"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -38,19 +38,22 @@ func (l *UpdateInterfaceLogic) UpdateInterface(req *types.InterfaceUpdateReq) (r
 	if req.Raw == "" {
 		fields = nil
 	}
-	code, msg, err := l.svcCtx.InterfaceService.Update(l.ctx, ifacesvc.UpdateInput{
+	_, err = l.svcCtx.ContractService.UpdateInterface(l.ctx, manualContractContext(), contract.UpdateInterfaceInput{
 		ID:           req.Id,
+		Fields:       fields,
 		Title:        req.Title,
 		Path:         req.Path,
 		Method:       req.Method,
-		CatID:        parseFlexibleInt64(req.Catid),
+		GroupID:      parseFlexibleInt64(req.Catid),
 		Desc:         req.Desc,
 		ReqBodyOther: reqBody,
 		ResBody:      resBody,
-		Fields:       fields,
-	})
+	}, manualChangeMeta("update interface "+req.Title))
 	if err != nil {
+		if resp := contractErrResp(err); resp != nil {
+			return &types.InterfaceUpdateResp{YapiResp: *resp}, nil
+		}
 		return nil, err
 	}
-	return &types.InterfaceUpdateResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil}}, nil
+	return &types.InterfaceUpdateResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: nil}}, nil
 }

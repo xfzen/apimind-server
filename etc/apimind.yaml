@@ -12,3 +12,6 @@ Yapi:
   DefaultUserEnabled: true
   DefaultUsername: admin
   DefaultPassword: admin
+MCP:
+  Enabled: false
+  Path: /mcp

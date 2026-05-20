@@ -5,6 +5,7 @@ import (
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/internal/contract"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -29,9 +30,16 @@ func (l *AddInterfaceCatLogic) AddInterfaceCat(req *types.InterfaceCatReq) (resp
 	if projectID == 0 {
 		projectID = parseFlexibleInt64(req.ProjectIdLegacy)
 	}
-	cat, code, msg, err := l.svcCtx.InterfaceService.AddCategory(l.ctx, projectID, req.Name, req.Desc)
+	group, err := l.svcCtx.ContractService.CreateGroup(l.ctx, manualContractContext(), contract.CreateGroupInput{
+		ProjectID: projectID,
+		Name:      req.Name,
+		Desc:      req.Desc,
+	}, manualChangeMeta("create interface category "+req.Name))
 	if err != nil {
+		if resp := contractErrResp(err); resp != nil {
+			return &types.InterfaceOpResp{YapiResp: *resp}, nil
+		}
 		return nil, err
 	}
-	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: cat}}, nil
+	return &types.InterfaceOpResp{YapiResp: types.YapiResp{Errcode: 0, Errmsg: "成功！", Data: domainCategoryFromContract(group)}}, nil
 }

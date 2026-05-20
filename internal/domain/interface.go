@@ -63,4 +63,9 @@ type Interface struct {
 	APIOpened           bool                   `bson:"api_opened" json:"api_opened"`
 	Index               int64                  `bson:"index" json:"index"`
 	Tag                 []string               `bson:"tag,omitempty" json:"tag,omitempty"`
+
+	Source            string `bson:"source,omitempty" json:"source,omitempty"`
+	LastChangeReason  string `bson:"last_change_reason,omitempty" json:"last_change_reason,omitempty"`
+	LastChangeSummary string `bson:"last_change_summary,omitempty" json:"last_change_summary,omitempty"`
+	LastChangedBy     int64  `bson:"last_changed_by,omitempty" json:"last_changed_by,omitempty"`
 }

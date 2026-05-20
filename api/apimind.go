@@ -9,6 +9,7 @@ import (
 	apimindhandler "apimind/api/internal/handler/apimind"
 	"apimind/api/internal/svc"
 	"apimind/config"
+	contractmcp "apimind/internal/mcp"
 	mockruntime "apimind/internal/mock"
 
 	"github.com/zeromicro/go-zero/core/conf"
@@ -28,6 +29,12 @@ func main() {
 
 	ctx := svc.NewServiceContext(c)
 	mockruntime.RegisterRoutes(server, mockruntime.NewServer(*ctx.MockServer))
+	if c.MCP.Enabled {
+		contractmcp.RegisterRoutes(server, contractmcp.Config{
+			Path:           c.MCP.Path,
+			AllowedOrigins: c.MCP.AllowedOrigins,
+		}, ctx.ContractService, ctx.ContractTokens)
+	}
 	addManualCompatRoutes(server)
 	server.AddRoute(rest.Route{
 		Method:  http.MethodGet,

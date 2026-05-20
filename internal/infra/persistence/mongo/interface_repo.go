@@ -2,6 +2,7 @@ package mongo
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -253,6 +254,24 @@ func (r *InterfaceRepository) Search(ctx context.Context, keyword string, limit 
 	filter := bson.M{"$or": []bson.M{{"title": regex}, {"path": regex}}}
 	opts := options.Find().SetLimit(limit)
 	return r.findMany(ctx, filter, opts)
+}
+
+// SearchByProject performs fuzzy title/path search constrained to one project.
+func (r *InterfaceRepository) SearchByProject(ctx context.Context, projectID int64, keyword string, limit int64) ([]domain.Interface, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	filter := interfaceSearchByProjectFilter(projectID, keyword)
+	opts := options.Find().SetSort(bson.D{{Key: "up_time", Value: -1}}).SetLimit(limit)
+	return r.findMany(ctx, filter, opts)
+}
+
+func interfaceSearchByProjectFilter(projectID int64, keyword string) bson.M {
+	regex := bson.M{"$regex": strings.TrimSpace(keyword), "$options": "i"}
+	return bson.M{
+		"project_id": projectID,
+		"$or":        []bson.M{{"title": regex}, {"path": regex}},
+	}
 }
 
 func (r *InterfaceRepository) findMany(ctx context.Context, filter bson.M, opts *options.FindOptions) ([]domain.Interface, error) {

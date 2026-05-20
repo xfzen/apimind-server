@@ -17,8 +17,15 @@ type YapiConf struct {
 	DefaultPassword    string `json:",optional"`
 }
 
+type MCPConf struct {
+	Enabled        bool     `json:",default=false"`
+	Path           string   `json:",default=/mcp"`
+	AllowedOrigins []string `json:",optional"`
+}
+
 type Config struct {
 	rest.RestConf
 	Mongo MongoConf
 	Yapi  YapiConf
+	MCP   MCPConf
 }

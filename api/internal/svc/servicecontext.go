@@ -2,6 +2,7 @@ package svc
 
 import (
 	"apimind/config"
+	"apimind/internal/contract"
 	persist "apimind/internal/infra/persistence/mongo"
 	mockruntime "apimind/internal/mock"
 	advmocksvc "apimind/internal/service/advmock"
@@ -37,6 +38,7 @@ type ServiceContext struct {
 	AdvancedMocks     *persist.AdvancedMockRepository
 	AdvancedMockCases *persist.AdvancedMockCaseRepository
 	Tokens            *persist.TokenRepository
+	ContractTokens    *persist.ContractTokenRepository
 	Follows           *persist.FollowRepository
 	Logs              *persist.LogRepository
 	MockServer        *mockruntime.Dependencies
@@ -48,6 +50,7 @@ type ServiceContext struct {
 	ColService        *colsvc.Service
 	AdvMockService    *advmocksvc.Service
 	WikiService       *wikisvc.Service
+	ContractService   *contract.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -117,6 +120,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize token repository: %v", err))
 	}
+	contractTokenRepo, err := persist.NewContractTokenRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize contract token repository: %v", err))
+	}
 	followRepo, err := persist.NewFollowRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -145,6 +153,14 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
 	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
 	wikiService := wikisvc.NewService(wikiRepo, logRepo)
+	contractService := contract.NewService(contract.Deps{
+		Groups:           groupRepo,
+		Projects:         projectRepo,
+		Categories:       categoryRepo,
+		Interfaces:       interfaceRepo,
+		Logs:             logRepo,
+		InterfaceService: interfaceService,
+	})
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -178,6 +194,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		AdvancedMocks:     advMockRepo,
 		AdvancedMockCases: advMockCaseRepo,
 		Tokens:            tokenRepo,
+		ContractTokens:    contractTokenRepo,
 		Follows:           followRepo,
 		Logs:              logRepo,
 		MockServer:        mockDeps,
@@ -189,5 +206,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ColService:        colService,
 		AdvMockService:    advMockService,
 		WikiService:       wikiService,
+		ContractService:   contractService,
 	}
 }

@@ -2,6 +2,7 @@ package mongo
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -26,6 +27,7 @@ func NewInterfaceCategoryRepository(db *mongo.Database, seq *SequenceStore) (*In
 	indexes := []mongo.IndexModel{
 		{Keys: bson.D{{Key: "uid", Value: 1}}},
 		{Keys: bson.D{{Key: "project_id", Value: 1}}},
+		{Keys: bson.D{{Key: "project_id", Value: 1}, {Key: "name", Value: 1}}},
 	}
 	if err := ensureIndexes(ctx, coll, indexes); err != nil {
 		return nil, err
@@ -63,6 +65,24 @@ func (r *InterfaceCategoryRepository) Get(ctx context.Context, id int64) (*domai
 // CountByName returns the number of categories with the same name.
 func (r *InterfaceCategoryRepository) CountByName(ctx context.Context, name string) (int64, error) {
 	return r.coll.CountDocuments(ctx, bson.M{"name": name})
+}
+
+// FindByProjectAndName returns a category by project and exact trimmed name.
+func (r *InterfaceCategoryRepository) FindByProjectAndName(ctx context.Context, projectID int64, name string) (*domain.InterfaceCategory, error) {
+	filter := interfaceCategoryByProjectAndNameFilter(projectID, name)
+	var cat domain.InterfaceCategory
+	err := r.coll.FindOne(ctx, filter).Decode(&cat)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &cat, nil
+}
+
+func interfaceCategoryByProjectAndNameFilter(projectID int64, name string) bson.M {
+	return bson.M{"project_id": projectID, "name": strings.TrimSpace(name)}
 }
 
 // ListByProject returns ordered categories for a project.
