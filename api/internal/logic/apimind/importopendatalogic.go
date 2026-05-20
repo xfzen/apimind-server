@@ -3,9 +3,11 @@ package apimind
 import (
 	"context"
 	"encoding/json"
+	"strings"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	importsvc "apimind/internal/service/importer"
 	"apimind/pkg/yapi/safehttp"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -38,6 +40,12 @@ func (l *ImportOpenDataLogic) ImportOpenData(req *types.OpenImportDataReq) (resp
 			return &types.YapiResp{Errcode: 40022, Errmsg: "json 格式有误:" + err.Error(), Data: nil}, nil
 		}
 		content = string(body)
+	} else if strings.HasPrefix(content, "http://") || strings.HasPrefix(content, "https://") {
+		body, err := safehttp.FetchBytes(l.ctx, content, 10<<20)
+		if err != nil {
+			return &types.YapiResp{Errcode: 40022, Errmsg: "json 格式有误:" + err.Error(), Data: nil}, nil
+		}
+		content = string(body)
 	}
 	if content == "" {
 		return &types.YapiResp{Errcode: 40022, Errmsg: "json 或者 url 参数，不能都为空", Data: nil}, nil
@@ -46,12 +54,28 @@ func (l *ImportOpenDataLogic) ImportOpenData(req *types.OpenImportDataReq) (resp
 	if err := json.Unmarshal([]byte(content), &payload); err != nil {
 		return &types.YapiResp{Errcode: 40022, Errmsg: "json 格式有误:" + err.Error(), Data: nil}, nil
 	}
-	data := map[string]any{
-		"project_id": projectID,
-		"type":       req.Typ,
-		"merge":      req.Merge,
+	merge := req.Merge
+	if merge == "" {
+		merge = req.DataSync
+	}
+	result, err := importsvc.NewService(l.svcCtx.Categories, l.svcCtx.Interfaces).Import(l.ctx, importsvc.Input{
+		ProjectID: projectID,
+		Type:      req.Typ,
+		Merge:     merge,
+		UID:       999999,
+		Content:   content,
+	})
+	if err != nil {
+		return &types.YapiResp{Errcode: 404, Errmsg: err.Error(), Data: nil}, nil
 	}
 
-	out := okResp(data)
+	out := okResp(map[string]any{
+		"project_id": projectID,
+		"type":       req.Typ,
+		"merge":      merge,
+		"created":    result.Created,
+		"updated":    result.Updated,
+	})
+	out.Errmsg = "成功导入接口"
 	return &out, nil
 }
