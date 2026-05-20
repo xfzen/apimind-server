@@ -59,9 +59,12 @@ type GroupListResp {
 }
 
 type GroupAddReq {
-  groupName  string  `json:"groupName,optional" form:"groupName,optional"`
-  groupDesc  string  `json:"groupDesc,optional" form:"groupDesc,optional"`
-  ownerUids  []int64 `json:"ownerUids,optional"`
+  groupName       string  `json:"groupName,optional" form:"groupName,optional"`
+  groupNameLegacy string  `json:"group_name,optional" form:"group_name,optional"`
+  groupDesc       string  `json:"groupDesc,optional" form:"groupDesc,optional"`
+  groupDescLegacy string  `json:"group_desc,optional" form:"group_desc,optional"`
+  ownerUids       []int64 `json:"ownerUids,optional"`
+  ownerUidsLegacy []int64 `json:"owner_uids,optional"`
 }
 
 type GroupMyGroupResp {
@@ -87,9 +90,11 @@ type GroupMemberReq {
 }
 
 type GroupChangeReq {
-  id    int64  `json:"id,optional" form:"id,optional"` // group id
-  name  string `json:"name,optional" form:"name,optional"` // optional
-  desc  string `json:"desc,optional" form:"desc,optional"` // optional
+  id        int64  `json:"id,optional" form:"id,optional"` // group id
+  name      string `json:"name,optional" form:"name,optional"` // optional
+  desc      string `json:"desc,optional" form:"desc,optional"` // optional
+  groupName string `json:"group_name,optional" form:"group_name,optional"` // YApi Web UI legacy field
+  groupDesc string `json:"group_desc,optional" form:"group_desc,optional"` // YApi Web UI legacy field
 }
 
 type GroupDelReq {

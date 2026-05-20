@@ -25,7 +25,15 @@ func NewUpdateGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Updat
 }
 
 func (l *UpdateGroupLogic) UpdateGroup(req *types.GroupChangeReq) (resp *types.GroupOpResp, err error) {
-	code, msg, err := l.svcCtx.GroupService.Update(l.ctx, req.Id, req.Name, req.Desc)
+	name := req.Name
+	if name == "" {
+		name = req.GroupName
+	}
+	desc := req.Desc
+	if desc == "" {
+		desc = req.GroupDesc
+	}
+	code, msg, err := l.svcCtx.GroupService.Update(l.ctx, req.Id, name, desc)
 	if err != nil {
 		return nil, err
 	}

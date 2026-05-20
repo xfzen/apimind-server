@@ -398,15 +398,20 @@ type GetTokenResp struct {
 }
 
 type GroupAddReq struct {
-	GroupName string  `json:"groupName,optional" form:"groupName,optional"`
-	GroupDesc string  `json:"groupDesc,optional" form:"groupDesc,optional"`
-	OwnerUids []int64 `json:"ownerUids,optional"`
+	GroupName       string  `json:"groupName,optional" form:"groupName,optional"`
+	GroupNameLegacy string  `json:"group_name,optional" form:"group_name,optional"`
+	GroupDesc       string  `json:"groupDesc,optional" form:"groupDesc,optional"`
+	GroupDescLegacy string  `json:"group_desc,optional" form:"group_desc,optional"`
+	OwnerUids       []int64 `json:"ownerUids,optional"`
+	OwnerUidsLegacy []int64 `json:"owner_uids,optional"`
 }
 
 type GroupChangeReq struct {
-	Id   int64  `json:"id,optional" form:"id,optional"`     // group id
-	Name string `json:"name,optional" form:"name,optional"` // optional
-	Desc string `json:"desc,optional" form:"desc,optional"` // optional
+	Id        int64  `json:"id,optional" form:"id,optional"`                 // group id
+	Name      string `json:"name,optional" form:"name,optional"`             // optional
+	Desc      string `json:"desc,optional" form:"desc,optional"`             // optional
+	GroupName string `json:"group_name,optional" form:"group_name,optional"` // YApi Web UI legacy field
+	GroupDesc string `json:"group_desc,optional" form:"group_desc,optional"` // YApi Web UI legacy field
 }
 
 type GroupCustomField struct {

@@ -25,7 +25,15 @@ func NewAddGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AddGroup
 }
 
 func (l *AddGroupLogic) AddGroup(req *types.GroupAddReq) (resp *types.GroupOpResp, err error) {
-	group, code, msg, err := l.svcCtx.GroupService.Add(l.ctx, req.GroupName, req.GroupDesc)
+	groupName := req.GroupName
+	if groupName == "" {
+		groupName = req.GroupNameLegacy
+	}
+	groupDesc := req.GroupDesc
+	if groupDesc == "" {
+		groupDesc = req.GroupDescLegacy
+	}
+	group, code, msg, err := l.svcCtx.GroupService.Add(l.ctx, groupName, groupDesc)
 	if err != nil {
 		return nil, err
 	}
