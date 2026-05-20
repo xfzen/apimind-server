@@ -31,6 +31,7 @@ type ServiceContext struct {
 	Categories       *persist.InterfaceCategoryRepository
 	Collections      *persist.InterfaceCollectionRepository
 	Cases            *persist.InterfaceCaseRepository
+	Wikis            *persist.WikiRepository
 	Tokens           *persist.TokenRepository
 	Follows          *persist.FollowRepository
 	Logs             *persist.LogRepository
@@ -100,6 +101,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize interface case repository: %v", err))
 	}
+	wikiRepo, err := persist.NewWikiRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize wiki repository: %v", err))
+	}
 	tokenRepo, err := persist.NewTokenRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -149,6 +155,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Categories:       categoryRepo,
 		Collections:      collectionRepo,
 		Cases:            caseRepo,
+		Wikis:            wikiRepo,
 		Tokens:           tokenRepo,
 		Follows:          followRepo,
 		Logs:             logRepo,

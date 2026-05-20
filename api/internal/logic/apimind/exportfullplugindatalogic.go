@@ -50,7 +50,7 @@ func ExportPluginData(ctx context.Context, svcCtx *svc.ServiceContext, req *type
 	if err != nil || code != 0 {
 		return nil, code, msg, err
 	}
-	return newExportService(svcCtx).DataExport(ctx, projectID, req.Type, req.Status)
+	return newExportService(svcCtx).DataExport(ctx, projectID, req.Type, req.Status, req.IsWiki)
 }
 
 func ExportSwaggerPluginData(ctx context.Context, svcCtx *svc.ServiceContext, req *types.PluginExportReq) (*exportsvc.File, int64, string, error) {
@@ -82,5 +82,5 @@ func resolvePluginExportProjectID(ctx context.Context, svcCtx *svc.ServiceContex
 }
 
 func newExportService(svcCtx *svc.ServiceContext) *exportsvc.Service {
-	return exportsvc.NewService(svcCtx.Projects, svcCtx.Categories, svcCtx.Interfaces)
+	return exportsvc.NewService(svcCtx.Projects, svcCtx.Categories, svcCtx.Interfaces, svcCtx.Wikis)
 }
