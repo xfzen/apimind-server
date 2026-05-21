@@ -19,14 +19,26 @@ func TestServiceListSpacesReadOnly(t *testing.T) {
 	}
 }
 
-func TestServiceListProjectsEnforcesScope(t *testing.T) {
+func TestServiceListSpacesIgnoresTokenSpaceScope(t *testing.T) {
+	svc, _ := newServiceWithObservableFakes()
+	rc := RequestContext{Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}, SpaceIDs: map[int64]struct{}{1: {}}}}
+	got, err := svc.ListSpaces(context.Background(), rc, ListSpacesInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Items) != 2 {
+		t.Fatalf("workspace discovery should ignore token space scope, got %+v", got.Items)
+	}
+}
+
+func TestServiceListProjectsIgnoresTokenProjectScopeForDiscovery(t *testing.T) {
 	svc, _ := newServiceWithObservableFakes()
 	rc := RequestContext{Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
 	got, err := svc.ListProjects(context.Background(), rc, ListProjectsInput{SpaceID: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Items) != 1 || got.Items[0].ID != 101 {
+	if len(got.Items) != 2 {
 		t.Fatalf("unexpected projects: %+v", got.Items)
 	}
 }

@@ -43,9 +43,6 @@ func (s *Service) ListSpaces(ctx context.Context, rc RequestContext, in ListSpac
 	}
 	items := make([]Space, 0, len(groups))
 	for _, group := range groups {
-		if !spaceAllowed(rc.Scope, group.ID) {
-			continue
-		}
 		items = append(items, mapSpace(group))
 	}
 	return ListSpacesResult{Items: items}, nil
@@ -54,9 +51,6 @@ func (s *Service) ListSpaces(ctx context.Context, rc RequestContext, in ListSpac
 func (s *Service) GetSpace(ctx context.Context, rc RequestContext, in GetSpaceInput) (Space, error) {
 	if in.ID <= 0 {
 		return Space{}, InvalidArgument("space id is required")
-	}
-	if !spaceAllowed(rc.Scope, in.ID) {
-		return Space{}, PermissionDenied("space is outside token scope")
 	}
 	group, err := s.deps.Groups.Get(ctx, in.ID)
 	if err != nil {
@@ -90,9 +84,6 @@ func (s *Service) ListProjects(ctx context.Context, rc RequestContext, in ListPr
 	}
 	items := make([]Project, 0, len(projects))
 	for _, project := range projects {
-		if err := rc.Scope.RequireProject(project.ID); err != nil {
-			continue
-		}
 		items = append(items, mapProject(project))
 	}
 	return ListProjectsResult{Items: items}, nil
@@ -664,14 +655,6 @@ func applyInterfaceUpdates(iface domain.Interface, updates bson.M) domain.Interf
 		iface.LastChangedBy = v
 	}
 	return iface
-}
-
-func spaceAllowed(scope Scope, spaceID int64) bool {
-	if scope.TrustedAllProjects || len(scope.SpaceIDs) == 0 {
-		return true
-	}
-	_, ok := scope.SpaceIDs[spaceID]
-	return ok
 }
 
 func mapSpace(group domain.Group) Space {
