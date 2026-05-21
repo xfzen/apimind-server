@@ -13,6 +13,7 @@ func manualContractContext() contract.RequestContext {
 func manualChangeMeta(summary string) contract.ChangeMeta {
 	return contract.ChangeMeta{
 		Source:        contract.SourceManual,
+		AgentProvider: "web_ui",
 		ChangeReason:  "web_ui",
 		ChangeSummary: summary,
 	}
@@ -32,11 +33,13 @@ func contractErrResp(err error) *types.YapiResp {
 
 func domainCategoryFromContract(group contract.Group) domain.InterfaceCategory {
 	return domain.InterfaceCategory{
-		ID:        group.ID,
-		Name:      group.Name,
-		ProjectID: group.ProjectID,
-		Desc:      group.Desc,
-		UpTime:    group.UpdatedAt,
+		ID:            group.ID,
+		Name:          group.Name,
+		ProjectID:     group.ProjectID,
+		Desc:          group.Desc,
+		Source:        group.Source,
+		AgentProvider: group.AgentProvider,
+		UpTime:        group.UpdatedAt,
 	}
 }
 
@@ -49,6 +52,8 @@ func domainInterfaceFromContract(detail contract.InterfaceDetail) domain.Interfa
 		ProjectID:           detail.ProjectID,
 		CatID:               detail.GroupID,
 		Status:              detail.Status,
+		Source:              detail.Source,
+		AgentProvider:       detail.AgentProvider,
 		Desc:                detail.Desc,
 		Markdown:            detail.Markdown,
 		UpTime:              detail.UpdatedAt,

@@ -160,6 +160,7 @@ func (s *Service) CreateGroup(ctx context.Context, rc RequestContext, in CreateG
 		AddTime:           now,
 		UpTime:            now,
 		Source:            string(meta.Source),
+		AgentProvider:     strings.TrimSpace(meta.AgentProvider),
 		LastChangeReason:  strings.TrimSpace(meta.ChangeReason),
 		LastChangeSummary: strings.TrimSpace(meta.ChangeSummary),
 		LastChangedBy:     rc.Actor.UID,
@@ -189,6 +190,7 @@ func (s *Service) UpdateGroup(ctx context.Context, rc RequestContext, in UpdateG
 	}
 	updates := bson.M{
 		"source":              string(meta.Source),
+		"agent_provider":      strings.TrimSpace(meta.AgentProvider),
 		"last_change_reason":  strings.TrimSpace(meta.ChangeReason),
 		"last_change_summary": strings.TrimSpace(meta.ChangeSummary),
 		"last_changed_by":     rc.Actor.UID,
@@ -210,6 +212,7 @@ func (s *Service) UpdateGroup(ctx context.Context, rc RequestContext, in UpdateG
 		updated.Desc = v
 	}
 	updated.Source = string(meta.Source)
+	updated.AgentProvider = strings.TrimSpace(meta.AgentProvider)
 	updated.LastChangeReason = strings.TrimSpace(meta.ChangeReason)
 	updated.LastChangeSummary = strings.TrimSpace(meta.ChangeSummary)
 	updated.LastChangedBy = rc.Actor.UID
@@ -595,6 +598,7 @@ func (s *Service) writeAudit(ctx context.Context, rc RequestContext, meta Change
 		Content:  strings.TrimSpace(meta.ChangeSummary),
 		Data: bson.M{
 			"source":         string(meta.Source),
+			"agent_provider": strings.TrimSpace(meta.AgentProvider),
 			"change_reason":  strings.TrimSpace(meta.ChangeReason),
 			"change_summary": strings.TrimSpace(meta.ChangeSummary),
 			"action":         action,
@@ -610,6 +614,7 @@ func (s *Service) writeAudit(ctx context.Context, rc RequestContext, meta Change
 func changeMetaUpdates(rc RequestContext, meta ChangeMeta) bson.M {
 	return bson.M{
 		"source":              string(meta.Source),
+		"agent_provider":      strings.TrimSpace(meta.AgentProvider),
 		"last_change_reason":  strings.TrimSpace(meta.ChangeReason),
 		"last_change_summary": strings.TrimSpace(meta.ChangeSummary),
 		"last_changed_by":     rc.Actor.UID,
@@ -618,6 +623,7 @@ func changeMetaUpdates(rc RequestContext, meta ChangeMeta) bson.M {
 
 func applyInterfaceMeta(iface *domain.Interface, rc RequestContext, meta ChangeMeta) {
 	iface.Source = string(meta.Source)
+	iface.AgentProvider = strings.TrimSpace(meta.AgentProvider)
 	iface.LastChangeReason = strings.TrimSpace(meta.ChangeReason)
 	iface.LastChangeSummary = strings.TrimSpace(meta.ChangeSummary)
 	iface.LastChangedBy = rc.Actor.UID
@@ -645,6 +651,9 @@ func applyInterfaceUpdates(iface domain.Interface, updates bson.M) domain.Interf
 	if v, ok := updates["source"].(string); ok {
 		iface.Source = v
 	}
+	if v, ok := updates["agent_provider"].(string); ok {
+		iface.AgentProvider = v
+	}
 	if v, ok := updates["last_change_reason"].(string); ok {
 		iface.LastChangeReason = v
 	}
@@ -666,11 +675,11 @@ func mapProject(project domain.Project) Project {
 }
 
 func mapGroup(cat domain.InterfaceCategory) Group {
-	return Group{ID: cat.ID, ProjectID: cat.ProjectID, Name: cat.Name, Desc: cat.Desc, UpdatedAt: cat.UpTime}
+	return Group{ID: cat.ID, ProjectID: cat.ProjectID, Name: cat.Name, Desc: cat.Desc, Source: cat.Source, AgentProvider: cat.AgentProvider, UpdatedAt: cat.UpTime}
 }
 
 func mapInterface(iface domain.Interface) Interface {
-	return Interface{ID: iface.ID, ProjectID: iface.ProjectID, GroupID: iface.CatID, Title: iface.Title, Path: iface.Path, Method: iface.Method, Status: iface.Status, UpdatedAt: iface.UpTime}
+	return Interface{ID: iface.ID, ProjectID: iface.ProjectID, GroupID: iface.CatID, Title: iface.Title, Path: iface.Path, Method: iface.Method, Status: iface.Status, Source: iface.Source, AgentProvider: iface.AgentProvider, UpdatedAt: iface.UpTime}
 }
 
 func mapInterfaceDetail(iface domain.Interface) InterfaceDetail {

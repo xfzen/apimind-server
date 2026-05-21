@@ -10,6 +10,8 @@ import (
 )
 
 type changeMetaInput struct {
+	Source        string `json:"source" jsonschema:"write source, for agent writes use ai_agent"`
+	AgentProvider string `json:"agent_provider" jsonschema:"agent provider for this write, such as codex, claude, gemini, or gpt"`
 	ChangeReason  string `json:"change_reason" jsonschema:"change reason for this write"`
 	ChangeSummary string `json:"change_summary" jsonschema:"short summary of this write"`
 }
@@ -130,11 +132,13 @@ type listProjectsOutput struct {
 }
 
 type catOutput struct {
-	Workspace string `json:"workspace"`
-	Project   string `json:"project"`
-	Cat       string `json:"cat"`
-	Desc      string `json:"desc,omitempty"`
-	UpdatedAt int64  `json:"updated_at"`
+	Workspace     string `json:"workspace"`
+	Project       string `json:"project"`
+	Cat           string `json:"cat"`
+	Desc          string `json:"desc,omitempty"`
+	Source        string `json:"source,omitempty"`
+	AgentProvider string `json:"agent_provider,omitempty"`
+	UpdatedAt     int64  `json:"updated_at"`
 }
 
 type listCatsOutput struct {
@@ -147,14 +151,16 @@ type upsertCatOutput struct {
 }
 
 type interfaceOutput struct {
-	Workspace string `json:"workspace"`
-	Project   string `json:"project"`
-	Cat       string `json:"cat,omitempty"`
-	Title     string `json:"title"`
-	Path      string `json:"path"`
-	Method    string `json:"method"`
-	Status    string `json:"status,omitempty"`
-	UpdatedAt int64  `json:"updated_at"`
+	Workspace     string `json:"workspace"`
+	Project       string `json:"project"`
+	Cat           string `json:"cat,omitempty"`
+	Title         string `json:"title"`
+	Path          string `json:"path"`
+	Method        string `json:"method"`
+	Status        string `json:"status,omitempty"`
+	Source        string `json:"source,omitempty"`
+	AgentProvider string `json:"agent_provider,omitempty"`
+	UpdatedAt     int64  `json:"updated_at"`
 }
 
 type interfaceDetailOutput struct {
@@ -386,7 +392,12 @@ func writeContext(req *mcpsdk.CallToolRequest, metaIn changeMetaInput) (contract
 	if err != nil {
 		return contract.RequestContext{}, contract.ChangeMeta{}, err
 	}
-	meta := contract.ChangeMeta{Source: rc.Actor.Source, ChangeReason: metaIn.ChangeReason, ChangeSummary: metaIn.ChangeSummary}
+	meta := contract.ChangeMeta{
+		Source:        contract.Source(strings.TrimSpace(metaIn.Source)),
+		AgentProvider: metaIn.AgentProvider,
+		ChangeReason:  metaIn.ChangeReason,
+		ChangeSummary: metaIn.ChangeSummary,
+	}
 	if err := meta.Validate(); err != nil {
 		return contract.RequestContext{}, contract.ChangeMeta{}, err
 	}
@@ -581,7 +592,7 @@ func mapCats(project resolvedProject, items []contract.Group) listCatsOutput {
 }
 
 func mapCat(project resolvedProject, item contract.Group) catOutput {
-	return catOutput{Workspace: project.Workspace.Name, Project: project.Project.Name, Cat: item.Name, Desc: item.Desc, UpdatedAt: item.UpdatedAt}
+	return catOutput{Workspace: project.Workspace.Name, Project: project.Project.Name, Cat: item.Name, Desc: item.Desc, Source: item.Source, AgentProvider: item.AgentProvider, UpdatedAt: item.UpdatedAt}
 }
 
 func mapInterfaces(project resolvedProject, catNames map[int64]string, items []contract.Interface) listInterfacesOutput {
@@ -594,14 +605,16 @@ func mapInterfaces(project resolvedProject, catNames map[int64]string, items []c
 
 func mapInterface(project resolvedProject, catNames map[int64]string, item contract.Interface) interfaceOutput {
 	return interfaceOutput{
-		Workspace: project.Workspace.Name,
-		Project:   project.Project.Name,
-		Cat:       catNames[item.GroupID],
-		Title:     item.Title,
-		Path:      item.Path,
-		Method:    item.Method,
-		Status:    item.Status,
-		UpdatedAt: item.UpdatedAt,
+		Workspace:     project.Workspace.Name,
+		Project:       project.Project.Name,
+		Cat:           catNames[item.GroupID],
+		Title:         item.Title,
+		Path:          item.Path,
+		Method:        item.Method,
+		Status:        item.Status,
+		Source:        item.Source,
+		AgentProvider: item.AgentProvider,
+		UpdatedAt:     item.UpdatedAt,
 	}
 }
 

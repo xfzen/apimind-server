@@ -58,7 +58,7 @@ func TestServiceSearchInterfacesDoesNotUseTokenProjectScope(t *testing.T) {
 func TestServiceUpsertGroupCreatesAndAudits(t *testing.T) {
 	svc, stores := newServiceWithObservableFakes()
 	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
-	meta := ChangeMeta{Source: SourceCodex, ChangeReason: "new resource", ChangeSummary: "add order group"}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "new resource", ChangeSummary: "add order group"}
 
 	got, err := svc.UpsertGroup(context.Background(), rc, UpsertGroupInput{ProjectID: 101, Name: "Orders"}, meta)
 	if err != nil {
@@ -68,7 +68,7 @@ func TestServiceUpsertGroupCreatesAndAudits(t *testing.T) {
 		t.Fatalf("expected create, got %s", got.Action)
 	}
 	created := stores.Categories.Created[0]
-	if created.Source != "codex" || created.LastChangeReason != "new resource" || created.LastChangeSummary != "add order group" || created.LastChangedBy != int64(7) {
+	if created.Source != "ai_agent" || created.AgentProvider != "codex" || created.LastChangeReason != "new resource" || created.LastChangeSummary != "add order group" || created.LastChangedBy != int64(7) {
 		t.Fatalf("category change metadata not persisted: %+v", created)
 	}
 	if len(stores.Logs.Created) != 1 {
@@ -80,7 +80,7 @@ func TestServiceUpsertInterfaceUpdatesByPathMethod(t *testing.T) {
 	svc, stores := newServiceWithObservableFakes()
 	stores.Interfaces.Items = append(stores.Interfaces.Items, domain.Interface{ID: 33, ProjectID: 101, Path: "/orders", Method: "GET", Title: "Old"})
 	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
-	meta := ChangeMeta{Source: SourceCodex, ChangeReason: "sync implementation", ChangeSummary: "update response schema"}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "sync implementation", ChangeSummary: "update response schema"}
 
 	got, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
 		CreateInterfaceInput: CreateInterfaceInput{ProjectID: 101, Path: "/orders", Method: "GET", Title: "List orders"},
@@ -94,7 +94,7 @@ func TestServiceUpsertInterfaceUpdatesByPathMethod(t *testing.T) {
 	if stores.Interfaces.Updated[33]["edit_uid"] != int64(7) {
 		t.Fatalf("edit_uid not set")
 	}
-	if stores.Interfaces.Updated[33]["source"] != "codex" || stores.Interfaces.Updated[33]["last_change_reason"] != "sync implementation" || stores.Interfaces.Updated[33]["last_change_summary"] != "update response schema" || stores.Interfaces.Updated[33]["last_changed_by"] != int64(7) {
+	if stores.Interfaces.Updated[33]["source"] != "ai_agent" || stores.Interfaces.Updated[33]["agent_provider"] != "codex" || stores.Interfaces.Updated[33]["last_change_reason"] != "sync implementation" || stores.Interfaces.Updated[33]["last_change_summary"] != "update response schema" || stores.Interfaces.Updated[33]["last_changed_by"] != int64(7) {
 		t.Fatalf("interface change metadata not persisted: %#v", stores.Interfaces.Updated[33])
 	}
 }
@@ -102,7 +102,7 @@ func TestServiceUpsertInterfaceUpdatesByPathMethod(t *testing.T) {
 func TestServiceCreateInterfaceRejectsMissingChangeSummary(t *testing.T) {
 	svc, _ := newServiceWithObservableFakes()
 	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
-	_, err := svc.CreateInterface(context.Background(), rc, CreateInterfaceInput{ProjectID: 101, Title: "x", Path: "/x", Method: "GET"}, ChangeMeta{Source: SourceCodex, ChangeReason: "reason"})
+	_, err := svc.CreateInterface(context.Background(), rc, CreateInterfaceInput{ProjectID: 101, Title: "x", Path: "/x", Method: "GET"}, ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "reason"})
 	if err == nil {
 		t.Fatalf("expected validation error")
 	}

@@ -11,9 +11,10 @@ import (
 type Source string
 
 const (
-	SourceManual Source = "manual"
-	SourceCodex  Source = "codex"
-	SourceClaude Source = "claude"
+	SourceManual  Source = "manual"
+	SourceAIAgent Source = "ai_agent"
+	SourceCodex   Source = "codex"
+	SourceClaude  Source = "claude"
 )
 
 type Actor struct {
@@ -38,6 +39,7 @@ type RequestContext struct {
 
 type ChangeMeta struct {
 	Source        Source
+	AgentProvider string
 	ChangeReason  string
 	ChangeSummary string
 }
@@ -129,22 +131,26 @@ type Project struct {
 }
 
 type Group struct {
-	ID        int64  `json:"id"`
-	ProjectID int64  `json:"project_id"`
-	Name      string `json:"name"`
-	Desc      string `json:"desc,omitempty"`
-	UpdatedAt int64  `json:"updated_at"`
+	ID            int64  `json:"id"`
+	ProjectID     int64  `json:"project_id"`
+	Name          string `json:"name"`
+	Desc          string `json:"desc,omitempty"`
+	Source        string `json:"source,omitempty"`
+	AgentProvider string `json:"agent_provider,omitempty"`
+	UpdatedAt     int64  `json:"updated_at"`
 }
 
 type Interface struct {
-	ID        int64  `json:"id"`
-	ProjectID int64  `json:"project_id"`
-	GroupID   int64  `json:"group_id"`
-	Title     string `json:"title"`
-	Path      string `json:"path"`
-	Method    string `json:"method"`
-	Status    string `json:"status"`
-	UpdatedAt int64  `json:"updated_at"`
+	ID            int64  `json:"id"`
+	ProjectID     int64  `json:"project_id"`
+	GroupID       int64  `json:"group_id"`
+	Title         string `json:"title"`
+	Path          string `json:"path"`
+	Method        string `json:"method"`
+	Status        string `json:"status"`
+	Source        string `json:"source,omitempty"`
+	AgentProvider string `json:"agent_provider,omitempty"`
+	UpdatedAt     int64  `json:"updated_at"`
 }
 
 type InterfaceDetail struct {

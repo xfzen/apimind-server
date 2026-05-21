@@ -65,6 +65,7 @@ type Interface struct {
 	Tag                 []string               `bson:"tag,omitempty" json:"tag,omitempty"`
 
 	Source            string `bson:"source,omitempty" json:"source,omitempty"`
+	AgentProvider     string `bson:"agent_provider,omitempty" json:"agent_provider,omitempty"`
 	LastChangeReason  string `bson:"last_change_reason,omitempty" json:"last_change_reason,omitempty"`
 	LastChangeSummary string `bson:"last_change_summary,omitempty" json:"last_change_summary,omitempty"`
 	LastChangedBy     int64  `bson:"last_changed_by,omitempty" json:"last_changed_by,omitempty"`
