@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"strings"
 
 	"apimind/internal/contract"
 	"apimind/internal/domain"
@@ -15,66 +16,79 @@ type changeMetaInput struct {
 
 type emptyInput struct{}
 
-type idInput struct {
-	ID int64 `json:"id" jsonschema:"resource id"`
+type listWorkspacesInput struct {
+	Keyword string `json:"keyword,omitempty" jsonschema:"optional workspace name keyword"`
+	Limit   int64  `json:"limit,omitempty" jsonschema:"maximum number of items"`
 }
 
-type listSpacesInput struct {
-	Keyword string `json:"keyword,omitempty" jsonschema:"optional keyword"`
-	Limit   int64  `json:"limit,omitempty" jsonschema:"maximum number of items"`
+type workspaceInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
 }
 
 type listProjectsInput struct {
-	SpaceID int64  `json:"space_id,omitempty" jsonschema:"space id"`
-	Keyword string `json:"keyword,omitempty" jsonschema:"optional keyword"`
-	Limit   int64  `json:"limit,omitempty" jsonschema:"maximum number of items"`
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Keyword   string `json:"keyword,omitempty" jsonschema:"optional project name keyword"`
+	Page      int64  `json:"page,omitempty" jsonschema:"page number"`
+	Limit     int64  `json:"limit,omitempty" jsonschema:"maximum number of items"`
 }
 
-type listGroupsInput struct {
-	ProjectID int64 `json:"project_id" jsonschema:"project id"`
+type projectInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
 }
 
-type createGroupInput struct {
-	ProjectID int64  `json:"project_id" jsonschema:"project id"`
-	Name      string `json:"name" jsonschema:"group name"`
-	Desc      string `json:"desc,omitempty" jsonschema:"group description"`
+type catInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
+	Cat       string `json:"cat" jsonschema:"interface cat name"`
+}
+
+type upsertCatInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
+	Cat       string `json:"cat" jsonschema:"interface cat name"`
+	Desc      string `json:"desc,omitempty" jsonschema:"cat description"`
 	changeMetaInput
 }
 
-type updateGroupInput struct {
-	ID   int64  `json:"id" jsonschema:"group id"`
-	Name string `json:"name,omitempty" jsonschema:"group name"`
-	Desc string `json:"desc,omitempty" jsonschema:"group description"`
-	changeMetaInput
-}
-
-type upsertGroupInput struct {
-	ID        int64  `json:"id,omitempty" jsonschema:"optional group id"`
-	ProjectID int64  `json:"project_id,omitempty" jsonschema:"project id"`
-	Name      string `json:"name" jsonschema:"group name"`
-	Desc      string `json:"desc,omitempty" jsonschema:"group description"`
+type updateCatInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
+	Cat       string `json:"cat" jsonschema:"current interface cat name"`
+	NewCat    string `json:"new_cat,omitempty" jsonschema:"new interface cat name"`
+	Desc      string `json:"desc,omitempty" jsonschema:"cat description"`
 	changeMetaInput
 }
 
 type listInterfacesInput struct {
-	ProjectID int64 `json:"project_id" jsonschema:"project id"`
-	GroupID   int64 `json:"group_id,omitempty" jsonschema:"optional group id"`
-	Page      int64 `json:"page,omitempty" jsonschema:"page number"`
-	Limit     int64 `json:"limit,omitempty" jsonschema:"page size"`
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
+	Cat       string `json:"cat,omitempty" jsonschema:"optional interface cat name"`
+	Page      int64  `json:"page,omitempty" jsonschema:"page number"`
+	Limit     int64  `json:"limit,omitempty" jsonschema:"page size"`
 }
 
 type searchInterfacesInput struct {
-	ProjectID int64  `json:"project_id" jsonschema:"project id"`
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
 	Keyword   string `json:"keyword" jsonschema:"keyword"`
 	Limit     int64  `json:"limit,omitempty" jsonschema:"maximum number of items"`
 }
 
-type createInterfaceInput struct {
-	ProjectID           int64                         `json:"project_id" jsonschema:"project id"`
-	GroupID             int64                         `json:"group_id,omitempty" jsonschema:"group id"`
+type interfaceRefInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Project   string `json:"project" jsonschema:"project name"`
+	Method    string `json:"method" jsonschema:"HTTP method"`
+	Path      string `json:"path" jsonschema:"interface path"`
+}
+
+type upsertInterfaceInput struct {
+	Workspace           string                        `json:"workspace" jsonschema:"workspace name"`
+	Project             string                        `json:"project" jsonschema:"project name"`
+	Cat                 string                        `json:"cat" jsonschema:"interface cat name"`
 	Title               string                        `json:"title" jsonschema:"interface title"`
 	Path                string                        `json:"path" jsonschema:"interface path"`
-	Method              string                        `json:"method,omitempty" jsonschema:"HTTP method"`
+	Method              string                        `json:"method" jsonschema:"HTTP method"`
 	Desc                string                        `json:"desc,omitempty" jsonschema:"description"`
 	Markdown            string                        `json:"markdown,omitempty" jsonschema:"markdown documentation"`
 	Status              string                        `json:"status,omitempty" jsonschema:"interface status"`
@@ -93,157 +107,277 @@ type createInterfaceInput struct {
 	changeMetaInput
 }
 
-type updateInterfaceInput struct {
-	ID int64 `json:"id" jsonschema:"interface id"`
-	createInterfaceInput
+type workspaceOutput struct {
+	Workspace   string `json:"workspace"`
+	Description string `json:"description,omitempty"`
+	UpdatedAt   int64  `json:"updated_at"`
 }
 
-type upsertInterfaceInput struct {
-	ID int64 `json:"id,omitempty" jsonschema:"optional interface id"`
-	createInterfaceInput
+type listWorkspacesOutput struct {
+	Items []workspaceOutput `json:"items"`
+}
+
+type projectOutput struct {
+	Workspace string `json:"workspace"`
+	Project   string `json:"project"`
+	BasePath  string `json:"base_path,omitempty"`
+	Desc      string `json:"desc,omitempty"`
+	UpdatedAt int64  `json:"updated_at"`
+}
+
+type listProjectsOutput struct {
+	Items []projectOutput `json:"items"`
+}
+
+type catOutput struct {
+	Workspace string `json:"workspace"`
+	Project   string `json:"project"`
+	Cat       string `json:"cat"`
+	Desc      string `json:"desc,omitempty"`
+	UpdatedAt int64  `json:"updated_at"`
+}
+
+type listCatsOutput struct {
+	Items []catOutput `json:"items"`
+}
+
+type upsertCatOutput struct {
+	Action string    `json:"action"`
+	Cat    catOutput `json:"cat"`
+}
+
+type interfaceOutput struct {
+	Workspace string `json:"workspace"`
+	Project   string `json:"project"`
+	Cat       string `json:"cat,omitempty"`
+	Title     string `json:"title"`
+	Path      string `json:"path"`
+	Method    string `json:"method"`
+	Status    string `json:"status,omitempty"`
+	UpdatedAt int64  `json:"updated_at"`
+}
+
+type interfaceDetailOutput struct {
+	interfaceOutput
+	Desc                string                        `json:"desc,omitempty"`
+	Markdown            string                        `json:"markdown,omitempty"`
+	ReqQuery            []domain.InterfaceKeyValue    `json:"req_query,omitempty"`
+	ReqHeaders          []domain.InterfaceKeyValue    `json:"req_headers,omitempty"`
+	ReqParams           []domain.InterfaceSimpleParam `json:"req_params,omitempty"`
+	ReqBodyType         string                        `json:"req_body_type,omitempty"`
+	ReqBodyIsJSONSchema bool                          `json:"req_body_is_json_schema"`
+	ReqBodyForm         []domain.InterfaceKeyValue    `json:"req_body_form,omitempty"`
+	ReqBodyOther        string                        `json:"req_body_other,omitempty"`
+	ResBodyType         string                        `json:"res_body_type,omitempty"`
+	ResBody             string                        `json:"res_body,omitempty"`
+	ResBodyIsJSONSchema bool                          `json:"res_body_is_json_schema"`
+}
+
+type listInterfacesOutput struct {
+	Items []interfaceOutput `json:"items"`
+}
+
+type upsertInterfaceOutput struct {
+	Action    string                `json:"action"`
+	Interface interfaceDetailOutput `json:"interface"`
+}
+
+type resolvedProject struct {
+	Workspace contract.Space
+	Project   contract.Project
+}
+
+type resolvedCat struct {
+	resolvedProject
+	Cat contract.Group
 }
 
 func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "ping", Description: "Check ApiMind MCP contract service health"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
 		return nil, contracts.Ping(ctx), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_spaces", Description: "List or search read-only ApiMind spaces"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listSpacesInput) (*mcpsdk.CallToolResult, contract.ListSpacesResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_workspaces", Description: "List or search read-only ApiMind workspaces by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listWorkspacesInput) (*mcpsdk.CallToolResult, listWorkspacesOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListSpacesResult{}, err
+			return nil, listWorkspacesOutput{}, err
 		}
 		out, err := mustService(contracts).ListSpaces(ctx, rc, contract.ListSpacesInput{Keyword: in.Keyword, PageInput: contract.PageInput{Limit: in.Limit}})
-		return nil, out, err
+		if err != nil {
+			return nil, listWorkspacesOutput{}, err
+		}
+		return nil, mapWorkspaces(out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_space", Description: "Get a read-only ApiMind space"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in idInput) (*mcpsdk.CallToolResult, contract.Space, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_workspace", Description: "Get a read-only ApiMind workspace by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in workspaceInput) (*mcpsdk.CallToolResult, workspaceOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.Space{}, err
+			return nil, workspaceOutput{}, err
 		}
-		out, err := mustService(contracts).GetSpace(ctx, rc, contract.GetSpaceInput{ID: in.ID})
-		return nil, out, err
+		space, err := resolveWorkspace(ctx, contracts, rc, in.Workspace)
+		if err != nil {
+			return nil, workspaceOutput{}, err
+		}
+		return nil, mapWorkspace(space), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_spaces", Description: "Search read-only ApiMind spaces"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listSpacesInput) (*mcpsdk.CallToolResult, contract.ListSpacesResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_projects", Description: "List ApiMind projects inside a workspace by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, listProjectsOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListSpacesResult{}, err
+			return nil, listProjectsOutput{}, err
 		}
-		out, err := mustService(contracts).SearchSpaces(ctx, rc, contract.SearchSpacesInput{Keyword: in.Keyword, Limit: in.Limit})
-		return nil, out, err
+		space, err := resolveWorkspace(ctx, contracts, rc, in.Workspace)
+		if err != nil {
+			return nil, listProjectsOutput{}, err
+		}
+		out, err := mustService(contracts).ListProjects(ctx, rc, contract.ListProjectsInput{SpaceID: space.ID, PageInput: contract.PageInput{Page: in.Page, Limit: in.Limit}})
+		if err != nil {
+			return nil, listProjectsOutput{}, err
+		}
+		projects := filterProjectsByKeyword(out.Items, in.Keyword)
+		return nil, mapProjects(space, projects), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_projects", Description: "List or search read-only ApiMind projects"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, contract.ListProjectsResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_project", Description: "Get a read-only ApiMind project by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, projectOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListProjectsResult{}, err
+			return nil, projectOutput{}, err
 		}
-		out, err := mustService(contracts).ListProjects(ctx, rc, contract.ListProjectsInput{SpaceID: in.SpaceID, Keyword: in.Keyword, PageInput: contract.PageInput{Limit: in.Limit}})
-		return nil, out, err
+		resolved, err := resolveProject(ctx, contracts, rc, in.Workspace, in.Project)
+		if err != nil {
+			return nil, projectOutput{}, err
+		}
+		return nil, mapProject(resolved.Workspace, resolved.Project), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_project", Description: "Get a read-only ApiMind project"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in idInput) (*mcpsdk.CallToolResult, contract.Project, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_cats", Description: "List ApiMind interface cats by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, listCatsOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.Project{}, err
+			return nil, listCatsOutput{}, err
 		}
-		out, err := mustService(contracts).GetProject(ctx, rc, contract.GetProjectInput{ID: in.ID})
-		return nil, out, err
+		resolved, err := resolveProject(ctx, contracts, rc, in.Workspace, in.Project)
+		if err != nil {
+			return nil, listCatsOutput{}, err
+		}
+		out, err := mustService(contracts).ListGroups(ctx, rc, contract.ListGroupsInput{ProjectID: resolved.Project.ID})
+		if err != nil {
+			return nil, listCatsOutput{}, err
+		}
+		return nil, mapCats(resolved, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_projects", Description: "Search read-only ApiMind projects"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, contract.ListProjectsResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_cat", Description: "Get an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in catInput) (*mcpsdk.CallToolResult, catOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListProjectsResult{}, err
+			return nil, catOutput{}, err
 		}
-		out, err := mustService(contracts).SearchProjects(ctx, rc, contract.SearchProjectsInput{Keyword: in.Keyword, Limit: in.Limit})
-		return nil, out, err
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_groups", Description: "List ApiMind interface groups in a project"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listGroupsInput) (*mcpsdk.CallToolResult, contract.ListGroupsResult, error) {
-		rc, err := requestContextFromToolRequest(req)
+		resolved, err := resolveCat(ctx, contracts, rc, in.Workspace, in.Project, in.Cat)
 		if err != nil {
-			return nil, contract.ListGroupsResult{}, err
+			return nil, catOutput{}, err
 		}
-		out, err := mustService(contracts).ListGroups(ctx, rc, contract.ListGroupsInput{ProjectID: in.ProjectID})
-		return nil, out, err
+		return nil, mapCat(resolved.resolvedProject, resolved.Cat), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_group", Description: "Get an ApiMind interface group"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in idInput) (*mcpsdk.CallToolResult, contract.Group, error) {
-		rc, err := requestContextFromToolRequest(req)
-		if err != nil {
-			return nil, contract.Group{}, err
-		}
-		out, err := mustService(contracts).GetGroup(ctx, rc, contract.GetGroupInput{ID: in.ID})
-		return nil, out, err
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "create_group", Description: "Create an ApiMind interface group"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in createGroupInput) (*mcpsdk.CallToolResult, contract.Group, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_cat", Description: "Create or update an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertCatInput) (*mcpsdk.CallToolResult, upsertCatOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput)
 		if err != nil {
-			return nil, contract.Group{}, err
+			return nil, upsertCatOutput{}, err
 		}
-		out, err := mustService(contracts).CreateGroup(ctx, rc, contract.CreateGroupInput{ProjectID: in.ProjectID, Name: in.Name, Desc: in.Desc}, meta)
-		return nil, out, err
+		project, err := resolveProject(ctx, contracts, rc, in.Workspace, in.Project)
+		if err != nil {
+			return nil, upsertCatOutput{}, err
+		}
+		out, err := mustService(contracts).UpsertGroup(ctx, rc, contract.UpsertGroupInput{ProjectID: project.Project.ID, Name: in.Cat, Desc: in.Desc}, meta)
+		if err != nil {
+			return nil, upsertCatOutput{}, err
+		}
+		return nil, upsertCatOutput{Action: out.Action, Cat: mapCat(project, out.Group)}, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_group", Description: "Update an ApiMind interface group"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateGroupInput) (*mcpsdk.CallToolResult, contract.Group, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_cat", Description: "Update an ApiMind interface cat by workspace, project, and current cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateCatInput) (*mcpsdk.CallToolResult, catOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput)
 		if err != nil {
-			return nil, contract.Group{}, err
+			return nil, catOutput{}, err
 		}
-		out, err := mustService(contracts).UpdateGroup(ctx, rc, contract.UpdateGroupInput{ID: in.ID, Name: in.Name, Desc: in.Desc}, meta)
-		return nil, out, err
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_group", Description: "Create or update an ApiMind interface group by id or project/name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertGroupInput) (*mcpsdk.CallToolResult, contract.UpsertGroupResult, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		resolved, err := resolveCat(ctx, contracts, rc, in.Workspace, in.Project, in.Cat)
 		if err != nil {
-			return nil, contract.UpsertGroupResult{}, err
+			return nil, catOutput{}, err
 		}
-		out, err := mustService(contracts).UpsertGroup(ctx, rc, contract.UpsertGroupInput{ID: in.ID, ProjectID: in.ProjectID, Name: in.Name, Desc: in.Desc}, meta)
-		return nil, out, err
+		name := in.NewCat
+		if strings.TrimSpace(name) == "" {
+			name = in.Cat
+		}
+		out, err := mustService(contracts).UpdateGroup(ctx, rc, contract.UpdateGroupInput{ID: resolved.Cat.ID, Name: name, Desc: in.Desc}, meta)
+		if err != nil {
+			return nil, catOutput{}, err
+		}
+		return nil, mapCat(resolved.resolvedProject, out), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_interfaces", Description: "List ApiMind interfaces by project or group"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listInterfacesInput) (*mcpsdk.CallToolResult, contract.ListInterfacesResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_interfaces", Description: "List ApiMind interfaces by workspace, project, and optional cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListInterfacesResult{}, err
+			return nil, listInterfacesOutput{}, err
 		}
-		out, err := mustService(contracts).ListInterfaces(ctx, rc, contract.ListInterfacesInput{ProjectID: in.ProjectID, GroupID: in.GroupID, PageInput: contract.PageInput{Page: in.Page, Limit: in.Limit}})
-		return nil, out, err
+		project, catID, err := resolveProjectAndOptionalCat(ctx, contracts, rc, in.Workspace, in.Project, in.Cat)
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		out, err := mustService(contracts).ListInterfaces(ctx, rc, contract.ListInterfacesInput{ProjectID: project.Project.ID, GroupID: catID, PageInput: contract.PageInput{Page: in.Page, Limit: in.Limit}})
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		catNames, err := catNameMap(ctx, contracts, rc, project)
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_interface", Description: "Get an ApiMind interface detail"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in idInput) (*mcpsdk.CallToolResult, contract.InterfaceDetail, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_interfaces", Description: "Search ApiMind interfaces by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in searchInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.InterfaceDetail{}, err
+			return nil, listInterfacesOutput{}, err
 		}
-		out, err := mustService(contracts).GetInterface(ctx, rc, contract.GetInterfaceInput{ID: in.ID})
-		return nil, out, err
+		project, err := resolveProject(ctx, contracts, rc, in.Workspace, in.Project)
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		out, err := mustService(contracts).SearchInterfaces(ctx, rc, contract.SearchInterfacesInput{ProjectID: project.Project.ID, Keyword: in.Keyword, Limit: in.Limit})
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		catNames, err := catNameMap(ctx, contracts, rc, project)
+		if err != nil {
+			return nil, listInterfacesOutput{}, err
+		}
+		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_interfaces", Description: "Search ApiMind interfaces inside one project"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in searchInterfacesInput) (*mcpsdk.CallToolResult, contract.ListInterfacesResult, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_interface", Description: "Get an ApiMind interface by workspace, project, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in interfaceRefInput) (*mcpsdk.CallToolResult, interfaceDetailOutput, error) {
 		rc, err := requestContextFromToolRequest(req)
 		if err != nil {
-			return nil, contract.ListInterfacesResult{}, err
+			return nil, interfaceDetailOutput{}, err
 		}
-		out, err := mustService(contracts).SearchInterfaces(ctx, rc, contract.SearchInterfacesInput{ProjectID: in.ProjectID, Keyword: in.Keyword, Limit: in.Limit})
-		return nil, out, err
+		project, detail, err := resolveInterface(ctx, contracts, rc, in.Workspace, in.Project, in.Method, in.Path)
+		if err != nil {
+			return nil, interfaceDetailOutput{}, err
+		}
+		catNames, err := catNameMap(ctx, contracts, rc, project)
+		if err != nil {
+			return nil, interfaceDetailOutput{}, err
+		}
+		return nil, mapInterfaceDetail(project, catNames, detail), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "create_interface", Description: "Create an ApiMind interface contract"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in createInterfaceInput) (*mcpsdk.CallToolResult, contract.InterfaceDetail, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interface", Description: "Create or update an ApiMind interface by workspace, project, cat, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfaceInput) (*mcpsdk.CallToolResult, upsertInterfaceOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput)
 		if err != nil {
-			return nil, contract.InterfaceDetail{}, err
+			return nil, upsertInterfaceOutput{}, err
 		}
-		out, err := mustService(contracts).CreateInterface(ctx, rc, toCreateInterfaceInput(in), meta)
-		return nil, out, err
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_interface", Description: "Update an ApiMind interface contract"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateInterfaceInput) (*mcpsdk.CallToolResult, contract.InterfaceDetail, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		cat, err := resolveCat(ctx, contracts, rc, in.Workspace, in.Project, in.Cat)
 		if err != nil {
-			return nil, contract.InterfaceDetail{}, err
+			return nil, upsertInterfaceOutput{}, err
 		}
-		input := toUpdateInterfaceInput(in.createInterfaceInput)
-		input.ID = in.ID
-		out, err := mustService(contracts).UpdateInterface(ctx, rc, input, meta)
-		return nil, out, err
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interface", Description: "Create or update an ApiMind interface by id or project/path/method"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfaceInput) (*mcpsdk.CallToolResult, contract.UpsertInterfaceResult, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		out, err := mustService(contracts).UpsertInterface(ctx, rc, contract.UpsertInterfaceInput{
+			CreateInterfaceInput: toCreateInterfaceInput(in, cat.Project.ID, cat.Cat.ID),
+		}, meta)
 		if err != nil {
-			return nil, contract.UpsertInterfaceResult{}, err
+			return nil, upsertInterfaceOutput{}, err
 		}
-		out, err := mustService(contracts).UpsertInterface(ctx, rc, contract.UpsertInterfaceInput{ID: in.ID, CreateInterfaceInput: toCreateInterfaceInput(in.createInterfaceInput)}, meta)
-		return nil, out, err
+		catNames, err := catNameMap(ctx, contracts, rc, cat.resolvedProject)
+		if err != nil {
+			return nil, upsertInterfaceOutput{}, err
+		}
+		return nil, upsertInterfaceOutput{Action: out.Action, Interface: mapInterfaceDetail(cat.resolvedProject, catNames, out.Interface)}, nil
 	})
 }
 
@@ -266,10 +400,233 @@ func mustService(svc *contract.Service) *contract.Service {
 	return svc
 }
 
-func toCreateInterfaceInput(in createInterfaceInput) contract.CreateInterfaceInput {
+func resolveWorkspace(ctx context.Context, svc *contract.Service, rc contract.RequestContext, name string) (contract.Space, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return contract.Space{}, contract.InvalidArgument("workspace is required")
+	}
+	out, err := mustService(svc).ListSpaces(ctx, rc, contract.ListSpacesInput{Keyword: name, PageInput: contract.PageInput{Limit: 100}})
+	if err != nil {
+		return contract.Space{}, err
+	}
+	var matches []contract.Space
+	for _, item := range out.Items {
+		if item.Name == name {
+			matches = append(matches, item)
+		}
+	}
+	if len(matches) == 0 {
+		return contract.Space{}, contract.NotFound("workspace not found: " + name)
+	}
+	if len(matches) > 1 {
+		return contract.Space{}, contract.InvalidArgument("workspace name is ambiguous: " + name)
+	}
+	return matches[0], nil
+}
+
+func resolveProject(ctx context.Context, svc *contract.Service, rc contract.RequestContext, workspaceName, projectName string) (resolvedProject, error) {
+	projectName = strings.TrimSpace(projectName)
+	if projectName == "" {
+		return resolvedProject{}, contract.InvalidArgument("project is required")
+	}
+	workspace, err := resolveWorkspace(ctx, svc, rc, workspaceName)
+	if err != nil {
+		return resolvedProject{}, err
+	}
+	out, err := mustService(svc).ListProjects(ctx, rc, contract.ListProjectsInput{SpaceID: workspace.ID, PageInput: contract.PageInput{Limit: 100}})
+	if err != nil {
+		return resolvedProject{}, err
+	}
+	var matches []contract.Project
+	for _, item := range out.Items {
+		if item.SpaceID == workspace.ID && item.Name == projectName {
+			matches = append(matches, item)
+		}
+	}
+	if len(matches) == 0 {
+		return resolvedProject{}, contract.NotFound("project not found in workspace " + workspaceName + ": " + projectName)
+	}
+	if len(matches) > 1 {
+		return resolvedProject{}, contract.InvalidArgument("project name is ambiguous in workspace " + workspaceName + ": " + projectName)
+	}
+	return resolvedProject{Workspace: workspace, Project: matches[0]}, nil
+}
+
+func resolveCat(ctx context.Context, svc *contract.Service, rc contract.RequestContext, workspaceName, projectName, catName string) (resolvedCat, error) {
+	catName = strings.TrimSpace(catName)
+	if catName == "" {
+		return resolvedCat{}, contract.InvalidArgument("cat is required")
+	}
+	project, err := resolveProject(ctx, svc, rc, workspaceName, projectName)
+	if err != nil {
+		return resolvedCat{}, err
+	}
+	out, err := mustService(svc).ListGroups(ctx, rc, contract.ListGroupsInput{ProjectID: project.Project.ID})
+	if err != nil {
+		return resolvedCat{}, err
+	}
+	var matches []contract.Group
+	for _, item := range out.Items {
+		if item.Name == catName {
+			matches = append(matches, item)
+		}
+	}
+	if len(matches) == 0 {
+		return resolvedCat{}, contract.NotFound("cat not found in project " + projectName + ": " + catName)
+	}
+	if len(matches) > 1 {
+		return resolvedCat{}, contract.InvalidArgument("cat name is ambiguous in project " + projectName + ": " + catName)
+	}
+	return resolvedCat{resolvedProject: project, Cat: matches[0]}, nil
+}
+
+func resolveProjectAndOptionalCat(ctx context.Context, svc *contract.Service, rc contract.RequestContext, workspaceName, projectName, catName string) (resolvedProject, int64, error) {
+	if strings.TrimSpace(catName) == "" {
+		project, err := resolveProject(ctx, svc, rc, workspaceName, projectName)
+		return project, 0, err
+	}
+	cat, err := resolveCat(ctx, svc, rc, workspaceName, projectName, catName)
+	if err != nil {
+		return resolvedProject{}, 0, err
+	}
+	return cat.resolvedProject, cat.Cat.ID, nil
+}
+
+func resolveInterface(ctx context.Context, svc *contract.Service, rc contract.RequestContext, workspaceName, projectName, method, path string) (resolvedProject, contract.InterfaceDetail, error) {
+	project, err := resolveProject(ctx, svc, rc, workspaceName, projectName)
+	if err != nil {
+		return resolvedProject{}, contract.InterfaceDetail{}, err
+	}
+	method = strings.ToUpper(strings.TrimSpace(method))
+	path = strings.TrimSpace(path)
+	if method == "" || path == "" {
+		return resolvedProject{}, contract.InterfaceDetail{}, contract.InvalidArgument("method and path are required")
+	}
+	out, err := mustService(svc).SearchInterfaces(ctx, rc, contract.SearchInterfacesInput{ProjectID: project.Project.ID, Keyword: path, Limit: 100})
+	if err != nil {
+		return resolvedProject{}, contract.InterfaceDetail{}, err
+	}
+	var matches []contract.Interface
+	for _, item := range out.Items {
+		if item.Path == path && strings.ToUpper(item.Method) == method {
+			matches = append(matches, item)
+		}
+	}
+	if len(matches) == 0 {
+		return resolvedProject{}, contract.InterfaceDetail{}, contract.NotFound("interface not found: " + method + " " + path)
+	}
+	if len(matches) > 1 {
+		return resolvedProject{}, contract.InterfaceDetail{}, contract.InvalidArgument("interface is ambiguous: " + method + " " + path)
+	}
+	detail, err := mustService(svc).GetInterface(ctx, rc, contract.GetInterfaceInput{ID: matches[0].ID})
+	return project, detail, err
+}
+
+func catNameMap(ctx context.Context, svc *contract.Service, rc contract.RequestContext, project resolvedProject) (map[int64]string, error) {
+	out, err := mustService(svc).ListGroups(ctx, rc, contract.ListGroupsInput{ProjectID: project.Project.ID})
+	if err != nil {
+		return nil, err
+	}
+	names := make(map[int64]string, len(out.Items))
+	for _, item := range out.Items {
+		names[item.ID] = item.Name
+	}
+	return names, nil
+}
+
+func filterProjectsByKeyword(items []contract.Project, keyword string) []contract.Project {
+	keyword = strings.TrimSpace(keyword)
+	if keyword == "" {
+		return items
+	}
+	out := make([]contract.Project, 0, len(items))
+	for _, item := range items {
+		if strings.Contains(item.Name, keyword) {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+func mapWorkspaces(items []contract.Space) listWorkspacesOutput {
+	out := make([]workspaceOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapWorkspace(item))
+	}
+	return listWorkspacesOutput{Items: out}
+}
+
+func mapWorkspace(item contract.Space) workspaceOutput {
+	return workspaceOutput{Workspace: item.Name, Description: item.Description, UpdatedAt: item.UpdatedAt}
+}
+
+func mapProjects(workspace contract.Space, items []contract.Project) listProjectsOutput {
+	out := make([]projectOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapProject(workspace, item))
+	}
+	return listProjectsOutput{Items: out}
+}
+
+func mapProject(workspace contract.Space, item contract.Project) projectOutput {
+	return projectOutput{Workspace: workspace.Name, Project: item.Name, BasePath: item.BasePath, Desc: item.Desc, UpdatedAt: item.UpdatedAt}
+}
+
+func mapCats(project resolvedProject, items []contract.Group) listCatsOutput {
+	out := make([]catOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapCat(project, item))
+	}
+	return listCatsOutput{Items: out}
+}
+
+func mapCat(project resolvedProject, item contract.Group) catOutput {
+	return catOutput{Workspace: project.Workspace.Name, Project: project.Project.Name, Cat: item.Name, Desc: item.Desc, UpdatedAt: item.UpdatedAt}
+}
+
+func mapInterfaces(project resolvedProject, catNames map[int64]string, items []contract.Interface) listInterfacesOutput {
+	out := make([]interfaceOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapInterface(project, catNames, item))
+	}
+	return listInterfacesOutput{Items: out}
+}
+
+func mapInterface(project resolvedProject, catNames map[int64]string, item contract.Interface) interfaceOutput {
+	return interfaceOutput{
+		Workspace: project.Workspace.Name,
+		Project:   project.Project.Name,
+		Cat:       catNames[item.GroupID],
+		Title:     item.Title,
+		Path:      item.Path,
+		Method:    item.Method,
+		Status:    item.Status,
+		UpdatedAt: item.UpdatedAt,
+	}
+}
+
+func mapInterfaceDetail(project resolvedProject, catNames map[int64]string, item contract.InterfaceDetail) interfaceDetailOutput {
+	return interfaceDetailOutput{
+		interfaceOutput:     mapInterface(project, catNames, item.Interface),
+		Desc:                item.Desc,
+		Markdown:            item.Markdown,
+		ReqQuery:            item.ReqQuery,
+		ReqHeaders:          item.ReqHeaders,
+		ReqParams:           item.ReqParams,
+		ReqBodyType:         item.ReqBodyType,
+		ReqBodyIsJSONSchema: item.ReqBodyIsJSONSchema,
+		ReqBodyForm:         item.ReqBodyForm,
+		ReqBodyOther:        item.ReqBodyOther,
+		ResBodyType:         item.ResBodyType,
+		ResBody:             item.ResBody,
+		ResBodyIsJSONSchema: item.ResBodyIsJSONSchema,
+	}
+}
+
+func toCreateInterfaceInput(in upsertInterfaceInput, projectID, catID int64) contract.CreateInterfaceInput {
 	return contract.CreateInterfaceInput{
-		ProjectID:           in.ProjectID,
-		GroupID:             in.GroupID,
+		ProjectID:           projectID,
+		GroupID:             catID,
 		Title:               in.Title,
 		Path:                in.Path,
 		Method:              in.Method,
@@ -287,33 +644,6 @@ func toCreateInterfaceInput(in createInterfaceInput) contract.CreateInterfaceInp
 		ResBody:             in.ResBody,
 		ResBodyIsJSONSchema: in.ResBodyIsJSONSchema,
 		APIOpened:           in.APIOpened,
-		Tag:                 in.Tag,
-	}
-}
-
-func toUpdateInterfaceInput(in createInterfaceInput) contract.UpdateInterfaceInput {
-	reqJSON := in.ReqBodyIsJSONSchema
-	resJSON := in.ResBodyIsJSONSchema
-	apiOpened := in.APIOpened
-	return contract.UpdateInterfaceInput{
-		GroupID:             in.GroupID,
-		Title:               in.Title,
-		Path:                in.Path,
-		Method:              in.Method,
-		Desc:                in.Desc,
-		Markdown:            in.Markdown,
-		Status:              in.Status,
-		ReqQuery:            in.ReqQuery,
-		ReqHeaders:          in.ReqHeaders,
-		ReqParams:           in.ReqParams,
-		ReqBodyType:         in.ReqBodyType,
-		ReqBodyForm:         in.ReqBodyForm,
-		ReqBodyOther:        in.ReqBodyOther,
-		ReqBodyIsJSONSchema: &reqJSON,
-		ResBodyType:         in.ResBodyType,
-		ResBody:             in.ResBody,
-		ResBodyIsJSONSchema: &resJSON,
-		APIOpened:           &apiOpened,
 		Tag:                 in.Tag,
 	}
 }
