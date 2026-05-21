@@ -32,8 +32,8 @@ func TestTokenVerifierBuildsContractRequestContext(t *testing.T) {
 	if rc.Actor.Source != contract.SourceCodex {
 		t.Fatalf("unexpected source: %s", rc.Actor.Source)
 	}
-	if err := rc.Scope.RequireProject(101); err != nil {
-		t.Fatalf("expected project in scope: %v", err)
+	if len(rc.Scope.ProjectIDs) != 0 || len(rc.Scope.SpaceIDs) != 0 {
+		t.Fatalf("MCP token should authenticate access, not restrict data scope: %+v", rc.Scope)
 	}
 }
 

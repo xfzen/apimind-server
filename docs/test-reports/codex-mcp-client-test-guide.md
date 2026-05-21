@@ -78,22 +78,20 @@ db.contract_token.updateOne(
     actor_uid:NumberLong(11),
     actor_name:"codex",
     source:"codex",
-    project_ids:[NumberLong(11)],
-    space_ids:[NumberLong(11)],
     enabled:true,
     created_at:NumberLong(1770000000),
     updated_at:NumberLong(1770000000)
   }},
   {upsert:true}
 );
-printjson(db.contract_token.findOne({_id:NumberLong(900001)}, {_id:1,name:1,source:1,project_ids:1,space_ids:1,enabled:1}))
+printjson(db.contract_token.findOne({_id:NumberLong(900001)}, {_id:1,name:1,source:1,enabled:1}))
 '
 ```
 
 Production rules:
 
 - Use a high-entropy token, not the smoke token above.
-- Scope each token to explicit `project_ids`.
+- MCP tokens authenticate ApiMind MCP access only. They do not restrict data visibility; target data is selected by workspace/project names.
 - Use `source:"codex"` for Codex and `source:"claude"` for Claude.
 - Disable tokens by setting `enabled:false`; do not delete documents for auditability.
 
@@ -277,7 +275,7 @@ connection refused
 - `~/.codex/config.toml` only has `enabled` and `url`: add `bearer_token_env_var = "APIMIND_MCP_TOKEN"` or configure the bearer token env var in the App UI.
 - Codex App cannot save the MCP server form: use the CLI fallback in section 3; Codex App and CLI share `~/.codex/config.toml`.
 - Codex reports unauthorized: confirm `APIMIND_MCP_TOKEN` is visible to the Codex process and that `contract_token.token_hash` matches the raw token.
-- Reads return empty lists: confirm `project_ids` and `space_ids` in `contract_token` match real ApiMind data.
+- Reads return empty lists: confirm the requested workspace/project names match real ApiMind data and the MCP server is connected to the expected backend.
 - Writes fail with `change_reason is required` or `change_summary is required`: all write tools must include both fields.
 - Codex cannot connect: confirm ApiMind is running, `MCP.Enabled=true`, the path is `/mcp`, and the port in Codex config matches the running server.
 - If using Codex Desktop, restart the app after changing MCP config or environment variables.

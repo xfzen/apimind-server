@@ -23,8 +23,11 @@ type Actor struct {
 }
 
 type Scope struct {
-	ProjectIDs         map[int64]struct{}
-	SpaceIDs           map[int64]struct{}
+	// Deprecated: MCP tokens authenticate ApiMind access only; data targets are resolved from workspace/project names.
+	ProjectIDs map[int64]struct{}
+	// Deprecated: MCP tokens authenticate ApiMind access only; data targets are resolved from workspace/project names.
+	SpaceIDs map[int64]struct{}
+	// Deprecated: project authorization is no longer scoped by token data fields.
 	TrustedAllProjects bool
 }
 

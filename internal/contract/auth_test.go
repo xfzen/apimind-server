@@ -6,13 +6,13 @@ import (
 	"apimind/internal/domain"
 )
 
-func TestScopeAllowsProject(t *testing.T) {
-	scope := Scope{ProjectIDs: map[int64]struct{}{1001: {}}}
+func TestScopeRequireProjectOnlyValidatesProjectID(t *testing.T) {
+	scope := Scope{}
 	if err := scope.RequireProject(1001); err != nil {
 		t.Fatalf("allowed project rejected: %v", err)
 	}
-	if err := scope.RequireProject(2002); !IsPermissionDenied(err) {
-		t.Fatalf("expected permission denied, got %v", err)
+	if err := scope.RequireProject(0); err == nil {
+		t.Fatalf("expected invalid project id error")
 	}
 }
 
@@ -50,17 +50,13 @@ func TestTokenRequestContext(t *testing.T) {
 	if rc.Scope.TrustedAllProjects {
 		t.Fatalf("token context must not use trusted all projects")
 	}
-	if err := rc.Scope.RequireProject(1001); err != nil {
-		t.Fatalf("token project scope rejected: %v", err)
-	}
-	if _, ok := rc.Scope.SpaceIDs[9]; !ok {
-		t.Fatalf("space scope not preserved: %+v", rc.Scope.SpaceIDs)
+	if len(rc.Scope.ProjectIDs) != 0 || len(rc.Scope.SpaceIDs) != 0 {
+		t.Fatalf("token data scope should not restrict ApiMind data: %+v", rc.Scope)
 	}
 }
 
-func TestTokenRequestContextRejectsEmptyScope(t *testing.T) {
-	_, err := TokenRequestContext(domain.ContractToken{ActorName: "codex", Source: "codex"})
-	if !IsPermissionDenied(err) {
-		t.Fatalf("expected permission denied, got %v", err)
+func TestTokenRequestContextAllowsTokenWithoutDataScope(t *testing.T) {
+	if _, err := TokenRequestContext(domain.ContractToken{ActorName: "codex", Source: "codex"}); err != nil {
+		t.Fatalf("token without project scope should be accepted: %v", err)
 	}
 }

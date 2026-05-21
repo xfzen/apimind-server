@@ -43,12 +43,15 @@ func TestServiceListProjectsIgnoresTokenProjectScopeForDiscovery(t *testing.T) {
 	}
 }
 
-func TestServiceSearchInterfacesEnforcesProjectScope(t *testing.T) {
+func TestServiceSearchInterfacesDoesNotUseTokenProjectScope(t *testing.T) {
 	svc, _ := newServiceWithObservableFakes()
 	rc := RequestContext{Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
-	_, err := svc.SearchInterfaces(context.Background(), rc, SearchInterfacesInput{ProjectID: 202, Keyword: "order"})
-	if !IsPermissionDenied(err) {
-		t.Fatalf("expected permission denied, got %v", err)
+	got, err := svc.SearchInterfaces(context.Background(), rc, SearchInterfacesInput{ProjectID: 202, Keyword: "billing"})
+	if err != nil {
+		t.Fatalf("project content read should not be limited by token project scope: %v", err)
+	}
+	if len(got.Items) != 1 || got.Items[0].ProjectID != 202 {
+		t.Fatalf("unexpected interfaces: %+v", got.Items)
 	}
 }
 
@@ -124,8 +127,10 @@ func newServiceWithObservableFakes() (*Service, *observableStores) {
 			{ID: 202, GroupID: 1, Name: "billing"},
 		}},
 		Categories: &fakeCategoryStore{Items: []domain.InterfaceCategory{{ID: 11, ProjectID: 101, Name: "Default"}}},
-		Interfaces: &fakeInterfaceStore{Updated: map[int64]bson.M{}},
-		Logs:       &fakeLogStore{},
+		Interfaces: &fakeInterfaceStore{Items: []domain.Interface{
+			{ID: 44, ProjectID: 202, CatID: 22, Path: "/billing", Method: "GET", Title: "billing"},
+		}, Updated: map[int64]bson.M{}},
+		Logs: &fakeLogStore{},
 	}
 	return NewService(Deps{
 		Groups:     stores.Groups,
