@@ -42,19 +42,20 @@ func TestHandlerExposesContractTools(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]struct{}{
-		"ping":              {},
-		"list_workspaces":   {},
-		"get_workspace":     {},
-		"list_projects":     {},
-		"get_project":       {},
-		"list_cats":         {},
-		"get_cat":           {},
-		"upsert_cat":        {},
-		"update_cat":        {},
-		"list_interfaces":   {},
-		"get_interface":     {},
-		"search_interfaces": {},
-		"upsert_interface":  {},
+		"ping":                    {},
+		"list_workspaces":         {},
+		"get_workspace":           {},
+		"list_projects":           {},
+		"get_project":             {},
+		"list_cats":               {},
+		"get_cat":                 {},
+		"upsert_cat":              {},
+		"update_cat":              {},
+		"list_interfaces":         {},
+		"get_interface":           {},
+		"search_interfaces":       {},
+		"upsert_interface":        {},
+		"upsert_interfaces_batch": {},
 	}
 	for _, tool := range got.Tools {
 		delete(want, tool.Name)
@@ -133,6 +134,48 @@ func TestHandlerExposesNameOnlyToolSchemas(t *testing.T) {
 				t.Fatalf("%s schema exposes id field %s: %s", tool.Name, forbidden, schema)
 			}
 		}
+	}
+}
+
+func TestHandlerExposesStructuredSchemaFields(t *testing.T) {
+	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil))
+	defer httpServer.Close()
+
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
+	session, err := client.Connect(context.Background(), &mcpsdk.StreamableClientTransport{Endpoint: httpServer.URL}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	got, err := session.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var upsertSchema string
+	var batchSchema string
+	for _, tool := range got.Tools {
+		data, err := json.Marshal(tool.InputSchema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch tool.Name {
+		case "upsert_interface":
+			upsertSchema = string(data)
+		case "upsert_interfaces_batch":
+			batchSchema = string(data)
+		}
+	}
+	for _, field := range []string{"request_schema", "response_schema", "request_example", "response_example", "description"} {
+		if !strings.Contains(upsertSchema, field) {
+			t.Fatalf("upsert_interface missing structured field %s: %s", field, upsertSchema)
+		}
+		if !strings.Contains(batchSchema, field) {
+			t.Fatalf("upsert_interfaces_batch missing structured field %s: %s", field, batchSchema)
+		}
+	}
+	if !strings.Contains(batchSchema, "interfaces") {
+		t.Fatalf("batch schema missing interfaces array: %s", batchSchema)
 	}
 }
 
