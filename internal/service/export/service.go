@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"html"
+	"strconv"
 	"strings"
 
 	"apimind/internal/domain"
@@ -528,8 +529,13 @@ func exportHTML(project domain.Project, cats []map[string]any, wiki *domain.Wiki
 	var b strings.Builder
 	b.WriteString(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>`)
 	b.WriteString(html.EscapeString(project.Name))
-	b.WriteString(`</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#333;margin:0;background:#f5f7fb}.m-header{height:56px;line-height:56px;background:#32363a;color:#fff;padding:0 32px;font-size:20px}.g-doc{max-width:1080px;margin:24px auto;background:#fff;padding:32px;box-shadow:0 1px 4px rgba(0,0,0,.08)}h1,h2,h3{font-weight:500}h1{font-size:30px}h2{border-bottom:1px solid #eee;padding-bottom:12px;margin-top:36px}h3{margin-top:28px}table{border-collapse:collapse;width:100%;margin:12px 0 22px}th,td{border:1px solid #e9e9e9;padding:10px 12px;text-align:left;vertical-align:top}th{background:#fafafa}pre{background:#f6f8fa;border:1px solid #e9e9e9;border-radius:4px;padding:12px;overflow:auto}code{font-family:Menlo,Consolas,monospace}.muted{color:#777}.kv{margin:8px 0}</style></head><body>`)
-	b.WriteString(`<div class="m-header">YAPI 接口文档</div><main class="g-doc">`)
+	b.WriteString(`</title>`)
+	writeHTMLStyle(&b)
+	b.WriteString(`</head><body>`)
+	b.WriteString(`<div class="m-header"><a href="#"><h1 class="title">YAPI 接口文档</h1></a><div class="nav"><a href="https://hellosean1025.github.io/yapi/">YApi</a></div></div>`)
+	b.WriteString(`<div class="g-doc">`)
+	writeHTMLNav(&b, cats)
+	b.WriteString(`<main id="right" class="content-right">`)
 	b.WriteString(`<h1 class="curproject-name">`)
 	b.WriteString(html.EscapeString(project.Name))
 	b.WriteString(`</h1>`)
@@ -543,29 +549,79 @@ func exportHTML(project domain.Project, cats []map[string]any, wiki *domain.Wiki
 		b.WriteString(html.EscapeString(wiki.Desc))
 		b.WriteString(`</p></section>`)
 	}
-	for _, cat := range cats {
-		b.WriteString(`<section><h2>`)
+	for catIndex, cat := range cats {
+		b.WriteString(`<section><h1 id="`)
+		b.WriteString(anchorID("cat", catIndex))
+		b.WriteString(`">`)
 		b.WriteString(html.EscapeString(toString(cat["name"])))
-		b.WriteString(`</h2>`)
+		b.WriteString(`</h1>`)
 		if desc := toString(cat["desc"]); desc != "" {
 			b.WriteString(`<p class="muted">`)
 			b.WriteString(html.EscapeString(desc))
 			b.WriteString(`</p>`)
 		}
 		list, _ := cat["list"].([]map[string]any)
-		for _, api := range list {
-			writeHTMLInterface(&b, project, api)
+		for apiIndex, api := range list {
+			writeHTMLInterface(&b, project, api, anchorID("api", catIndex, apiIndex))
 		}
 		b.WriteString(`</section>`)
 	}
-	b.WriteString(`</main></body></html>`)
+	b.WriteString(`<footer class="m-footer"><p>Build by <a href="https://ymfe.org/">YMFE</a>.</p></footer>`)
+	b.WriteString(`</main></div>`)
+	writeHTMLScript(&b)
+	b.WriteString(`</body></html>`)
 	return b.String()
 }
 
-func writeHTMLInterface(b *strings.Builder, project domain.Project, api map[string]any) {
-	b.WriteString(`<article><h3>`)
+func writeHTMLStyle(b *strings.Builder) {
+	b.WriteString(`<style>html,body,h1,h2,h3,h4,h5,h6,p,blockquote{margin:0;padding:0;font-weight:normal;-webkit-font-smoothing:antialiased}*{box-sizing:border-box;-webkit-print-color-adjust:exact}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",SimSun,sans-serif;font-size:13px;line-height:25px;color:#393838;position:relative;background:#fff}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(0,0,0,.1)}::-webkit-scrollbar-thumb{border-radius:4px;background:rgba(0,0,0,.2)}a,a:link,a:visited{color:#34495e;text-decoration:none}a:hover,a:focus{color:#59d69d;text-decoration:none}p{padding-left:10px;margin-bottom:9px}h1,h2,h3,h4,h5,h6{color:#404040;line-height:36px}h1{color:#2c3e50;font-weight:600;margin-bottom:16px;font-size:32px;padding-bottom:16px;border-bottom:1px solid #ddd;line-height:50px}h2{font-size:28px;padding-top:10px;padding-bottom:10px}h3{clear:both;font-weight:400;margin-top:20px;margin-bottom:20px;border-left:3px solid #59d69d;padding-left:8px;font-size:18px}table{margin:10px 0 15px 0;border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid #ddd;padding:3px 10px;text-align:left;vertical-align:top;min-width:80px}th{padding:5px 10px;background:#fafafa;white-space:nowrap}code,pre{font-family:Monaco,Andale Mono,Courier New,monospace}code{background-color:#fee9cc;color:rgba(0,0,0,.75);padding:1px 3px;font-size:12px;border-radius:3px}pre{display:block;padding:14px;margin:0 0 18px;line-height:16px;font-size:11px;border:1px solid #d9d9d9;white-space:pre-wrap;word-wrap:break-word;background:#f6f6f6}pre code{background-color:#f6f6f6;color:#737373;font-size:11px;padding:0}.m-header{background:#32363a;height:56px;line-height:56px;padding-left:60px;display:flex;align-items:center;position:fixed;z-index:9;top:0;left:0;right:0}.m-header .title{font-size:22px;color:#fff;font-weight:normal;margin:0 0 0 16px;padding:0;line-height:56px;border:none}.m-header .nav{color:#fff;font-size:16px;position:absolute;right:32px;top:0}.m-header .nav a{color:#fff;margin-left:16px;padding:8px;transition:color .2s}.m-header .nav a:hover{color:#59d69d}.g-doc{margin-top:56px;padding-top:24px;display:flex}.table-of-contents{position:fixed;top:61px;left:0;bottom:0;overflow-x:hidden;overflow-y:auto;width:260px;padding:0 0 24px 0;background:#fff;border-right:1px solid #eee}.table-of-contents ul{overflow:auto;margin:0;height:100%;padding:0;box-sizing:border-box;list-style-type:none}.table-of-contents ul li{padding-left:20px}.table-of-contents a{padding:2px 10px 2px 0;display:block;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid transparent}.table-of-contents a.active{background:#e8f7f0;color:#13aa70;border-left-color:#59d69d;font-weight:500}.table-of-contents>ul>li>a{font-size:20px;margin-bottom:16px;margin-top:16px}.table-of-contents ul ul li{padding-left:32px}.table-of-contents ul ul a{color:#5d6d7e}.table-of-contents ul ul a.active{color:#13aa70}.content-right{max-width:860px;margin-left:290px;padding-left:70px;padding-right:40px;flex-grow:1}.content-right h1:target,.content-right h2:target,.content-right h3:target{scroll-margin-top:76px}.curproject-name{font-size:42px}.m-footer{border-top:1px solid #ddd;padding-top:16px;padding-bottom:16px}.muted{color:#777}.kv{margin:8px 0}.kv p{display:inline;padding-left:0}@media(max-width:900px){.m-header{padding-left:16px}.m-header .title{margin-left:0}.m-header .nav{display:none}.g-doc{display:block;padding:16px}.table-of-contents{position:static;width:auto;max-height:260px;border:1px solid #eee;margin-bottom:24px}.content-right{max-width:none;margin-left:0;padding:0}table{font-size:12px}.curproject-name{font-size:32px}}@media print{.m-header,.table-of-contents{display:none}.g-doc{display:block;margin-top:0;padding-top:0}.content-right{max-width:none;margin-left:0;padding:0}body,code,pre code,h1,h2,h3,h4,h5,h6{color:#000}table,pre{page-break-inside:avoid}}</style>`)
+}
+
+func writeHTMLScript(b *strings.Builder) {
+	b.WriteString(`<script>(function(){var links=[].slice.call(document.querySelectorAll(".table-of-contents a"));var headings=[].slice.call(document.querySelectorAll(".content-right h1[id],.content-right h2[id]"));function setActive(hash){if(!hash)return;links.forEach(function(link){link.classList.toggle("active",link.getAttribute("href")===hash)});var active=document.querySelector(".table-of-contents a.active");if(active&&active.scrollIntoView){active.scrollIntoView({block:"nearest"})}}links.forEach(function(link){link.addEventListener("click",function(){setActive(link.getAttribute("href"))})});window.addEventListener("hashchange",function(){setActive(window.location.hash)});var ticking=false;function syncActive(){var current="";for(var i=0;i<headings.length;i++){if(headings[i].getBoundingClientRect().top<=90){current="#"+headings[i].id}else{break}}if(!current&&headings.length){current="#"+headings[0].id}setActive(current);ticking=false}window.addEventListener("scroll",function(){if(!ticking){window.requestAnimationFrame(syncActive);ticking=true}},{passive:true});if(window.location.hash){setActive(window.location.hash)}else{syncActive()}})();</script>`)
+}
+
+func writeHTMLNav(b *strings.Builder, cats []map[string]any) {
+	b.WriteString(`<nav class="table-of-contents"><ul>`)
+	for catIndex, cat := range cats {
+		b.WriteString(`<li><a href="#`)
+		b.WriteString(anchorID("cat", catIndex))
+		b.WriteString(`">`)
+		b.WriteString(html.EscapeString(toString(cat["name"])))
+		b.WriteString(`</a>`)
+		list, _ := cat["list"].([]map[string]any)
+		if len(list) > 0 {
+			b.WriteString(`<ul>`)
+			for apiIndex, api := range list {
+				b.WriteString(`<li><a href="#`)
+				b.WriteString(anchorID("api", catIndex, apiIndex))
+				b.WriteString(`">`)
+				b.WriteString(html.EscapeString(toString(api["title"])))
+				b.WriteString(`</a></li>`)
+			}
+			b.WriteString(`</ul>`)
+		}
+		b.WriteString(`</li>`)
+	}
+	b.WriteString(`</ul></nav>`)
+}
+
+func anchorID(prefix string, indexes ...int) string {
+	var b strings.Builder
+	b.WriteString(prefix)
+	for _, index := range indexes {
+		b.WriteString("-")
+		b.WriteString(strconv.Itoa(index))
+	}
+	return b.String()
+}
+
+func writeHTMLInterface(b *strings.Builder, project domain.Project, api map[string]any, id string) {
+	b.WriteString(`<article><h2 id="`)
+	b.WriteString(html.EscapeString(id))
+	b.WriteString(`">`)
 	b.WriteString(html.EscapeString(toString(api["title"])))
-	b.WriteString(`</h3>`)
+	b.WriteString(`</h2>`)
 	b.WriteString(`<div class="kv"><strong>Path：</strong> `)
 	b.WriteString(html.EscapeString(joinYapiPath(project.BasePath, toString(api["path"]))))
 	b.WriteString(`</div><div class="kv"><strong>Method：</strong> `)
@@ -646,12 +702,12 @@ func writeHTMLBody(b *strings.Builder, api map[string]any) {
 	if bodyOther == "" {
 		return
 	}
-	b.WriteString(`<p><strong>Body</strong></p><pre><code>`)
 	if toBool(api["req_body_is_json_schema"]) {
-		b.WriteString(`</code></pre>`)
+		b.WriteString(`<p><strong>Body</strong></p>`)
 		writeHTMLSchemaTable(b, bodyOther)
 		return
 	}
+	b.WriteString(`<p><strong>Body</strong></p><pre><code>`)
 	b.WriteString(html.EscapeString(bodyOther))
 	b.WriteString(`</code></pre>`)
 }

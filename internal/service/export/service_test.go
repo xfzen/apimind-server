@@ -149,6 +149,33 @@ func TestDataExportHTMLRendersInterfaceDocument(t *testing.T) {
 	}
 }
 
+func TestDataExportHTMLIncludesYapiStyleNavigation(t *testing.T) {
+	file, code, msg, err := newTestService().DataExport(context.Background(), 1, "html", "all", false)
+	if err != nil || code != 0 {
+		t.Fatalf("DataExport failed: code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	body := string(file.Body)
+	for _, want := range []string{
+		`class="table-of-contents"`,
+		`class="content-right"`,
+		`href="#cat-0"`,
+		`href="#api-0-0"`,
+		`<h1 id="cat-0">`,
+		`<h2 id="api-0-0">`,
+		`.table-of-contents a.active`,
+		`function setActive(hash)`,
+		`window.addEventListener("hashchange"`,
+		`@media(max-width:900px)`,
+		">cat</a>",
+		">ping</a>",
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("html export navigation missing %q in:\n%s", want, body)
+		}
+	}
+}
+
 func TestDataExportHTMLIncludesWikiWhenRequested(t *testing.T) {
 	file, code, msg, err := newTestService().DataExport(context.Background(), 1, "html", "all", true)
 	if err != nil || code != 0 {
@@ -193,6 +220,9 @@ func TestDataExportRendersJSONSchemaTables(t *testing.T) {
 	body := string(htmlFile.Body)
 	if !strings.Contains(body, `<table class="schema-table">`) || !strings.Contains(body, "<td>name</td>") || !strings.Contains(body, "<td>ok</td>") {
 		t.Fatalf("html schema table missing expected properties:\n%s", body)
+	}
+	if strings.Contains(body, `<pre><code></code></pre>`) {
+		t.Fatalf("html schema table should not be preceded by an empty code block:\n%s", body)
 	}
 }
 
