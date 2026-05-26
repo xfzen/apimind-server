@@ -239,6 +239,7 @@ type CreateInterfaceInput struct {
 	Title               string
 	Path                string
 	Method              string
+	Description         string
 	Desc                string
 	Markdown            string
 	Status              string
@@ -249,9 +250,13 @@ type CreateInterfaceInput struct {
 	ReqBodyForm         []domain.InterfaceKeyValue
 	ReqBodyOther        string
 	ReqBodyIsJSONSchema bool
+	RequestSchema       map[string]any
+	RequestExample      any
 	ResBodyType         string
 	ResBody             string
 	ResBodyIsJSONSchema bool
+	ResponseSchema      map[string]any
+	ResponseExample     any
 	CustomFieldValue    string
 	APIOpened           bool
 	Tag                 []string
@@ -263,6 +268,7 @@ type UpdateInterfaceInput struct {
 	Title               string
 	Path                string
 	Method              string
+	Description         string
 	Desc                string
 	Markdown            string
 	Status              string
@@ -273,9 +279,13 @@ type UpdateInterfaceInput struct {
 	ReqBodyForm         []domain.InterfaceKeyValue
 	ReqBodyOther        string
 	ReqBodyIsJSONSchema *bool
+	RequestSchema       map[string]any
+	RequestExample      any
 	ResBodyType         string
 	ResBody             string
 	ResBodyIsJSONSchema *bool
+	ResponseSchema      map[string]any
+	ResponseExample     any
 	CustomFieldValue    string
 	APIOpened           *bool
 	Tag                 []string
@@ -284,10 +294,55 @@ type UpsertInterfaceInput struct {
 	ID int64
 	CreateInterfaceInput
 }
+type BatchInterfaceInput struct {
+	Title           string
+	Path            string
+	Method          string
+	Description     string
+	Markdown        string
+	Status          string
+	ReqQuery        []domain.InterfaceKeyValue
+	ReqHeaders      []domain.InterfaceKeyValue
+	ReqParams       []domain.InterfaceSimpleParam
+	ReqBodyForm     []domain.InterfaceKeyValue
+	RequestSchema   map[string]any
+	RequestExample  any
+	ResponseSchema  map[string]any
+	ResponseExample any
+	APIOpened       bool
+	Tag             []string
+}
+type UpsertInterfacesBatchInput struct {
+	ProjectID int64
+	GroupID   int64
+	Items     []BatchInterfaceInput
+}
+type UpsertInterfacesBatchItemResult struct {
+	Title                string       `json:"title"`
+	Method               string       `json:"method"`
+	Path                 string       `json:"path"`
+	InterfaceID          int64        `json:"interface_id,omitempty"`
+	Operation            string       `json:"operation"`
+	RequestSchemaStatus  SchemaStatus `json:"request_schema_status,omitempty"`
+	ResponseSchemaStatus SchemaStatus `json:"response_schema_status,omitempty"`
+	PreviousCat          string       `json:"previous_cat,omitempty"`
+	CatMoved             bool         `json:"cat_moved,omitempty"`
+	Warning              string       `json:"warning,omitempty"`
+	Error                string       `json:"error,omitempty"`
+}
+type UpsertInterfacesBatchResult struct {
+	Created int64                             `json:"created"`
+	Updated int64                             `json:"updated"`
+	Failed  int64                             `json:"failed"`
+	Items   []UpsertInterfacesBatchItemResult `json:"items"`
+}
 type ListInterfacesResult struct {
 	Items []Interface `json:"items"`
 }
 type UpsertInterfaceResult struct {
-	Action    string          `json:"action"`
-	Interface InterfaceDetail `json:"interface"`
+	Action               string          `json:"action"`
+	Interface            InterfaceDetail `json:"interface"`
+	RequestSchemaStatus  SchemaStatus    `json:"request_schema_status,omitempty"`
+	ResponseSchemaStatus SchemaStatus    `json:"response_schema_status,omitempty"`
+	Warning              string          `json:"warning,omitempty"`
 }

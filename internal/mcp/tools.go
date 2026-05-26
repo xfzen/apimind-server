@@ -91,6 +91,7 @@ type upsertInterfaceInput struct {
 	Title               string                        `json:"title" jsonschema:"interface title"`
 	Path                string                        `json:"path" jsonschema:"interface path"`
 	Method              string                        `json:"method" jsonschema:"HTTP method"`
+	Description         string                        `json:"description,omitempty" jsonschema:"interface description"`
 	Desc                string                        `json:"desc,omitempty" jsonschema:"description"`
 	Markdown            string                        `json:"markdown,omitempty" jsonschema:"markdown documentation"`
 	Status              string                        `json:"status,omitempty" jsonschema:"interface status"`
@@ -101,11 +102,42 @@ type upsertInterfaceInput struct {
 	ReqBodyForm         []domain.InterfaceKeyValue    `json:"req_body_form,omitempty" jsonschema:"request form fields"`
 	ReqBodyOther        string                        `json:"req_body_other,omitempty" jsonschema:"raw request body or schema"`
 	ReqBodyIsJSONSchema bool                          `json:"req_body_is_json_schema,omitempty" jsonschema:"whether req_body_other is JSON schema"`
+	RequestSchema       map[string]any                `json:"request_schema,omitempty" jsonschema:"structured JSON Schema object for request body"`
+	RequestExample      any                           `json:"request_example,omitempty" jsonschema:"request example payload, stored separately from schema"`
 	ResBodyType         string                        `json:"res_body_type,omitempty" jsonschema:"response body type"`
 	ResBody             string                        `json:"res_body,omitempty" jsonschema:"response body or schema"`
 	ResBodyIsJSONSchema bool                          `json:"res_body_is_json_schema,omitempty" jsonschema:"whether res_body is JSON schema"`
+	ResponseSchema      map[string]any                `json:"response_schema,omitempty" jsonschema:"structured JSON Schema object for response body"`
+	ResponseExample     any                           `json:"response_example,omitempty" jsonschema:"response example payload, stored separately from schema"`
 	APIOpened           bool                          `json:"api_opened,omitempty" jsonschema:"whether API is opened"`
 	Tag                 []string                      `json:"tag,omitempty" jsonschema:"tags"`
+	changeMetaInput
+}
+
+type batchInterfaceInput struct {
+	Title           string                        `json:"title" jsonschema:"interface title"`
+	Path            string                        `json:"path" jsonschema:"interface path"`
+	Method          string                        `json:"method" jsonschema:"HTTP method"`
+	Description     string                        `json:"description,omitempty" jsonschema:"interface description"`
+	Markdown        string                        `json:"markdown,omitempty" jsonschema:"markdown documentation"`
+	Status          string                        `json:"status,omitempty" jsonschema:"interface status"`
+	ReqQuery        []domain.InterfaceKeyValue    `json:"req_query,omitempty" jsonschema:"query parameters"`
+	ReqHeaders      []domain.InterfaceKeyValue    `json:"req_headers,omitempty" jsonschema:"request headers"`
+	ReqParams       []domain.InterfaceSimpleParam `json:"req_params,omitempty" jsonschema:"path parameters"`
+	ReqBodyForm     []domain.InterfaceKeyValue    `json:"req_body_form,omitempty" jsonschema:"request form fields"`
+	RequestSchema   map[string]any                `json:"request_schema,omitempty" jsonschema:"structured JSON Schema object for request body"`
+	RequestExample  any                           `json:"request_example,omitempty" jsonschema:"request example payload, stored separately from schema"`
+	ResponseSchema  map[string]any                `json:"response_schema,omitempty" jsonschema:"structured JSON Schema object for response body"`
+	ResponseExample any                           `json:"response_example,omitempty" jsonschema:"response example payload, stored separately from schema"`
+	APIOpened       bool                          `json:"api_opened,omitempty" jsonschema:"whether API is opened"`
+	Tag             []string                      `json:"tag,omitempty" jsonschema:"tags"`
+}
+
+type upsertInterfacesBatchInput struct {
+	Workspace  string                `json:"workspace" jsonschema:"workspace name"`
+	Project    string                `json:"project" jsonschema:"project name"`
+	Cat        string                `json:"cat" jsonschema:"interface cat name"`
+	Interfaces []batchInterfaceInput `json:"interfaces" jsonschema:"interfaces to upsert under the same cat"`
 	changeMetaInput
 }
 
@@ -184,9 +216,14 @@ type listInterfacesOutput struct {
 }
 
 type upsertInterfaceOutput struct {
-	Action    string                `json:"action"`
-	Interface interfaceDetailOutput `json:"interface"`
+	Action               string                `json:"action"`
+	Interface            interfaceDetailOutput `json:"interface"`
+	RequestSchemaStatus  contract.SchemaStatus `json:"request_schema_status,omitempty"`
+	ResponseSchemaStatus contract.SchemaStatus `json:"response_schema_status,omitempty"`
+	Warning              string                `json:"warning,omitempty"`
 }
+
+type upsertInterfacesBatchOutput = contract.UpsertInterfacesBatchResult
 
 type resolvedProject struct {
 	Workspace contract.Space
@@ -383,7 +420,39 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, resolveReque
 		if err != nil {
 			return nil, upsertInterfaceOutput{}, err
 		}
-		return nil, upsertInterfaceOutput{Action: out.Action, Interface: mapInterfaceDetail(cat.resolvedProject, catNames, out.Interface)}, nil
+		return nil, upsertInterfaceOutput{
+			Action:               out.Action,
+			Interface:            mapInterfaceDetail(cat.resolvedProject, catNames, out.Interface),
+			RequestSchemaStatus:  out.RequestSchemaStatus,
+			ResponseSchemaStatus: out.ResponseSchemaStatus,
+			Warning:              out.Warning,
+		}, nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interfaces_batch", Description: "Batch create or update ApiMind interfaces under one cat by workspace, project, cat, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfacesBatchInput) (*mcpsdk.CallToolResult, upsertInterfacesBatchOutput, error) {
+		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
+		if err != nil {
+			return nil, upsertInterfacesBatchOutput{}, err
+		}
+		project, err := resolveProject(ctx, contracts, rc, in.Workspace, in.Project)
+		if err != nil {
+			return nil, upsertInterfacesBatchOutput{}, err
+		}
+		cat, err := mustService(contracts).UpsertGroup(ctx, rc, contract.UpsertGroupInput{
+			ProjectID: project.Project.ID,
+			Name:      in.Cat,
+		}, meta)
+		if err != nil {
+			return nil, upsertInterfacesBatchOutput{}, err
+		}
+		out, err := mustService(contracts).UpsertInterfacesBatch(ctx, rc, contract.UpsertInterfacesBatchInput{
+			ProjectID: project.Project.ID,
+			GroupID:   cat.Group.ID,
+			Items:     toBatchInterfaceInputs(in.Interfaces),
+		}, meta)
+		if err != nil {
+			return nil, upsertInterfacesBatchOutput{}, err
+		}
+		return nil, out, nil
 	})
 }
 
@@ -643,6 +712,7 @@ func toCreateInterfaceInput(in upsertInterfaceInput, projectID, catID int64) con
 		Title:               in.Title,
 		Path:                in.Path,
 		Method:              in.Method,
+		Description:         in.Description,
 		Desc:                in.Desc,
 		Markdown:            in.Markdown,
 		Status:              in.Status,
@@ -653,10 +723,39 @@ func toCreateInterfaceInput(in upsertInterfaceInput, projectID, catID int64) con
 		ReqBodyForm:         in.ReqBodyForm,
 		ReqBodyOther:        in.ReqBodyOther,
 		ReqBodyIsJSONSchema: in.ReqBodyIsJSONSchema,
+		RequestSchema:       in.RequestSchema,
+		RequestExample:      in.RequestExample,
 		ResBodyType:         in.ResBodyType,
 		ResBody:             in.ResBody,
 		ResBodyIsJSONSchema: in.ResBodyIsJSONSchema,
+		ResponseSchema:      in.ResponseSchema,
+		ResponseExample:     in.ResponseExample,
 		APIOpened:           in.APIOpened,
 		Tag:                 in.Tag,
 	}
+}
+
+func toBatchInterfaceInputs(items []batchInterfaceInput) []contract.BatchInterfaceInput {
+	out := make([]contract.BatchInterfaceInput, 0, len(items))
+	for _, item := range items {
+		out = append(out, contract.BatchInterfaceInput{
+			Title:           item.Title,
+			Path:            item.Path,
+			Method:          item.Method,
+			Description:     item.Description,
+			Markdown:        item.Markdown,
+			Status:          item.Status,
+			ReqQuery:        item.ReqQuery,
+			ReqHeaders:      item.ReqHeaders,
+			ReqParams:       item.ReqParams,
+			ReqBodyForm:     item.ReqBodyForm,
+			RequestSchema:   item.RequestSchema,
+			RequestExample:  item.RequestExample,
+			ResponseSchema:  item.ResponseSchema,
+			ResponseExample: item.ResponseExample,
+			APIOpened:       item.APIOpened,
+			Tag:             item.Tag,
+		})
+	}
+	return out
 }
