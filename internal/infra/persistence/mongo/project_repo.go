@@ -27,6 +27,8 @@ func NewProjectRepository(db *mongo.Database, seq *SequenceStore) (*ProjectRepos
 		{Keys: bson.D{{Key: "uid", Value: 1}}},
 		{Keys: bson.D{{Key: "name", Value: 1}}},
 		{Keys: bson.D{{Key: "group_id", Value: 1}}},
+		{Keys: bson.D{{Key: "group_id", Value: 1}, {Key: "name", Value: 1}}},
+		{Keys: bson.D{{Key: "kind", Value: 1}}},
 	}
 	if err := ensureIndexes(ctx, coll, indexes); err != nil {
 		return nil, err
@@ -61,6 +63,21 @@ func (r *ProjectRepository) UpdateMemberProfile(ctx context.Context, uid int64, 
 // Get retrieves a project by identifier.
 func (r *ProjectRepository) Get(ctx context.Context, id int64) (*domain.Project, error) {
 	filter := bson.M{"_id": id}
+	var project domain.Project
+	err := r.coll.FindOne(ctx, filter).Decode(&project)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	r.cleanEnv(&project)
+	return &project, nil
+}
+
+// FindByGroupAndName retrieves a project by workspace/group and exact project name.
+func (r *ProjectRepository) FindByGroupAndName(ctx context.Context, groupID int64, name string) (*domain.Project, error) {
+	filter := bson.M{"group_id": groupID, "name": name}
 	var project domain.Project
 	err := r.coll.FindOne(ctx, filter).Decode(&project)
 	if err != nil {

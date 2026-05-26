@@ -73,6 +73,20 @@ func (r *GroupRepository) Get(ctx context.Context, id int64) (*domain.Group, err
 	return &group, nil
 }
 
+// FindByName fetches a group by exact group name.
+func (r *GroupRepository) FindByName(ctx context.Context, name string) (*domain.Group, error) {
+	filter := bson.M{"group_name": name}
+	var group domain.Group
+	err := r.coll.FindOne(ctx, filter).Decode(&group)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &group, nil
+}
+
 // GetPrivateByUID returns the private group for the specified user.
 func (r *GroupRepository) GetPrivateByUID(ctx context.Context, uid int64) (*domain.Group, error) {
 	filter := bson.M{"uid": uid, "type": "private"}

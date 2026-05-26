@@ -29,6 +29,8 @@ func NewInterfaceRepository(db *mongo.Database, seq *SequenceStore) (*InterfaceR
 		{Keys: bson.D{{Key: "path", Value: 1}, {Key: "method", Value: 1}}},
 		{Keys: bson.D{{Key: "project_id", Value: 1}}},
 		{Keys: bson.D{{Key: "catid", Value: 1}}},
+		{Keys: bson.D{{Key: "project_id", Value: 1}, {Key: "template_key", Value: 1}}},
+		{Keys: bson.D{{Key: "project_id", Value: 1}, {Key: "asset_type", Value: 1}}},
 	}
 	if err := ensureIndexes(ctx, coll, indexes); err != nil {
 		return nil, err
@@ -52,6 +54,20 @@ func (r *InterfaceRepository) Create(ctx context.Context, iface *domain.Interfac
 // Get retrieves an interface by identifier.
 func (r *InterfaceRepository) Get(ctx context.Context, id int64) (*domain.Interface, error) {
 	filter := bson.M{"_id": id}
+	var iface domain.Interface
+	err := r.coll.FindOne(ctx, filter).Decode(&iface)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &iface, nil
+}
+
+// FindByTemplateKey retrieves a template document by project and stable template key.
+func (r *InterfaceRepository) FindByTemplateKey(ctx context.Context, projectID int64, key string) (*domain.Interface, error) {
+	filter := bson.M{"project_id": projectID, "template_key": strings.TrimSpace(key)}
 	var iface domain.Interface
 	err := r.coll.FindOne(ctx, filter).Decode(&iface)
 	if err != nil {
@@ -263,6 +279,32 @@ func (r *InterfaceRepository) SearchByProject(ctx context.Context, projectID int
 	}
 	filter := interfaceSearchByProjectFilter(projectID, keyword)
 	opts := options.Find().SetSort(bson.D{{Key: "up_time", Value: -1}}).SetLimit(limit)
+	return r.findMany(ctx, filter, opts)
+}
+
+// ListTemplates lists Markdown template documents within a template project.
+func (r *InterfaceRepository) ListTemplates(ctx context.Context, projectID int64, assetType, keyword string, limit int64) ([]domain.Interface, error) {
+	if limit <= 0 {
+		limit = 100
+	}
+	filter := bson.M{
+		"project_id": projectID,
+		"asset_type": bson.M{"$ne": ""},
+	}
+	if assetType = strings.TrimSpace(assetType); assetType != "" {
+		filter["asset_type"] = assetType
+	}
+	if keyword = strings.TrimSpace(keyword); keyword != "" {
+		regex := bson.M{"$regex": keyword, "$options": "i"}
+		filter["$or"] = []bson.M{
+			{"title": regex},
+			{"template_key": regex},
+			{"desc": regex},
+		}
+	}
+	opts := options.Find().
+		SetSort(bson.D{{Key: "catid", Value: 1}, {Key: "index", Value: 1}, {Key: "title", Value: 1}}).
+		SetLimit(limit)
 	return r.findMany(ctx, filter, opts)
 }
 
