@@ -99,6 +99,146 @@ func TestServiceUpsertInterfaceUpdatesByPathMethod(t *testing.T) {
 	}
 }
 
+func TestServiceUpsertInterfacePersistsStructuredSchema(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "sync schema", ChangeSummary: "write structured schemas"}
+
+	got, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
+		CreateInterfaceInput: CreateInterfaceInput{
+			ProjectID:   101,
+			GroupID:     11,
+			Title:       "Create order",
+			Path:        "/orders",
+			Method:      "POST",
+			Description: "Create an order",
+			RequestSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"name": map[string]any{"type": "string"},
+				},
+			},
+			ResponseSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"ok": map[string]any{"type": "boolean"},
+				},
+			},
+		},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Action != "create" {
+		t.Fatalf("action=%s", got.Action)
+	}
+	if got.RequestSchemaStatus != SchemaStatusValid || got.ResponseSchemaStatus != SchemaStatusValid {
+		t.Fatalf("schema status not returned: %+v", got)
+	}
+	created := stores.Interfaces.Created[0]
+	if created.Desc != "Create an order" {
+		t.Fatalf("description not mapped to desc: %+v", created)
+	}
+	if created.ReqBodyType != "json" || !created.ReqBodyIsJSONSchema || created.ReqBodyOther == "" {
+		t.Fatalf("request schema not persisted: %+v", created)
+	}
+	if created.ResBodyType != "json" || !created.ResBodyIsJSONSchema || created.ResBody == "" {
+		t.Fatalf("response schema not persisted: %+v", created)
+	}
+}
+
+func TestServiceUpsertInterfaceRejectsExampleInSchemaField(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "sync schema", ChangeSummary: "reject bad schema"}
+
+	_, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
+		CreateInterfaceInput: CreateInterfaceInput{
+			ProjectID: 101,
+			GroupID:   11,
+			Title:     "Create order",
+			Path:      "/orders",
+			Method:    "POST",
+			RequestSchema: map[string]any{
+				"name": "张三",
+				"age":  float64(18),
+			},
+		},
+	}, meta)
+	if err == nil {
+		t.Fatalf("expected invalid schema error")
+	}
+	if len(stores.Interfaces.Created) != 0 {
+		t.Fatalf("invalid schema should not create interface: %+v", stores.Interfaces.Created)
+	}
+}
+
+func TestServiceUpsertInterfaceInfersSchemaFromExample(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "sync schema", ChangeSummary: "infer schema from example"}
+
+	got, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
+		CreateInterfaceInput: CreateInterfaceInput{
+			ProjectID:      101,
+			GroupID:        11,
+			Title:          "Create order",
+			Path:           "/orders",
+			Method:         "POST",
+			RequestExample: map[string]any{"name": "张三", "age": float64(18)},
+		},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.RequestSchemaStatus != SchemaStatusInferredFromExample {
+		t.Fatalf("request schema status=%q", got.RequestSchemaStatus)
+	}
+	created := stores.Interfaces.Created[0]
+	if !created.ReqBodyIsJSONSchema || created.ReqBodyType != "json" {
+		t.Fatalf("inferred request schema not marked as json schema: %+v", created)
+	}
+}
+
+func TestServiceUpsertInterfaceDoesNotClearSchemaWhenSchemaAbsent(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	stores.Interfaces.Items = append(stores.Interfaces.Items, domain.Interface{
+		ID:                  33,
+		ProjectID:           101,
+		CatID:               11,
+		Title:               "Existing order",
+		Path:                "/orders",
+		Method:              "POST",
+		ReqBodyType:         "json",
+		ReqBodyOther:        `{"type":"object"}`,
+		ReqBodyIsJSONSchema: true,
+		ResBodyType:         "json",
+		ResBody:             `{"type":"object"}`,
+		ResBodyIsJSONSchema: true,
+	})
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "sync schema", ChangeSummary: "metadata update only"}
+
+	_, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{
+		ID: 33,
+		CreateInterfaceInput: CreateInterfaceInput{
+			GroupID: 11,
+			Title:   "Existing order updated",
+			Path:    "/orders",
+			Method:  "POST",
+		},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := stores.Interfaces.Updated[33]["req_body_is_json_schema"]; ok {
+		t.Fatalf("request schema flag should not be updated when schema is absent: %#v", stores.Interfaces.Updated[33])
+	}
+	if _, ok := stores.Interfaces.Updated[33]["res_body_is_json_schema"]; ok {
+		t.Fatalf("response schema flag should not be updated when schema is absent: %#v", stores.Interfaces.Updated[33])
+	}
+}
+
 func TestServiceCreateInterfaceRejectsMissingChangeSummary(t *testing.T) {
 	svc, _ := newServiceWithObservableFakes()
 	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}

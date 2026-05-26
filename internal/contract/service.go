@@ -500,7 +500,74 @@ func (s *Service) UpdateInterface(ctx context.Context, rc RequestContext, in Upd
 	return mapInterfaceDetail(updated), nil
 }
 
+type preparedInterfaceSchemas struct {
+	RequestStatus   SchemaStatus
+	ResponseStatus  SchemaStatus
+	RequestPresent  bool
+	ResponsePresent bool
+	Warning         string
+}
+
+func prepareInterfaceSchemas(in *CreateInterfaceInput) (preparedInterfaceSchemas, error) {
+	var out preparedInterfaceSchemas
+	if strings.TrimSpace(in.Description) != "" {
+		in.Desc = in.Description
+	}
+	req, err := normalizeSchemaInput(schemaInput{Schema: in.RequestSchema, Example: in.RequestExample})
+	if err != nil {
+		return out, err
+	}
+	if req.SchemaJSON != "" {
+		in.ReqBodyType = "json"
+		in.ReqBodyOther = req.SchemaJSON
+		in.ReqBodyIsJSONSchema = true
+		out.RequestStatus = req.Status
+		out.RequestPresent = true
+		out.Warning = joinWarnings(out.Warning, req.Warning)
+	}
+	res, err := normalizeSchemaInput(schemaInput{Schema: in.ResponseSchema, Example: in.ResponseExample})
+	if err != nil {
+		return out, err
+	}
+	if res.SchemaJSON != "" {
+		in.ResBodyType = "json"
+		in.ResBody = res.SchemaJSON
+		in.ResBodyIsJSONSchema = true
+		out.ResponseStatus = res.Status
+		out.ResponsePresent = true
+		out.Warning = joinWarnings(out.Warning, res.Warning)
+	}
+	return out, nil
+}
+
+func joinWarnings(current, next string) string {
+	next = strings.TrimSpace(next)
+	if next == "" {
+		return current
+	}
+	if current == "" {
+		return next
+	}
+	return current + "; " + next
+}
+
+func interfaceSchemaFlagPointer(present bool, value bool) *bool {
+	if !present {
+		return nil
+	}
+	return &value
+}
+
 func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in UpsertInterfaceInput, meta ChangeMeta) (UpsertInterfaceResult, error) {
+	preparedInput := in
+	schemaInfo, err := prepareInterfaceSchemas(&preparedInput.CreateInterfaceInput)
+	if err != nil {
+		return UpsertInterfaceResult{}, err
+	}
+	in = preparedInput
+	reqSchemaFlag := interfaceSchemaFlagPointer(schemaInfo.RequestPresent || in.ReqBodyOther != "" || in.ReqBodyType != "" || in.ReqBodyIsJSONSchema, in.ReqBodyIsJSONSchema)
+	resSchemaFlag := interfaceSchemaFlagPointer(schemaInfo.ResponsePresent || in.ResBody != "" || in.ResBodyType != "" || in.ResBodyIsJSONSchema, in.ResBodyIsJSONSchema)
+
 	if in.ID > 0 {
 		detail, err := s.UpdateInterface(ctx, rc, UpdateInterfaceInput{
 			ID:                  in.ID,
@@ -517,15 +584,15 @@ func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in Ups
 			ReqBodyType:         in.ReqBodyType,
 			ReqBodyForm:         in.ReqBodyForm,
 			ReqBodyOther:        in.ReqBodyOther,
-			ReqBodyIsJSONSchema: &in.ReqBodyIsJSONSchema,
+			ReqBodyIsJSONSchema: reqSchemaFlag,
 			ResBodyType:         in.ResBodyType,
 			ResBody:             in.ResBody,
-			ResBodyIsJSONSchema: &in.ResBodyIsJSONSchema,
+			ResBodyIsJSONSchema: resSchemaFlag,
 			CustomFieldValue:    in.CustomFieldValue,
 			APIOpened:           &in.APIOpened,
 			Tag:                 in.Tag,
 		}, meta)
-		return UpsertInterfaceResult{Action: "update", Interface: detail}, err
+		return UpsertInterfaceResult{Action: "update", Interface: detail, RequestSchemaStatus: schemaInfo.RequestStatus, ResponseSchemaStatus: schemaInfo.ResponseStatus, Warning: schemaInfo.Warning}, err
 	}
 	method := strings.ToUpper(strings.TrimSpace(in.Method))
 	if method == "" {
@@ -554,18 +621,18 @@ func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in Ups
 			ReqBodyType:         in.ReqBodyType,
 			ReqBodyForm:         in.ReqBodyForm,
 			ReqBodyOther:        in.ReqBodyOther,
-			ReqBodyIsJSONSchema: &in.ReqBodyIsJSONSchema,
+			ReqBodyIsJSONSchema: reqSchemaFlag,
 			ResBodyType:         in.ResBodyType,
 			ResBody:             in.ResBody,
-			ResBodyIsJSONSchema: &in.ResBodyIsJSONSchema,
+			ResBodyIsJSONSchema: resSchemaFlag,
 			CustomFieldValue:    in.CustomFieldValue,
 			APIOpened:           &in.APIOpened,
 			Tag:                 in.Tag,
 		}, meta)
-		return UpsertInterfaceResult{Action: "update", Interface: detail}, err
+		return UpsertInterfaceResult{Action: "update", Interface: detail, RequestSchemaStatus: schemaInfo.RequestStatus, ResponseSchemaStatus: schemaInfo.ResponseStatus, Warning: schemaInfo.Warning}, err
 	}
 	detail, err := s.CreateInterface(ctx, rc, in.CreateInterfaceInput, meta)
-	return UpsertInterfaceResult{Action: "create", Interface: detail}, err
+	return UpsertInterfaceResult{Action: "create", Interface: detail, RequestSchemaStatus: schemaInfo.RequestStatus, ResponseSchemaStatus: schemaInfo.ResponseStatus, Warning: schemaInfo.Warning}, err
 }
 
 func (s *Service) ensureGroupID(ctx context.Context, rc RequestContext, projectID, groupID int64, meta ChangeMeta) (int64, error) {
