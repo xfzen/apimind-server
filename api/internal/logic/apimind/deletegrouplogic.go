@@ -25,6 +25,11 @@ func NewDeleteGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Delet
 }
 
 func (l *DeleteGroupLogic) DeleteGroup(req *types.GroupDelReq) (resp *types.GroupOpResp, err error) {
+	if blocked, guardResp, err := rejectSystemWorkspaceWrite(l.ctx, l.svcCtx.Groups, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.GroupOpResp{YapiResp: guardResp}, nil
+	}
 	code, msg, err := l.svcCtx.GroupService.Delete(l.ctx, req.Id)
 	if err != nil {
 		return nil, err

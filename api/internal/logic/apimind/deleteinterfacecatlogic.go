@@ -25,6 +25,11 @@ func NewDeleteInterfaceCatLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 }
 
 func (l *DeleteInterfaceCatLogic) DeleteInterfaceCat(req *types.InterfaceCatDelReq) (resp *types.InterfaceOpResp, err error) {
+	if blocked, guardResp, err := rejectTemplateCategoryWrite(l.ctx, l.svcCtx.Categories, l.svcCtx.Projects, req.Catid); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.InterfaceOpResp{YapiResp: guardResp}, nil
+	}
 	code, msg, err := l.svcCtx.InterfaceService.DeleteCategory(l.ctx, req.Catid)
 	if err != nil {
 		return nil, err

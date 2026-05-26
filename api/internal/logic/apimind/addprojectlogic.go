@@ -30,6 +30,11 @@ func (l *AddProjectLogic) AddProject(req *types.AddProjectReq) (resp *types.AddP
 	if groupID == 0 && req.GroupIdLegacy != "" {
 		groupID = parseInt64String(req.GroupIdLegacy)
 	}
+	if blocked, guardResp, err := rejectSystemWorkspaceWrite(l.ctx, l.svcCtx.Groups, groupID); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.AddProjectResp{YapiResp: guardResp}, nil
+	}
 	projectType := req.ProjectType
 	if projectType == "" {
 		projectType = req.ProjectTypeLegacy

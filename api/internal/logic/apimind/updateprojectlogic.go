@@ -26,6 +26,11 @@ func NewUpdateProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 }
 
 func (l *UpdateProjectLogic) UpdateProject(req *types.UpdateProjectReq) (resp *types.UpdateProjectResp, err error) {
+	if blocked, guardResp, err := rejectTemplateProjectWrite(l.ctx, l.svcCtx.Projects, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.UpdateProjectResp{YapiResp: guardResp}, nil
+	}
 	projectType := req.ProjectType
 	if projectType == "" {
 		projectType = req.ProjectTypeLegacy
@@ -33,6 +38,11 @@ func (l *UpdateProjectLogic) UpdateProject(req *types.UpdateProjectReq) (resp *t
 	groupID := req.GroupId
 	if groupID == 0 {
 		groupID = parseInt64String(req.GroupIdLegacy)
+	}
+	if blocked, guardResp, err := rejectSystemWorkspaceWrite(l.ctx, l.svcCtx.Groups, groupID); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.UpdateProjectResp{YapiResp: guardResp}, nil
 	}
 	switchNotice := req.SwitchNotice || req.SwitchNoticeLegacy
 	isJSON5 := req.IsJson5 || req.IsJson5Legacy

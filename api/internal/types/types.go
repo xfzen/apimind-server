@@ -1012,6 +1012,64 @@ type SwaggerUrlResp struct {
 	Data interface{} `json:"data"` // imported content or parsed result
 }
 
+type TemplateDocument struct {
+	Id          int64  `json:"id"`
+	Key         string `json:"key"`
+	Title       string `json:"title"`
+	Category    string `json:"category,optional"`
+	CategoryId  int64  `json:"category_id,optional"`
+	AssetType   string `json:"asset_type"`
+	Description string `json:"description,optional"`
+	Markdown    string `json:"markdown"`
+	Source      string `json:"source"`
+	UpdatedAt   int64  `json:"updated_at"`
+}
+
+type TemplateGetReq struct {
+	Key string `form:"key"`
+}
+
+type TemplateGetResp struct {
+	YapiResp
+	Data TemplateDocument `json:"data"`
+}
+
+type TemplateListReq struct {
+	Category  string `form:"category,optional"`
+	AssetType string `form:"asset_type,optional"`
+	Keyword   string `form:"keyword,optional"`
+	Limit     int64  `form:"limit,optional"`
+}
+
+type TemplateListResp struct {
+	YapiResp
+	Data []TemplateDocument `json:"data"`
+}
+
+type TemplateProject struct {
+	Id          int64  `json:"id"`
+	Name        string `json:"name"`
+	Workspace   string `json:"workspace"`
+	WorkspaceId int64  `json:"workspace_id"`
+	Kind        string `json:"kind"`
+	ProjectType string `json:"project_type"`
+	Source      string `json:"source"`
+}
+
+type TemplateProjectsResp struct {
+	YapiResp
+	Data []TemplateProject `json:"data"`
+}
+
+type TemplateUpdateReq struct {
+	Key           string `json:"key"`
+	Title         string `json:"title,optional"`
+	Description   string `json:"description,optional"`
+	Markdown      string `json:"markdown"`
+	ChangeReason  string `json:"change_reason"`
+	ChangeSummary string `json:"change_summary"`
+}
+
 type TestHttpCodeReq struct {
 	Code int64 `form:"code,optional"`
 }

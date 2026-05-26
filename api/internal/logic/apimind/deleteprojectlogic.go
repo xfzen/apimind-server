@@ -25,6 +25,11 @@ func NewDeleteProjectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Del
 }
 
 func (l *DeleteProjectLogic) DeleteProject(req *types.DelProjectReq) (resp *types.ProjectOpResp, err error) {
+	if blocked, guardResp, err := rejectTemplateProjectWrite(l.ctx, l.svcCtx.Projects, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.ProjectOpResp{YapiResp: guardResp}, nil
+	}
 	code, msg, err := l.svcCtx.ProjectService.Delete(l.ctx, req.Id)
 	if err != nil {
 		return nil, err

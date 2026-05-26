@@ -25,6 +25,11 @@ func NewDeleteInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *D
 }
 
 func (l *DeleteInterfaceLogic) DeleteInterface(req *types.InterfaceDelReq) (resp *types.InterfaceOpResp, err error) {
+	if blocked, guardResp, err := rejectTemplateInterfaceWrite(l.ctx, l.svcCtx.Interfaces, l.svcCtx.Projects, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.InterfaceOpResp{YapiResp: guardResp}, nil
+	}
 	code, msg, err := l.svcCtx.InterfaceService.Delete(l.ctx, req.Id)
 	if err != nil {
 		return nil, err

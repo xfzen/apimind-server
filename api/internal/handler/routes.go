@@ -531,6 +531,36 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.UpsetProjectHandler(serverCtx),
 			},
 			{
+				// 获取模板详情
+				Method:  http.MethodGet,
+				Path:    "/templates/get",
+				Handler: apimind.GetTemplateHandler(serverCtx),
+			},
+			{
+				// 获取模板列表
+				Method:  http.MethodGet,
+				Path:    "/templates/list",
+				Handler: apimind.ListTemplatesHandler(serverCtx),
+			},
+			{
+				// 获取模板项目列表
+				Method:  http.MethodGet,
+				Path:    "/templates/projects",
+				Handler: apimind.ListTemplateProjectsHandler(serverCtx),
+			},
+			{
+				// 搜索模板
+				Method:  http.MethodGet,
+				Path:    "/templates/search",
+				Handler: apimind.SearchTemplatesHandler(serverCtx),
+			},
+			{
+				// 更新模板
+				Method:  http.MethodPost,
+				Path:    "/templates/update",
+				Handler: apimind.UpdateTemplateHandler(serverCtx),
+			},
+			{
 				// 测试 DELETE 回显
 				Method:  http.MethodDelete,
 				Path:    "/test/delete",

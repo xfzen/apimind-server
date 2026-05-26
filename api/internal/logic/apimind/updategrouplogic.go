@@ -25,6 +25,11 @@ func NewUpdateGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Updat
 }
 
 func (l *UpdateGroupLogic) UpdateGroup(req *types.GroupChangeReq) (resp *types.GroupOpResp, err error) {
+	if blocked, guardResp, err := rejectSystemWorkspaceWrite(l.ctx, l.svcCtx.Groups, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.GroupOpResp{YapiResp: guardResp}, nil
+	}
 	name := req.Name
 	if name == "" {
 		name = req.GroupName

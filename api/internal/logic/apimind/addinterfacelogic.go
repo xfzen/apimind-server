@@ -30,6 +30,11 @@ func (l *AddInterfaceLogic) AddInterface(req *types.InterfaceCreateReq) (resp *t
 	if projectID == 0 {
 		projectID = parseFlexibleInt64(req.ProjectIdLegacy)
 	}
+	if blocked, guardResp, err := rejectTemplateProjectWrite(l.ctx, l.svcCtx.Projects, projectID); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.InterfaceCreateResp{YapiResp: guardResp, Data: nil}, nil
+	}
 	catID := parseFlexibleInt64(req.Catid)
 	reqBody := req.ReqBody
 	if reqBody == "" {

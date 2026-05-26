@@ -26,6 +26,11 @@ func NewUpdateInterfaceLogic(ctx context.Context, svcCtx *svc.ServiceContext) *U
 }
 
 func (l *UpdateInterfaceLogic) UpdateInterface(req *types.InterfaceUpdateReq) (resp *types.InterfaceUpdateResp, err error) {
+	if blocked, guardResp, err := rejectTemplateInterfaceWrite(l.ctx, l.svcCtx.Interfaces, l.svcCtx.Projects, req.Id); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.InterfaceUpdateResp{YapiResp: guardResp}, nil
+	}
 	reqBody := req.ReqBody
 	if reqBody == "" {
 		reqBody = req.ReqBodyOther

@@ -30,6 +30,11 @@ func (l *AddInterfaceCatLogic) AddInterfaceCat(req *types.InterfaceCatReq) (resp
 	if projectID == 0 {
 		projectID = parseFlexibleInt64(req.ProjectIdLegacy)
 	}
+	if blocked, guardResp, err := rejectTemplateProjectWrite(l.ctx, l.svcCtx.Projects, projectID); err != nil {
+		return nil, err
+	} else if blocked {
+		return &types.InterfaceOpResp{YapiResp: guardResp}, nil
+	}
 	group, err := l.svcCtx.ContractService.CreateGroup(l.ctx, manualContractContext(), contract.CreateGroupInput{
 		ProjectID: projectID,
 		Name:      req.Name,

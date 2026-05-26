@@ -3,6 +3,7 @@ package apimind
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"apimind/api/internal/svc"
@@ -33,6 +34,9 @@ func (l *CopyProjectLogic) CopyProject(req *types.CopyProjectReq) (resp *types.C
 	}
 	if project == nil {
 		return &types.CopyProjectResp{YapiResp: types.YapiResp{Errcode: 404, Errmsg: "项目不存在", Data: nil}}, nil
+	}
+	if strings.TrimSpace(project.Kind) == "template" {
+		return &types.CopyProjectResp{YapiResp: templateGuardResp()}, nil
 	}
 	now := time.Now().Unix()
 	project.ID = 0
