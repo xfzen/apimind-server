@@ -24,6 +24,28 @@ func TestProjectDetailDefaultsEmptyEnvToLocal(t *testing.T) {
 	}
 }
 
+func TestProjectKindDefaultsToAPI(t *testing.T) {
+	got := projectDetail(&domain.Project{ID: 1, Name: "legacy", ProjectType: "private"})
+	if got.Kind != "api" {
+		t.Fatalf("kind=%q, want api", got.Kind)
+	}
+	lite := projectLite(domain.Project{ID: 1, Name: "legacy", ProjectType: "private"})
+	if lite.Kind != "api" {
+		t.Fatalf("lite kind=%q, want api", lite.Kind)
+	}
+}
+
+func TestProjectKindTemplatePreserved(t *testing.T) {
+	got := projectDetail(&domain.Project{ID: 2, Name: "_templates", ProjectType: "private", Kind: "template"})
+	if got.Kind != "template" {
+		t.Fatalf("kind=%q, want template", got.Kind)
+	}
+	lite := projectLite(domain.Project{ID: 2, Name: "_templates", ProjectType: "private", Kind: "template"})
+	if lite.Kind != "template" {
+		t.Fatalf("lite kind=%q, want template", lite.Kind)
+	}
+}
+
 func TestParseFlexibleInt64ListAcceptsYapiMemberUids(t *testing.T) {
 	got := parseFlexibleInt64List([]string{"11", "", "bad", "13"})
 	want := []int64{11, 13}

@@ -63,6 +63,9 @@ type Interface struct {
 	APIOpened           bool                   `bson:"api_opened" json:"api_opened"`
 	Index               int64                  `bson:"index" json:"index"`
 	Tag                 []string               `bson:"tag,omitempty" json:"tag,omitempty"`
+	AssetType           string                 `bson:"asset_type,omitempty" json:"asset_type,omitempty"`
+	TemplateKey         string                 `bson:"template_key,omitempty" json:"template_key,omitempty"`
+	TemplateSeedHash    string                 `bson:"template_seed_hash,omitempty" json:"template_seed_hash,omitempty"`
 
 	Source            string `bson:"source,omitempty" json:"source,omitempty"`
 	AgentProvider     string `bson:"agent_provider,omitempty" json:"agent_provider,omitempty"`

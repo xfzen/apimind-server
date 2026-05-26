@@ -54,6 +54,7 @@ func projectLite(p domain.Project) types.ProjectLite {
 		Icon:        p.Icon,
 		Color:       p.Color,
 		ProjectType: p.ProjectType,
+		Kind:        projectKind(p.Kind),
 		Basepath:    p.BasePath,
 	}
 }
@@ -106,6 +107,7 @@ func projectDetail(p *domain.Project) types.ProjectDetail {
 		Name:              p.Name,
 		Basepath:          p.BasePath,
 		ProjectType:       p.ProjectType,
+		Kind:              projectKind(p.Kind),
 		PrdHost:           "",
 		Desc:              p.Desc,
 		GroupId:           p.GroupID,
@@ -128,6 +130,13 @@ func projectDetail(p *domain.Project) types.ProjectDetail {
 		Cat:               []types.InterfaceCategoryLite{},
 		Role:              "owner",
 	}
+}
+
+func projectKind(kind string) string {
+	if strings.TrimSpace(kind) == "" {
+		return "api"
+	}
+	return strings.TrimSpace(kind)
 }
 
 func projectMembers(members []domain.ProjectMember) []types.MemberLite {

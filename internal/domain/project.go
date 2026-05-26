@@ -43,6 +43,7 @@ type Project struct {
 	Desc              string          `bson:"desc,omitempty" json:"desc,omitempty"`
 	GroupID           int64           `bson:"group_id" json:"group_id"`
 	ProjectType       string          `bson:"project_type" json:"project_type"`
+	Kind              string          `bson:"kind,omitempty" json:"kind,omitempty"`
 	Members           []ProjectMember `bson:"members" json:"members"`
 	Env               []ProjectEnv    `bson:"env" json:"env"`
 	Icon              string          `bson:"icon,omitempty" json:"icon,omitempty"`

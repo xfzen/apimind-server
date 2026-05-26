@@ -892,6 +892,7 @@ type ProjectDetail struct {
 	Name              string                  `json:"name"`
 	Basepath          string                  `json:"basepath"`
 	ProjectType       string                  `json:"project_type"` // enum: public|private // Compatibility note
+	Kind              string                  `json:"kind"`
 	PrdHost           string                  `json:"prd_host"`
 	Desc              string                  `json:"desc"`
 	GroupId           int64                   `json:"group_id"`
@@ -947,6 +948,7 @@ type ProjectLite struct {
 	Icon        string `json:"icon"`
 	Color       string `json:"color"`
 	ProjectType string `json:"project_type"`
+	Kind        string `json:"kind"`
 	Basepath    string `json:"basepath"`
 }
 

@@ -11,6 +11,7 @@ type ProjectLite {
 	icon        string `json:"icon"`
 	color       string `json:"color"`
 	projectType string `json:"project_type"`
+	kind        string `json:"kind"`
 	basepath    string `json:"basepath"`
 }
 
@@ -20,6 +21,7 @@ type ProjectDetail {
 	name         string       `json:"name"`
 	basepath     string       `json:"basepath"`
 	projectType  string       `json:"project_type"` // enum: public|private // Compatibility note
+	kind         string       `json:"kind"`
 	prdHost      string       `json:"prd_host"`
 	desc         string       `json:"desc"`
 	groupId      int64        `json:"group_id"`

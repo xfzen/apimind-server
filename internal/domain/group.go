@@ -23,6 +23,7 @@ type Group struct {
 	AddTime     int64            `bson:"add_time" json:"add_time"`
 	UpTime      int64            `bson:"up_time" json:"up_time"`
 	Type        string           `bson:"type" json:"type"`
+	Hidden      bool             `bson:"hidden,omitempty" json:"hidden,omitempty"`
 	Members     []GroupMember    `bson:"members" json:"members"`
 	CustomField GroupCustomField `bson:"custom_field1" json:"custom_field1"`
 }
