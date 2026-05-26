@@ -239,6 +239,7 @@ type CreateInterfaceInput struct {
 	Title               string
 	Path                string
 	Method              string
+	Description         string
 	Desc                string
 	Markdown            string
 	Status              string
@@ -249,9 +250,13 @@ type CreateInterfaceInput struct {
 	ReqBodyForm         []domain.InterfaceKeyValue
 	ReqBodyOther        string
 	ReqBodyIsJSONSchema bool
+	RequestSchema       map[string]any
+	RequestExample      any
 	ResBodyType         string
 	ResBody             string
 	ResBodyIsJSONSchema bool
+	ResponseSchema      map[string]any
+	ResponseExample     any
 	CustomFieldValue    string
 	APIOpened           bool
 	Tag                 []string
@@ -263,6 +268,7 @@ type UpdateInterfaceInput struct {
 	Title               string
 	Path                string
 	Method              string
+	Description         string
 	Desc                string
 	Markdown            string
 	Status              string
@@ -273,9 +279,13 @@ type UpdateInterfaceInput struct {
 	ReqBodyForm         []domain.InterfaceKeyValue
 	ReqBodyOther        string
 	ReqBodyIsJSONSchema *bool
+	RequestSchema       map[string]any
+	RequestExample      any
 	ResBodyType         string
 	ResBody             string
 	ResBodyIsJSONSchema *bool
+	ResponseSchema      map[string]any
+	ResponseExample     any
 	CustomFieldValue    string
 	APIOpened           *bool
 	Tag                 []string
@@ -288,6 +298,9 @@ type ListInterfacesResult struct {
 	Items []Interface `json:"items"`
 }
 type UpsertInterfaceResult struct {
-	Action    string          `json:"action"`
-	Interface InterfaceDetail `json:"interface"`
+	Action               string          `json:"action"`
+	Interface            InterfaceDetail `json:"interface"`
+	RequestSchemaStatus  SchemaStatus    `json:"request_schema_status,omitempty"`
+	ResponseSchemaStatus SchemaStatus    `json:"response_schema_status,omitempty"`
+	Warning              string          `json:"warning,omitempty"`
 }
