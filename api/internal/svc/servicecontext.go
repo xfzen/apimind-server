@@ -10,6 +10,7 @@ import (
 	groupsvc "apimind/internal/service/group"
 	ifacesvc "apimind/internal/service/interface"
 	projectsvc "apimind/internal/service/project"
+	templatesvc "apimind/internal/service/template"
 	usersvc "apimind/internal/service/user"
 	wikisvc "apimind/internal/service/wiki"
 	"apimind/pkg/mongocompat"
@@ -51,6 +52,7 @@ type ServiceContext struct {
 	AdvMockService    *advmocksvc.Service
 	WikiService       *wikisvc.Service
 	ContractService   *contract.Service
+	TemplateService   *templatesvc.Service
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -161,6 +163,23 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Logs:             logRepo,
 		InterfaceService: interfaceService,
 	})
+	templateService := templatesvc.NewService(templatesvc.Deps{
+		Groups:     groupRepo,
+		Projects:   projectRepo,
+		Categories: categoryRepo,
+		Interfaces: interfaceRepo,
+		Users:      userRepo,
+	})
+	templateBootstrap := templatesvc.NewBootstrap(templatesvc.BootstrapDeps{
+		Groups:     groupRepo,
+		Projects:   projectRepo,
+		Categories: categoryRepo,
+		Interfaces: interfaceRepo,
+	})
+	if err := templateBootstrap.Ensure(ctx); err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize system templates: %v", err))
+	}
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -207,5 +226,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		AdvMockService:    advMockService,
 		WikiService:       wikiService,
 		ContractService:   contractService,
+		TemplateService:   templateService,
 	}
 }
