@@ -239,6 +239,93 @@ func TestServiceUpsertInterfaceDoesNotClearSchemaWhenSchemaAbsent(t *testing.T) 
 	}
 }
 
+func TestServiceUpsertInterfacesBatchPartialSuccess(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "batch sync", ChangeSummary: "sync two interfaces"}
+
+	got, err := svc.UpsertInterfacesBatch(context.Background(), rc, UpsertInterfacesBatchInput{
+		ProjectID: 101,
+		GroupID:   11,
+		Items: []BatchInterfaceInput{
+			{
+				Title:  "Create order",
+				Path:   "/orders/",
+				Method: "post",
+				RequestSchema: map[string]any{
+					"type": "object",
+					"properties": map[string]any{
+						"name": map[string]any{"type": "string"},
+					},
+				},
+			},
+			{
+				Title:  "Bad schema",
+				Path:   "/bad",
+				Method: "POST",
+				RequestSchema: map[string]any{
+					"name": "not schema",
+				},
+			},
+		},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Created != 1 || got.Updated != 0 || got.Failed != 1 || len(got.Items) != 2 {
+		t.Fatalf("unexpected batch result: %+v", got)
+	}
+	if got.Items[0].Operation != "created" || got.Items[0].Path != "/orders" || got.Items[0].Method != "POST" {
+		t.Fatalf("first item not normalized/created: %+v", got.Items[0])
+	}
+	if got.Items[1].Operation != "failed" || got.Items[1].Error == "" {
+		t.Fatalf("second item should fail with error: %+v", got.Items[1])
+	}
+	if len(stores.Interfaces.Created) != 1 {
+		t.Fatalf("expected one created interface: %+v", stores.Interfaces.Created)
+	}
+}
+
+func TestServiceUpsertInterfacesBatchMovesExistingInterfaceToTargetCat(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	stores.Categories.Items = append(stores.Categories.Items, domain.InterfaceCategory{ID: 12, ProjectID: 101, Name: "Target"})
+	stores.Interfaces.Items = append(stores.Interfaces.Items, domain.Interface{
+		ID:        33,
+		ProjectID: 101,
+		CatID:     11,
+		Path:      "/orders",
+		Method:    "GET",
+		Title:     "Old order",
+	})
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "batch sync", ChangeSummary: "move existing interface"}
+
+	got, err := svc.UpsertInterfacesBatch(context.Background(), rc, UpsertInterfacesBatchInput{
+		ProjectID: 101,
+		GroupID:   12,
+		Items: []BatchInterfaceInput{{
+			Title:  "List orders",
+			Path:   "/orders/",
+			Method: "get",
+			ResponseSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"total": map[string]any{"type": "integer"},
+				},
+			},
+		}},
+	}, meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Updated != 1 || got.Items[0].InterfaceID != 33 || !got.Items[0].CatMoved || got.Items[0].PreviousCat != "Default" {
+		t.Fatalf("expected moved update: %+v", got)
+	}
+	if stores.Interfaces.Updated[33]["catid"] != int64(12) {
+		t.Fatalf("catid not moved: %#v", stores.Interfaces.Updated[33])
+	}
+}
+
 func TestServiceCreateInterfaceRejectsMissingChangeSummary(t *testing.T) {
 	svc, _ := newServiceWithObservableFakes()
 	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}, Scope: Scope{ProjectIDs: map[int64]struct{}{101: {}}}}
@@ -431,13 +518,21 @@ func (s *fakeInterfaceStore) FindByPath(ctx context.Context, projectID int64, pa
 }
 
 func (s *fakeInterfaceStore) ListByProjectWithPage(ctx context.Context, projectID, page, limit int64) ([]domain.Interface, error) {
-	var out []domain.Interface
+	var filtered []domain.Interface
 	for _, item := range s.Items {
 		if item.ProjectID == projectID {
-			out = append(out, item)
+			filtered = append(filtered, item)
 		}
 	}
-	return out, nil
+	start := int((page - 1) * limit)
+	if start >= len(filtered) {
+		return nil, nil
+	}
+	end := start + int(limit)
+	if end > len(filtered) {
+		end = len(filtered)
+	}
+	return append([]domain.Interface(nil), filtered[start:end]...), nil
 }
 
 func (s *fakeInterfaceStore) ListByCategoryWithPage(ctx context.Context, catID, page, limit int64) ([]domain.Interface, error) {
@@ -469,6 +564,33 @@ func (s *fakeInterfaceStore) Update(ctx context.Context, id int64, updateFields 
 		if s.Items[i].ID == id {
 			if v, ok := updateFields["title"].(string); ok {
 				s.Items[i].Title = v
+			}
+			if v, ok := updateFields["catid"].(int64); ok {
+				s.Items[i].CatID = v
+			}
+			if v, ok := updateFields["path"].(string); ok {
+				s.Items[i].Path = v
+			}
+			if v, ok := updateFields["method"].(string); ok {
+				s.Items[i].Method = v
+			}
+			if v, ok := updateFields["req_body_type"].(string); ok {
+				s.Items[i].ReqBodyType = v
+			}
+			if v, ok := updateFields["req_body_other"].(string); ok {
+				s.Items[i].ReqBodyOther = v
+			}
+			if v, ok := updateFields["req_body_is_json_schema"].(bool); ok {
+				s.Items[i].ReqBodyIsJSONSchema = v
+			}
+			if v, ok := updateFields["res_body_type"].(string); ok {
+				s.Items[i].ResBodyType = v
+			}
+			if v, ok := updateFields["res_body"].(string); ok {
+				s.Items[i].ResBody = v
+			}
+			if v, ok := updateFields["res_body_is_json_schema"].(bool); ok {
+				s.Items[i].ResBodyIsJSONSchema = v
 			}
 		}
 	}

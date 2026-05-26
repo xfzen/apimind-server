@@ -635,6 +635,145 @@ func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in Ups
 	return UpsertInterfaceResult{Action: "create", Interface: detail, RequestSchemaStatus: schemaInfo.RequestStatus, ResponseSchemaStatus: schemaInfo.ResponseStatus, Warning: schemaInfo.Warning}, err
 }
 
+func (s *Service) UpsertInterfacesBatch(ctx context.Context, rc RequestContext, in UpsertInterfacesBatchInput, meta ChangeMeta) (UpsertInterfacesBatchResult, error) {
+	if err := rc.Scope.RequireProject(in.ProjectID); err != nil {
+		return UpsertInterfacesBatchResult{}, err
+	}
+	if err := meta.Validate(); err != nil {
+		return UpsertInterfacesBatchResult{}, err
+	}
+	catNames, err := s.categoryNameMap(ctx, in.ProjectID)
+	if err != nil {
+		return UpsertInterfacesBatchResult{}, err
+	}
+	existing, err := s.listAllProjectInterfaces(ctx, in.ProjectID)
+	if err != nil {
+		return UpsertInterfacesBatchResult{}, err
+	}
+	index := make(map[string]domain.Interface, len(existing))
+	for _, item := range existing {
+		index[interfaceBatchKey(item.Method, item.Path)] = item
+	}
+
+	var result UpsertInterfacesBatchResult
+	for _, item := range in.Items {
+		itemResult := UpsertInterfacesBatchItemResult{
+			Title:  item.Title,
+			Method: normalizeInterfaceMethod(item.Method),
+			Path:   normalizeInterfacePath(item.Path),
+		}
+		createInput := CreateInterfaceInput{
+			ProjectID:       in.ProjectID,
+			GroupID:         in.GroupID,
+			Title:           item.Title,
+			Path:            itemResult.Path,
+			Method:          itemResult.Method,
+			Description:     item.Description,
+			Markdown:        item.Markdown,
+			Status:          item.Status,
+			ReqQuery:        item.ReqQuery,
+			ReqHeaders:      item.ReqHeaders,
+			ReqParams:       item.ReqParams,
+			ReqBodyForm:     item.ReqBodyForm,
+			RequestSchema:   item.RequestSchema,
+			RequestExample:  item.RequestExample,
+			ResponseSchema:  item.ResponseSchema,
+			ResponseExample: item.ResponseExample,
+			APIOpened:       item.APIOpened,
+			Tag:             item.Tag,
+		}
+		key := interfaceBatchKey(createInput.Method, createInput.Path)
+		if current, ok := index[key]; ok {
+			got, err := s.UpsertInterface(ctx, rc, UpsertInterfaceInput{
+				ID:                   current.ID,
+				CreateInterfaceInput: createInput,
+			}, meta)
+			if err != nil {
+				itemResult.Operation = "failed"
+				itemResult.Error = err.Error()
+				result.Failed++
+			} else {
+				itemResult.Operation = "updated"
+				itemResult.InterfaceID = got.Interface.ID
+				itemResult.RequestSchemaStatus = got.RequestSchemaStatus
+				itemResult.ResponseSchemaStatus = got.ResponseSchemaStatus
+				itemResult.Warning = got.Warning
+				if current.CatID != in.GroupID {
+					itemResult.CatMoved = true
+					itemResult.PreviousCat = catNames[current.CatID]
+				}
+				result.Updated++
+				index[key] = domain.Interface{ID: got.Interface.ID, ProjectID: got.Interface.ProjectID, CatID: got.Interface.GroupID, Path: got.Interface.Path, Method: got.Interface.Method, Title: got.Interface.Title}
+			}
+		} else {
+			got, err := s.UpsertInterface(ctx, rc, UpsertInterfaceInput{CreateInterfaceInput: createInput}, meta)
+			if err != nil {
+				itemResult.Operation = "failed"
+				itemResult.Error = err.Error()
+				result.Failed++
+			} else {
+				itemResult.Operation = "created"
+				itemResult.InterfaceID = got.Interface.ID
+				itemResult.RequestSchemaStatus = got.RequestSchemaStatus
+				itemResult.ResponseSchemaStatus = got.ResponseSchemaStatus
+				itemResult.Warning = got.Warning
+				result.Created++
+				index[key] = domain.Interface{ID: got.Interface.ID, ProjectID: got.Interface.ProjectID, CatID: got.Interface.GroupID, Path: got.Interface.Path, Method: got.Interface.Method, Title: got.Interface.Title}
+			}
+		}
+		result.Items = append(result.Items, itemResult)
+	}
+	return result, nil
+}
+
+func normalizeInterfaceMethod(method string) string {
+	method = strings.ToUpper(strings.TrimSpace(method))
+	if method == "" {
+		return "GET"
+	}
+	return method
+}
+
+func normalizeInterfacePath(path string) string {
+	path = strings.TrimSpace(path)
+	for len(path) > 1 && strings.HasSuffix(path, "/") {
+		path = strings.TrimSuffix(path, "/")
+	}
+	return path
+}
+
+func interfaceBatchKey(method, path string) string {
+	return normalizeInterfaceMethod(method) + " " + normalizeInterfacePath(path)
+}
+
+func (s *Service) listAllProjectInterfaces(ctx context.Context, projectID int64) ([]domain.Interface, error) {
+	const pageSize int64 = 500
+	var out []domain.Interface
+	for page := int64(1); ; page++ {
+		items, err := s.deps.Interfaces.ListByProjectWithPage(ctx, projectID, page, pageSize)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, items...)
+		if int64(len(items)) < pageSize {
+			break
+		}
+	}
+	return out, nil
+}
+
+func (s *Service) categoryNameMap(ctx context.Context, projectID int64) (map[int64]string, error) {
+	cats, err := s.deps.Categories.ListByProject(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]string, len(cats))
+	for _, cat := range cats {
+		out[cat.ID] = cat.Name
+	}
+	return out, nil
+}
+
 func (s *Service) ensureGroupID(ctx context.Context, rc RequestContext, projectID, groupID int64, meta ChangeMeta) (int64, error) {
 	if groupID > 0 {
 		return groupID, nil
@@ -714,6 +853,30 @@ func applyInterfaceUpdates(iface domain.Interface, updates bson.M) domain.Interf
 	}
 	if v, ok := updates["status"].(string); ok {
 		iface.Status = v
+	}
+	if v, ok := updates["desc"].(string); ok {
+		iface.Desc = v
+	}
+	if v, ok := updates["markdown"].(string); ok {
+		iface.Markdown = v
+	}
+	if v, ok := updates["req_body_type"].(string); ok {
+		iface.ReqBodyType = v
+	}
+	if v, ok := updates["req_body_other"].(string); ok {
+		iface.ReqBodyOther = v
+	}
+	if v, ok := updates["req_body_is_json_schema"].(bool); ok {
+		iface.ReqBodyIsJSONSchema = v
+	}
+	if v, ok := updates["res_body_type"].(string); ok {
+		iface.ResBodyType = v
+	}
+	if v, ok := updates["res_body"].(string); ok {
+		iface.ResBody = v
+	}
+	if v, ok := updates["res_body_is_json_schema"].(bool); ok {
+		iface.ResBodyIsJSONSchema = v
 	}
 	if v, ok := updates["source"].(string); ok {
 		iface.Source = v
