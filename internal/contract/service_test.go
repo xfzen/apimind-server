@@ -2,6 +2,7 @@ package contract
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"apimind/internal/domain"
@@ -332,6 +333,80 @@ func TestServiceCreateInterfaceRejectsMissingChangeSummary(t *testing.T) {
 	_, err := svc.CreateInterface(context.Background(), rc, CreateInterfaceInput{ProjectID: 101, Title: "x", Path: "/x", Method: "GET"}, ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "reason"})
 	if err == nil {
 		t.Fatalf("expected validation error")
+	}
+}
+
+func TestContractWritesRejectTemplateProject(t *testing.T) {
+	svc, stores := newServiceWithObservableFakes()
+	stores.Groups.Items = append(stores.Groups.Items, domain.Group{ID: 9, Name: "_system", Type: "system", Hidden: true})
+	stores.Projects.Items = append(stores.Projects.Items, domain.Project{ID: 909, Name: "_templates", GroupID: 9, Kind: "template"})
+	stores.Categories.Items = append(stores.Categories.Items, domain.InterfaceCategory{ID: 90, ProjectID: 909, Name: "API"})
+	stores.Interfaces.Items = append(stores.Interfaces.Items, domain.Interface{ID: 900, ProjectID: 909, CatID: 90, Title: "Template", Path: "/template", Method: "GET"})
+	rc := RequestContext{Actor: Actor{UID: 7, Username: "codex", Source: SourceCodex}}
+	meta := ChangeMeta{Source: SourceAIAgent, AgentProvider: "codex", ChangeReason: "test", ChangeSummary: "test"}
+
+	cases := []struct {
+		name string
+		run  func() error
+	}{
+		{
+			name: "create group",
+			run: func() error {
+				_, err := svc.CreateGroup(context.Background(), rc, CreateGroupInput{ProjectID: 909, Name: "Bad"}, meta)
+				return err
+			},
+		},
+		{
+			name: "update group",
+			run: func() error {
+				_, err := svc.UpdateGroup(context.Background(), rc, UpdateGroupInput{ID: 90, Name: "Bad"}, meta)
+				return err
+			},
+		},
+		{
+			name: "upsert group",
+			run: func() error {
+				_, err := svc.UpsertGroup(context.Background(), rc, UpsertGroupInput{ProjectID: 909, Name: "Bad"}, meta)
+				return err
+			},
+		},
+		{
+			name: "create interface",
+			run: func() error {
+				_, err := svc.CreateInterface(context.Background(), rc, CreateInterfaceInput{ProjectID: 909, GroupID: 90, Title: "Bad", Method: "GET", Path: "/bad"}, meta)
+				return err
+			},
+		},
+		{
+			name: "update interface",
+			run: func() error {
+				_, err := svc.UpdateInterface(context.Background(), rc, UpdateInterfaceInput{ID: 900, Title: "Bad"}, meta)
+				return err
+			},
+		},
+		{
+			name: "upsert interface",
+			run: func() error {
+				_, err := svc.UpsertInterface(context.Background(), rc, UpsertInterfaceInput{CreateInterfaceInput: CreateInterfaceInput{ProjectID: 909, GroupID: 90, Title: "Bad", Method: "GET", Path: "/bad"}}, meta)
+				return err
+			},
+		},
+		{
+			name: "upsert batch",
+			run: func() error {
+				_, err := svc.UpsertInterfacesBatch(context.Background(), rc, UpsertInterfacesBatchInput{ProjectID: 909, GroupID: 90, Items: []BatchInterfaceInput{{Title: "Bad", Method: "GET", Path: "/bad"}}}, meta)
+				return err
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.run()
+			if err == nil || !strings.Contains(err.Error(), "template") {
+				t.Fatalf("expected template project rejection, got %v", err)
+			}
+		})
 	}
 }
 

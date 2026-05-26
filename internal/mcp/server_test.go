@@ -16,7 +16,7 @@ import (
 
 func TestHandlerExposesContractTools(t *testing.T) {
 	raw := "secret"
-	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), nil, fakeTokenStore{tok: &domain.ContractToken{
 		Name:       "codex-token",
 		TokenHash:  domain.HashContractToken(raw),
 		ActorUID:   7,
@@ -56,6 +56,10 @@ func TestHandlerExposesContractTools(t *testing.T) {
 		"search_interfaces":       {},
 		"upsert_interface":        {},
 		"upsert_interfaces_batch": {},
+		"list_templates":          {},
+		"search_templates":        {},
+		"get_template":            {},
+		"update_template":         {},
 	}
 	for _, tool := range got.Tools {
 		delete(want, tool.Name)
@@ -66,7 +70,7 @@ func TestHandlerExposesContractTools(t *testing.T) {
 }
 
 func TestHandlerAllowsNoTokenByDefault(t *testing.T) {
-	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil))
+	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil, nil))
 	defer httpServer.Close()
 
 	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
@@ -84,7 +88,7 @@ func TestHandlerAllowsNoTokenByDefault(t *testing.T) {
 }
 
 func TestHandlerRequiresTokenWhenAuthEnabled(t *testing.T) {
-	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), nil))
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), nil, nil))
 	defer httpServer.Close()
 
 	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
@@ -98,7 +102,7 @@ func TestHandlerRequiresTokenWhenAuthEnabled(t *testing.T) {
 
 func TestHandlerExposesNameOnlyToolSchemas(t *testing.T) {
 	raw := "secret"
-	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), nil, fakeTokenStore{tok: &domain.ContractToken{
 		Name:       "codex-token",
 		TokenHash:  domain.HashContractToken(raw),
 		ActorUID:   7,
@@ -138,7 +142,7 @@ func TestHandlerExposesNameOnlyToolSchemas(t *testing.T) {
 }
 
 func TestHandlerExposesStructuredSchemaFields(t *testing.T) {
-	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil))
+	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil, nil))
 	defer httpServer.Close()
 
 	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
@@ -176,6 +180,47 @@ func TestHandlerExposesStructuredSchemaFields(t *testing.T) {
 	}
 	if !strings.Contains(batchSchema, "interfaces") {
 		t.Fatalf("batch schema missing interfaces array: %s", batchSchema)
+	}
+}
+
+func TestHandlerExposesTemplateDocumentSchema(t *testing.T) {
+	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil, nil))
+	defer httpServer.Close()
+
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
+	session, err := client.Connect(context.Background(), &mcpsdk.StreamableClientTransport{Endpoint: httpServer.URL}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	got, err := session.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var schema string
+	for _, tool := range got.Tools {
+		if tool.Name != "update_template" {
+			continue
+		}
+		data, err := json.Marshal(tool.InputSchema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		schema = string(data)
+	}
+	if schema == "" {
+		t.Fatal("update_template schema not found")
+	}
+	for _, required := range []string{"key", "markdown", "change_reason", "change_summary"} {
+		if !strings.Contains(schema, required) {
+			t.Fatalf("update_template schema missing %s: %s", required, schema)
+		}
+	}
+	for _, forbidden := range []string{"method", "path", "request_schema", "response_schema", "req_query", "res_body"} {
+		if strings.Contains(schema, forbidden) {
+			t.Fatalf("update_template schema exposes interface field %s: %s", forbidden, schema)
+		}
 	}
 }
 

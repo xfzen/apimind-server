@@ -6,6 +6,7 @@ import (
 
 	"apimind/internal/contract"
 	"apimind/internal/domain"
+	templatesvc "apimind/internal/service/template"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -225,6 +226,42 @@ type upsertInterfaceOutput struct {
 
 type upsertInterfacesBatchOutput = contract.UpsertInterfacesBatchResult
 
+type templateListInput struct {
+	Category  string `json:"category,omitempty" jsonschema:"optional template category name"`
+	AssetType string `json:"asset_type,omitempty" jsonschema:"optional template asset type"`
+	Keyword   string `json:"keyword,omitempty" jsonschema:"optional keyword for title, key, or description"`
+	Limit     int64  `json:"limit,omitempty" jsonschema:"maximum number of templates"`
+}
+
+type templateGetInput struct {
+	Key string `json:"key" jsonschema:"template key"`
+}
+
+type templateUpdateInput struct {
+	Key           string `json:"key" jsonschema:"template key"`
+	Title         string `json:"title,omitempty" jsonschema:"template title"`
+	Description   string `json:"description,omitempty" jsonschema:"template description"`
+	Markdown      string `json:"markdown" jsonschema:"template Markdown content"`
+	ChangeReason  string `json:"change_reason" jsonschema:"change reason for this template update"`
+	ChangeSummary string `json:"change_summary" jsonschema:"short summary of this template update"`
+}
+
+type templateOutput struct {
+	Key         string `json:"key"`
+	Title       string `json:"title"`
+	Category    string `json:"category,omitempty"`
+	CategoryID  int64  `json:"category_id,omitempty"`
+	AssetType   string `json:"asset_type"`
+	Description string `json:"description,omitempty"`
+	Markdown    string `json:"markdown"`
+	Source      string `json:"source"`
+	UpdatedAt   int64  `json:"updated_at"`
+}
+
+type listTemplatesOutput struct {
+	Items []templateOutput `json:"items"`
+}
+
 type resolvedProject struct {
 	Workspace contract.Space
 	Project   contract.Project
@@ -235,7 +272,7 @@ type resolvedCat struct {
 	Cat contract.Group
 }
 
-func registerTools(srv *mcpsdk.Server, contracts *contract.Service, resolveRequestContext requestContextResolver) {
+func registerTools(srv *mcpsdk.Server, contracts *contract.Service, templates *templatesvc.Service, resolveRequestContext requestContextResolver) {
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "ping", Description: "Check ApiMind MCP contract service health"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
 		return nil, contracts.Ping(ctx), nil
 	})
@@ -454,6 +491,56 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, resolveReque
 		}
 		return nil, out, nil
 	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_templates", Description: "List ApiMind Markdown templates from the system template registry"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateListInput) (*mcpsdk.CallToolResult, listTemplatesOutput, error) {
+		docs, err := mustTemplateService(templates).List(ctx, templatesvc.ListInput{
+			Category:  in.Category,
+			AssetType: in.AssetType,
+			Keyword:   in.Keyword,
+			Limit:     in.Limit,
+		})
+		if err != nil {
+			return nil, listTemplatesOutput{}, err
+		}
+		return nil, mapTemplates(docs), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_templates", Description: "Search ApiMind Markdown templates from the system template registry"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateListInput) (*mcpsdk.CallToolResult, listTemplatesOutput, error) {
+		docs, err := mustTemplateService(templates).Search(ctx, templatesvc.ListInput{
+			Category:  in.Category,
+			AssetType: in.AssetType,
+			Keyword:   in.Keyword,
+			Limit:     in.Limit,
+		})
+		if err != nil {
+			return nil, listTemplatesOutput{}, err
+		}
+		return nil, mapTemplates(docs), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_template", Description: "Get one ApiMind Markdown template by key"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateGetInput) (*mcpsdk.CallToolResult, templateOutput, error) {
+		doc, err := mustTemplateService(templates).Get(ctx, templatesvc.GetInput{Key: in.Key})
+		if err != nil {
+			return nil, templateOutput{}, err
+		}
+		return nil, mapTemplate(doc), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_template", Description: "Update one ApiMind Markdown template by key. This tool only accepts Markdown template document fields."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateUpdateInput) (*mcpsdk.CallToolResult, templateOutput, error) {
+		rc, err := resolveRequestContext(req)
+		if err != nil {
+			return nil, templateOutput{}, err
+		}
+		doc, err := mustTemplateService(templates).Update(ctx, templatesvc.UpdateInput{
+			ActorUID:      rc.Actor.UID,
+			Key:           in.Key,
+			Title:         in.Title,
+			Description:   in.Description,
+			Markdown:      in.Markdown,
+			ChangeReason:  in.ChangeReason,
+			ChangeSummary: in.ChangeSummary,
+		})
+		if err != nil {
+			return nil, templateOutput{}, err
+		}
+		return nil, mapTemplate(doc), nil
+	})
 }
 
 func writeContext(req *mcpsdk.CallToolRequest, metaIn changeMetaInput, resolveRequestContext requestContextResolver) (contract.RequestContext, contract.ChangeMeta, error) {
@@ -476,6 +563,13 @@ func writeContext(req *mcpsdk.CallToolRequest, metaIn changeMetaInput, resolveRe
 func mustService(svc *contract.Service) *contract.Service {
 	if svc == nil {
 		panic("contract service is not configured")
+	}
+	return svc
+}
+
+func mustTemplateService(svc *templatesvc.Service) *templatesvc.Service {
+	if svc == nil {
+		panic("template service is not configured")
 	}
 	return svc
 }
@@ -702,6 +796,28 @@ func mapInterfaceDetail(project resolvedProject, catNames map[int64]string, item
 		ResBodyType:         item.ResBodyType,
 		ResBody:             item.ResBody,
 		ResBodyIsJSONSchema: item.ResBodyIsJSONSchema,
+	}
+}
+
+func mapTemplates(items []templatesvc.TemplateDocument) listTemplatesOutput {
+	out := make([]templateOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapTemplate(item))
+	}
+	return listTemplatesOutput{Items: out}
+}
+
+func mapTemplate(item templatesvc.TemplateDocument) templateOutput {
+	return templateOutput{
+		Key:         item.Key,
+		Title:       item.Title,
+		Category:    item.Category,
+		CategoryID:  item.CategoryID,
+		AssetType:   item.AssetType,
+		Description: item.Description,
+		Markdown:    item.Markdown,
+		Source:      item.Source,
+		UpdatedAt:   item.UpdatedAt,
 	}
 }
 

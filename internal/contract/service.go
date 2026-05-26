@@ -27,6 +27,24 @@ func (s *Service) Ping(ctx context.Context) PingResult {
 	return PingResult{OK: true}
 }
 
+func (s *Service) rejectTemplateProjectByID(ctx context.Context, projectID int64) error {
+	if projectID <= 0 || s.deps.Projects == nil {
+		return nil
+	}
+	project, err := s.deps.Projects.Get(ctx, projectID)
+	if err != nil {
+		return err
+	}
+	return rejectTemplateProject(project)
+}
+
+func rejectTemplateProject(project *domain.Project) error {
+	if project != nil && strings.TrimSpace(project.Kind) == "template" {
+		return PermissionDenied("template project must be modified through template tools")
+	}
+	return nil
+}
+
 func (s *Service) ListSpaces(ctx context.Context, rc RequestContext, in ListSpacesInput) (ListSpacesResult, error) {
 	if s.deps.Groups == nil {
 		return ListSpacesResult{}, InvalidArgument("group store is required")
@@ -144,6 +162,9 @@ func (s *Service) CreateGroup(ctx context.Context, rc RequestContext, in CreateG
 	if err := rc.Scope.RequireProject(projectID); err != nil {
 		return Group{}, err
 	}
+	if err := s.rejectTemplateProjectByID(ctx, projectID); err != nil {
+		return Group{}, err
+	}
 	if err := meta.Validate(); err != nil {
 		return Group{}, err
 	}
@@ -188,6 +209,9 @@ func (s *Service) UpdateGroup(ctx context.Context, rc RequestContext, in UpdateG
 	if err := rc.Scope.RequireProject(current.ProjectID); err != nil {
 		return Group{}, err
 	}
+	if err := s.rejectTemplateProjectByID(ctx, current.ProjectID); err != nil {
+		return Group{}, err
+	}
 	updates := bson.M{
 		"source":              string(meta.Source),
 		"agent_provider":      strings.TrimSpace(meta.AgentProvider),
@@ -228,6 +252,9 @@ func (s *Service) UpsertGroup(ctx context.Context, rc RequestContext, in UpsertG
 		return UpsertGroupResult{Action: "update", Group: group}, err
 	}
 	if err := rc.Scope.RequireProject(in.ProjectID); err != nil {
+		return UpsertGroupResult{}, err
+	}
+	if err := s.rejectTemplateProjectByID(ctx, in.ProjectID); err != nil {
 		return UpsertGroupResult{}, err
 	}
 	if strings.TrimSpace(in.Name) != "" {
@@ -299,6 +326,9 @@ func (s *Service) SearchInterfaces(ctx context.Context, rc RequestContext, in Se
 
 func (s *Service) CreateInterface(ctx context.Context, rc RequestContext, in CreateInterfaceInput, meta ChangeMeta) (InterfaceDetail, error) {
 	if err := rc.Scope.RequireProject(in.ProjectID); err != nil {
+		return InterfaceDetail{}, err
+	}
+	if err := s.rejectTemplateProjectByID(ctx, in.ProjectID); err != nil {
 		return InterfaceDetail{}, err
 	}
 	if err := meta.Validate(); err != nil {
@@ -412,6 +442,9 @@ func (s *Service) UpdateInterface(ctx context.Context, rc RequestContext, in Upd
 		return InterfaceDetail{}, NotFound("interface not found")
 	}
 	if err := rc.Scope.RequireProject(current.ProjectID); err != nil {
+		return InterfaceDetail{}, err
+	}
+	if err := s.rejectTemplateProjectByID(ctx, current.ProjectID); err != nil {
 		return InterfaceDetail{}, err
 	}
 	updates := changeMetaUpdates(rc, meta)
@@ -601,6 +634,9 @@ func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in Ups
 	if err := rc.Scope.RequireProject(in.ProjectID); err != nil {
 		return UpsertInterfaceResult{}, err
 	}
+	if err := s.rejectTemplateProjectByID(ctx, in.ProjectID); err != nil {
+		return UpsertInterfaceResult{}, err
+	}
 	existing, err := s.deps.Interfaces.FindByPath(ctx, in.ProjectID, strings.TrimSpace(in.Path), method, bson.M{"_id": 1})
 	if err != nil {
 		return UpsertInterfaceResult{}, err
@@ -637,6 +673,9 @@ func (s *Service) UpsertInterface(ctx context.Context, rc RequestContext, in Ups
 
 func (s *Service) UpsertInterfacesBatch(ctx context.Context, rc RequestContext, in UpsertInterfacesBatchInput, meta ChangeMeta) (UpsertInterfacesBatchResult, error) {
 	if err := rc.Scope.RequireProject(in.ProjectID); err != nil {
+		return UpsertInterfacesBatchResult{}, err
+	}
+	if err := s.rejectTemplateProjectByID(ctx, in.ProjectID); err != nil {
 		return UpsertInterfacesBatchResult{}, err
 	}
 	if err := meta.Validate(); err != nil {
