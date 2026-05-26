@@ -31,6 +31,7 @@ func main() {
 	mockruntime.RegisterRoutes(server, mockruntime.NewServer(*ctx.MockServer))
 	if c.MCP.Enabled {
 		contractmcp.RegisterRoutes(server, contractmcp.Config{
+			AuthEnabled:    c.MCP.AuthEnabled,
 			Path:           c.MCP.Path,
 			AllowedOrigins: c.MCP.AllowedOrigins,
 		}, ctx.ContractService, ctx.ContractTokens)

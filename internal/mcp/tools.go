@@ -198,12 +198,12 @@ type resolvedCat struct {
 	Cat contract.Group
 }
 
-func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
+func registerTools(srv *mcpsdk.Server, contracts *contract.Service, resolveRequestContext requestContextResolver) {
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "ping", Description: "Check ApiMind MCP contract service health"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
 		return nil, contracts.Ping(ctx), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_workspaces", Description: "List or search read-only ApiMind workspaces by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listWorkspacesInput) (*mcpsdk.CallToolResult, listWorkspacesOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listWorkspacesOutput{}, err
 		}
@@ -214,7 +214,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapWorkspaces(out.Items), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_workspace", Description: "Get a read-only ApiMind workspace by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in workspaceInput) (*mcpsdk.CallToolResult, workspaceOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, workspaceOutput{}, err
 		}
@@ -225,7 +225,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapWorkspace(space), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_projects", Description: "List ApiMind projects inside a workspace by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, listProjectsOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listProjectsOutput{}, err
 		}
@@ -241,7 +241,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapProjects(space, projects), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_project", Description: "Get a read-only ApiMind project by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, projectOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, projectOutput{}, err
 		}
@@ -252,7 +252,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapProject(resolved.Workspace, resolved.Project), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_cats", Description: "List ApiMind interface cats by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, listCatsOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listCatsOutput{}, err
 		}
@@ -267,7 +267,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapCats(resolved, out.Items), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_cat", Description: "Get an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in catInput) (*mcpsdk.CallToolResult, catOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, catOutput{}, err
 		}
@@ -278,7 +278,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapCat(resolved.resolvedProject, resolved.Cat), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_cat", Description: "Create or update an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertCatInput) (*mcpsdk.CallToolResult, upsertCatOutput, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertCatOutput{}, err
 		}
@@ -293,7 +293,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, upsertCatOutput{Action: out.Action, Cat: mapCat(project, out.Group)}, nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_cat", Description: "Update an ApiMind interface cat by workspace, project, and current cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateCatInput) (*mcpsdk.CallToolResult, catOutput, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, catOutput{}, err
 		}
@@ -312,7 +312,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapCat(resolved.resolvedProject, out), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_interfaces", Description: "List ApiMind interfaces by workspace, project, and optional cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listInterfacesOutput{}, err
 		}
@@ -331,7 +331,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_interfaces", Description: "Search ApiMind interfaces by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in searchInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listInterfacesOutput{}, err
 		}
@@ -350,7 +350,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_interface", Description: "Get an ApiMind interface by workspace, project, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in interfaceRefInput) (*mcpsdk.CallToolResult, interfaceDetailOutput, error) {
-		rc, err := requestContextFromToolRequest(req)
+		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, interfaceDetailOutput{}, err
 		}
@@ -365,7 +365,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 		return nil, mapInterfaceDetail(project, catNames, detail), nil
 	})
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interface", Description: "Create or update an ApiMind interface by workspace, project, cat, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfaceInput) (*mcpsdk.CallToolResult, upsertInterfaceOutput, error) {
-		rc, meta, err := writeContext(req, in.changeMetaInput)
+		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertInterfaceOutput{}, err
 		}
@@ -387,8 +387,8 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service) {
 	})
 }
 
-func writeContext(req *mcpsdk.CallToolRequest, metaIn changeMetaInput) (contract.RequestContext, contract.ChangeMeta, error) {
-	rc, err := requestContextFromToolRequest(req)
+func writeContext(req *mcpsdk.CallToolRequest, metaIn changeMetaInput, resolveRequestContext requestContextResolver) (contract.RequestContext, contract.ChangeMeta, error) {
+	rc, err := resolveRequestContext(req)
 	if err != nil {
 		return contract.RequestContext{}, contract.ChangeMeta{}, err
 	}

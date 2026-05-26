@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	AuthEnabled    bool
 	Path           string
 	AllowedOrigins []string
 }
@@ -24,19 +25,26 @@ func RegisterRoutes(server *rest.Server, cfg Config, contracts *contract.Service
 }
 
 func Handler(cfg Config, contracts *contract.Service, tokens TokenStore) http.Handler {
-	srv := newServer(contracts)
+	resolveRequestContext := devRequestContextFromToolRequest
+	srv := newServer(contracts, resolveRequestContext)
 	stream := mcpsdk.NewStreamableHTTPHandler(func(req *http.Request) *mcpsdk.Server {
 		return srv
 	}, &mcpsdk.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
-	return originMiddleware(cfg.AllowedOrigins, mcpauth.RequireBearerToken(tokenVerifier(tokens), nil)(stream))
+	handler := http.Handler(stream)
+	if cfg.AuthEnabled {
+		resolveRequestContext = requestContextFromToolRequest
+		srv = newServer(contracts, resolveRequestContext)
+		handler = mcpauth.RequireBearerToken(tokenVerifier(tokens), nil)(stream)
+	}
+	return originMiddleware(cfg.AllowedOrigins, handler)
 }
 
-func newServer(contracts *contract.Service) *mcpsdk.Server {
+func newServer(contracts *contract.Service, resolveRequestContext requestContextResolver) *mcpsdk.Server {
 	srv := mcpsdk.NewServer(&mcpsdk.Implementation{
 		Name:    "apimind-contract",
 		Version: "0.1.0",
 	}, nil)
-	registerTools(srv, contracts)
+	registerTools(srv, contracts, resolveRequestContext)
 	return srv
 }
 

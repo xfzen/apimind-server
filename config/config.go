@@ -19,6 +19,7 @@ type YapiConf struct {
 
 type MCPConf struct {
 	Enabled        bool     `json:",default=false"`
+	AuthEnabled    bool     `json:",default=false"`
 	Path           string   `json:",default=/mcp"`
 	AllowedOrigins []string `json:",optional"`
 }

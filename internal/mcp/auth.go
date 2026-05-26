@@ -16,6 +16,8 @@ import (
 
 const requestContextExtraKey = "apimind_contract_request_context"
 
+type requestContextResolver func(*mcpsdk.CallToolRequest) (contract.RequestContext, error)
+
 type TokenStore interface {
 	FindEnabledByHash(ctx context.Context, tokenHash string) (*domain.ContractToken, error)
 }
@@ -59,6 +61,13 @@ func requestContextFromToolRequest(req *mcpsdk.CallToolRequest) (contract.Reques
 		return contract.RequestContext{}, contract.PermissionDenied("invalid mcp token context")
 	}
 	return rc, nil
+}
+
+func devRequestContextFromToolRequest(_ *mcpsdk.CallToolRequest) (contract.RequestContext, error) {
+	return contract.RequestContext{
+		Actor: contract.Actor{UID: 0, Username: "codex-dev", Source: contract.SourceCodex},
+		Scope: contract.Scope{},
+	}, nil
 }
 
 func originMiddleware(allowed []string, next http.Handler) http.Handler {

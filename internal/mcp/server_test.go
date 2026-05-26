@@ -16,7 +16,7 @@ import (
 
 func TestHandlerExposesContractTools(t *testing.T) {
 	raw := "secret"
-	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
 		Name:       "codex-token",
 		TokenHash:  domain.HashContractToken(raw),
 		ActorUID:   7,
@@ -64,9 +64,40 @@ func TestHandlerExposesContractTools(t *testing.T) {
 	}
 }
 
+func TestHandlerAllowsNoTokenByDefault(t *testing.T) {
+	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil))
+	defer httpServer.Close()
+
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
+	session, err := client.Connect(context.Background(), &mcpsdk.StreamableClientTransport{
+		Endpoint: httpServer.URL,
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	if _, err := session.ListTools(context.Background(), nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHandlerRequiresTokenWhenAuthEnabled(t *testing.T) {
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), nil))
+	defer httpServer.Close()
+
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test-client", Version: "0.1.0"}, nil)
+	_, err := client.Connect(context.Background(), &mcpsdk.StreamableClientTransport{
+		Endpoint: httpServer.URL,
+	}, nil)
+	if err == nil {
+		t.Fatal("Connect() error = nil, want missing bearer token error")
+	}
+}
+
 func TestHandlerExposesNameOnlyToolSchemas(t *testing.T) {
 	raw := "secret"
-	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
+	httpServer := httptest.NewServer(Handler(Config{AuthEnabled: true}, contract.NewService(contract.Deps{}), fakeTokenStore{tok: &domain.ContractToken{
 		Name:       "codex-token",
 		TokenHash:  domain.HashContractToken(raw),
 		ActorUID:   7,
