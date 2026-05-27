@@ -11,6 +11,7 @@ type GroupLite {
   groupDesc string `json:"group_desc,optional"`
   role      string `json:"role"` // current user's role in group
   typ       string `json:"type,optional"`
+  hidden    bool   `json:"hidden,optional"`
 }
 
 type GroupCustomField {
@@ -24,6 +25,7 @@ type GroupInfo {
   groupDesc    string           `json:"group_desc"`
   role         string           `json:"role"` // current user's role in group
   typ          string           `json:"type"`
+  hidden       bool             `json:"hidden,optional"`
   uid          int64            `json:"uid,optional"`
   customField1 GroupCustomField `json:"custom_field1"`
 }

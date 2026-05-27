@@ -7,6 +7,7 @@ import (
 	mockruntime "apimind/internal/mock"
 	advmocksvc "apimind/internal/service/advmock"
 	colsvc "apimind/internal/service/col"
+	docsvc "apimind/internal/service/doc"
 	groupsvc "apimind/internal/service/group"
 	ifacesvc "apimind/internal/service/interface"
 	projectsvc "apimind/internal/service/project"
@@ -36,6 +37,7 @@ type ServiceContext struct {
 	Collections       *persist.InterfaceCollectionRepository
 	Cases             *persist.InterfaceCaseRepository
 	Wikis             *persist.WikiRepository
+	Docs              *persist.DocRepository
 	AdvancedMocks     *persist.AdvancedMockRepository
 	AdvancedMockCases *persist.AdvancedMockCaseRepository
 	Tokens            *persist.TokenRepository
@@ -51,6 +53,7 @@ type ServiceContext struct {
 	ColService        *colsvc.Service
 	AdvMockService    *advmocksvc.Service
 	WikiService       *wikisvc.Service
+	DocService        *docsvc.Service
 	ContractService   *contract.Service
 	TemplateService   *templatesvc.Service
 }
@@ -117,6 +120,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		_ = client.Disconnect(context.Background())
 		panic(fmt.Sprintf("initialize wiki repository: %v", err))
 	}
+	docRepo, err := persist.NewDocRepository(db, sequences)
+	if err != nil {
+		_ = client.Disconnect(context.Background())
+		panic(fmt.Sprintf("initialize doc repository: %v", err))
+	}
 	tokenRepo, err := persist.NewTokenRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -155,6 +163,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	interfaceService := &ifacesvc.Service{Interfaces: interfaceRepo, Categories: categoryRepo}
 	colService := colsvc.NewService(5*time.Second, projectRepo, collectionRepo, caseRepo, interfaceRepo, tokenRepo)
 	wikiService := wikisvc.NewService(wikiRepo, logRepo)
+	docService := docsvc.NewService(docsvc.Deps{
+		Docs:     docRepo,
+		Groups:   groupRepo,
+		Projects: projectRepo,
+		Wikis:    wikiRepo,
+	})
 	contractService := contract.NewService(contract.Deps{
 		Groups:           groupRepo,
 		Projects:         projectRepo,
@@ -210,6 +224,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Collections:       collectionRepo,
 		Cases:             caseRepo,
 		Wikis:             wikiRepo,
+		Docs:              docRepo,
 		AdvancedMocks:     advMockRepo,
 		AdvancedMockCases: advMockCaseRepo,
 		Tokens:            tokenRepo,
@@ -225,6 +240,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ColService:        colService,
 		AdvMockService:    advMockService,
 		WikiService:       wikiService,
+		DocService:        docService,
 		ContractService:   contractService,
 		TemplateService:   templateService,
 	}

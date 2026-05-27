@@ -24,6 +24,7 @@ func groupLite(g domain.Group) types.GroupLite {
 		GroupDesc: g.Description,
 		Role:      "owner",
 		Typ:       g.Type,
+		Hidden:    g.Hidden,
 	}
 }
 
@@ -37,6 +38,7 @@ func groupInfo(g *domain.Group) types.GroupInfo {
 		GroupDesc: g.Description,
 		Role:      "owner",
 		Typ:       g.Type,
+		Hidden:    g.Hidden,
 		Uid:       g.UID,
 		CustomField1: types.GroupCustomField{
 			Name:   g.CustomField.Name,

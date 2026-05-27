@@ -314,6 +314,79 @@ type DelProjectReq struct {
 	Id int64 `json:"id,optional" form:"id,optional"`
 }
 
+type DocCreateReq struct {
+	WorkspaceId int64    `json:"workspace_id"`
+	ProjectId   int64    `json:"project_id,optional"`
+	ParentId    int64    `json:"parent_id,optional"`
+	Title       string   `json:"title"`
+	Slug        string   `json:"slug,optional"`
+	ContentMd   string   `json:"content_md,optional"`
+	DocType     string   `json:"doc_type,optional"`
+	Tags        []string `json:"tags,optional"`
+	Sort        int64    `json:"sort,optional"`
+}
+
+type DocDeleteReq struct {
+	Id int64 `json:"id"`
+}
+
+type DocExportReq struct {
+	Id          int64 `form:"id,optional"`
+	WorkspaceId int64 `form:"workspace_id,optional"`
+	ProjectId   int64 `form:"project_id,optional"`
+}
+
+type DocGetReq struct {
+	Id int64 `form:"id"`
+}
+
+type DocGetResp struct {
+	YapiResp
+	Data DocItem `json:"data"`
+}
+
+type DocItem struct {
+	Id          int64    `json:"id"`
+	WorkspaceId int64    `json:"workspace_id"`
+	ProjectId   int64    `json:"project_id"`
+	ParentId    int64    `json:"parent_id"`
+	Title       string   `json:"title"`
+	Slug        string   `json:"slug,optional"`
+	ContentMd   string   `json:"content_md,optional"`
+	DocType     string   `json:"doc_type"`
+	Tags        []string `json:"tags,optional"`
+	Sort        int64    `json:"sort"`
+	CreatedBy   int64    `json:"created_by"`
+	UpdatedBy   int64    `json:"updated_by"`
+	CreatedAt   int64    `json:"created_at"`
+	UpdatedAt   int64    `json:"updated_at"`
+}
+
+type DocMoveReq struct {
+	Id       int64 `json:"id"`
+	ParentId int64 `json:"parent_id"`
+	Sort     int64 `json:"sort"`
+}
+
+type DocUpdateReq struct {
+	Id        int64    `json:"id"`
+	Title     string   `json:"title"`
+	Slug      string   `json:"slug,optional"`
+	ContentMd string   `json:"content_md"`
+	DocType   string   `json:"doc_type,optional"`
+	Tags      []string `json:"tags,optional"`
+}
+
+type DocsListReq struct {
+	WorkspaceId int64 `form:"workspace_id"`
+	ProjectId   int64 `form:"project_id,optional"`
+}
+
+type DocsListResp struct {
+	YapiResp
+	Data []DocItem `json:"data"`
+}
+
 type Empty struct {
 }
 
@@ -438,6 +511,7 @@ type GroupInfo struct {
 	GroupDesc    string           `json:"group_desc"`
 	Role         string           `json:"role"` // current user's role in group
 	Typ          string           `json:"type"`
+	Hidden       bool             `json:"hidden,optional"`
 	Uid          int64            `json:"uid,optional"`
 	CustomField1 GroupCustomField `json:"custom_field1"`
 }
@@ -453,6 +527,7 @@ type GroupLite struct {
 	GroupDesc string `json:"group_desc,optional"`
 	Role      string `json:"role"` // current user's role in group
 	Typ       string `json:"type,optional"`
+	Hidden    bool   `json:"hidden,optional"`
 }
 
 type GroupMemberChangeReq struct {
@@ -1233,6 +1308,23 @@ type WikiDescReq struct {
 	Desc        string `json:"desc,optional" form:"desc,optional"`
 	Markdown    string `json:"markdown,optional" form:"markdown,optional"`
 	EmailNotice bool   `json:"email_notice,optional" form:"email_notice,optional"`
+}
+
+type WorkspaceDocsProject struct {
+	Id      int64  `json:"_id"`
+	Name    string `json:"name"`
+	GroupId int64  `json:"group_id"`
+	Desc    string `json:"desc"`
+	Kind    string `json:"kind"`
+}
+
+type WorkspaceDocsProjectReq struct {
+	WorkspaceId int64 `form:"workspace_id"`
+}
+
+type WorkspaceDocsProjectResp struct {
+	YapiResp
+	Data WorkspaceDocsProject `json:"data"`
 }
 
 type YapiListResp struct {

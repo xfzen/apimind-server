@@ -19,6 +19,7 @@ import "apis/plugin.api"
 import "apis/open.api"
 import "apis/test.api"
 import "apis/template.api"
+import "apis/doc.api"
 
 @server (
 	group:  apimind
@@ -227,6 +228,46 @@ service apimind {
 	@doc "更新模板"
 	@handler UpdateTemplate
 	post /templates/update (TemplateUpdateReq) returns (TemplateGetResp)
+
+	@doc "Docs 列表"
+	@handler ListDocs
+	get /docs/list (DocsListReq) returns (DocsListResp)
+
+	@doc "获取或初始化工作区文档项目"
+	@handler WorkspaceDocsProject
+	get /docs/workspace_project (WorkspaceDocsProjectReq) returns (WorkspaceDocsProjectResp)
+
+	@doc "Docs 详情"
+	@handler GetDoc
+	get /docs/get (DocGetReq) returns (DocGetResp)
+
+	@doc "Docs 创建"
+	@handler CreateDoc
+	post /docs/create (DocCreateReq) returns (DocGetResp)
+
+	@doc "Docs 更新"
+	@handler UpdateDoc
+	post /docs/update (DocUpdateReq) returns (DocGetResp)
+
+	@doc "Docs 移动排序"
+	@handler MoveDoc
+	post /docs/move (DocMoveReq) returns (DocGetResp)
+
+	@doc "Docs 删除"
+	@handler DeleteDoc
+	post /docs/delete (DocDeleteReq) returns (YapiResp)
+
+	@doc "Docs 单文档 HTML 导出"
+	@handler ExportDocHTML
+	get /docs/export/html (DocExportReq)
+
+	@doc "Project Wiki HTML 导出"
+	@handler ExportProjectDocsHTML
+	get /docs/export/project (DocExportReq)
+
+	@doc "Workspace Docs HTML 导出"
+	@handler ExportWorkspaceDocsHTML
+	get /docs/export/workspace (DocExportReq)
 
 	@doc "新增接口"
 	@handler AddInterface

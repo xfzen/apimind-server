@@ -151,9 +151,13 @@ func (r *GroupRepository) CountMemberOccurrences(ctx context.Context, groupID, u
 	return r.coll.CountDocuments(ctx, filter)
 }
 
-// ListPublic returns all public groups.
+func visibleWorkspaceListFilter() bson.M {
+	return bson.M{"type": bson.M{"$in": []string{"public", "system"}}}
+}
+
+// ListPublic returns all workspaces that should appear in the original workspace UI.
 func (r *GroupRepository) ListPublic(ctx context.Context) ([]domain.Group, error) {
-	cursor, err := r.coll.Find(ctx, bson.M{"type": "public"})
+	cursor, err := r.coll.Find(ctx, visibleWorkspaceListFilter())
 	if err != nil {
 		return nil, err
 	}

@@ -112,6 +112,66 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.UpdateColIndexHandler(serverCtx),
 			},
 			{
+				// Docs 创建
+				Method:  http.MethodPost,
+				Path:    "/docs/create",
+				Handler: apimind.CreateDocHandler(serverCtx),
+			},
+			{
+				// Docs 删除
+				Method:  http.MethodPost,
+				Path:    "/docs/delete",
+				Handler: apimind.DeleteDocHandler(serverCtx),
+			},
+			{
+				// Docs 单文档 HTML 导出
+				Method:  http.MethodGet,
+				Path:    "/docs/export/html",
+				Handler: apimind.ExportDocHTMLHandler(serverCtx),
+			},
+			{
+				// Project Wiki HTML 导出
+				Method:  http.MethodGet,
+				Path:    "/docs/export/project",
+				Handler: apimind.ExportProjectDocsHTMLHandler(serverCtx),
+			},
+			{
+				// Workspace Docs HTML 导出
+				Method:  http.MethodGet,
+				Path:    "/docs/export/workspace",
+				Handler: apimind.ExportWorkspaceDocsHTMLHandler(serverCtx),
+			},
+			{
+				// Docs 详情
+				Method:  http.MethodGet,
+				Path:    "/docs/get",
+				Handler: apimind.GetDocHandler(serverCtx),
+			},
+			{
+				// Docs 列表
+				Method:  http.MethodGet,
+				Path:    "/docs/list",
+				Handler: apimind.ListDocsHandler(serverCtx),
+			},
+			{
+				// Docs 移动排序
+				Method:  http.MethodPost,
+				Path:    "/docs/move",
+				Handler: apimind.MoveDocHandler(serverCtx),
+			},
+			{
+				// Docs 更新
+				Method:  http.MethodPost,
+				Path:    "/docs/update",
+				Handler: apimind.UpdateDocHandler(serverCtx),
+			},
+			{
+				// 获取或初始化工作区文档项目
+				Method:  http.MethodGet,
+				Path:    "/docs/workspace_project",
+				Handler: apimind.WorkspaceDocsProjectHandler(serverCtx),
+			},
+			{
 				// 添加关注
 				Method:  http.MethodPost,
 				Path:    "/follow/add",
