@@ -2,11 +2,12 @@ package mcp
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"apimind/internal/contract"
 	"apimind/internal/domain"
-	templatesvc "apimind/internal/service/template"
+	docsvc "apimind/internal/service/doc"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -226,40 +227,61 @@ type upsertInterfaceOutput struct {
 
 type upsertInterfacesBatchOutput = contract.UpsertInterfacesBatchResult
 
-type templateListInput struct {
-	Category  string `json:"category,omitempty" jsonschema:"optional template category name"`
-	AssetType string `json:"asset_type,omitempty" jsonschema:"optional template asset type"`
-	Keyword   string `json:"keyword,omitempty" jsonschema:"optional keyword for title, key, or description"`
-	Limit     int64  `json:"limit,omitempty" jsonschema:"maximum number of templates"`
+type docCenterInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
 }
 
-type templateGetInput struct {
-	Key string `json:"key" jsonschema:"template key"`
+type listDocsInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Keyword   string `json:"keyword,omitempty" jsonschema:"optional title, slug, or tag keyword"`
+	Limit     int64  `json:"limit,omitempty" jsonschema:"maximum number of docs"`
 }
 
-type templateUpdateInput struct {
-	Key           string `json:"key" jsonschema:"template key"`
-	Title         string `json:"title,omitempty" jsonschema:"template title"`
-	Description   string `json:"description,omitempty" jsonschema:"template description"`
-	Markdown      string `json:"markdown" jsonschema:"template Markdown content"`
-	ChangeReason  string `json:"change_reason" jsonschema:"change reason for this template update"`
-	ChangeSummary string `json:"change_summary" jsonschema:"short summary of this template update"`
+type docRefInput struct {
+	Workspace string `json:"workspace" jsonschema:"workspace name"`
+	Slug      string `json:"slug,omitempty" jsonschema:"doc slug in the workspace doc center"`
+	Title     string `json:"title,omitempty" jsonschema:"doc title in the workspace doc center"`
 }
 
-type templateOutput struct {
-	Key         string `json:"key"`
-	Title       string `json:"title"`
-	Category    string `json:"category,omitempty"`
-	CategoryID  int64  `json:"category_id,omitempty"`
-	AssetType   string `json:"asset_type"`
-	Description string `json:"description,omitempty"`
-	Markdown    string `json:"markdown"`
-	Source      string `json:"source"`
-	UpdatedAt   int64  `json:"updated_at"`
+type upsertDocInput struct {
+	Workspace   string   `json:"workspace" jsonschema:"workspace name"`
+	Title       string   `json:"title" jsonschema:"doc title"`
+	Slug        string   `json:"slug,omitempty" jsonschema:"doc slug in the workspace doc center"`
+	ParentTitle string   `json:"parent_title,omitempty" jsonschema:"optional parent doc title, used as the doc group"`
+	ParentSlug  string   `json:"parent_slug,omitempty" jsonschema:"optional parent doc slug, used as the doc group"`
+	ContentMD   string   `json:"content_md" jsonschema:"Markdown document content"`
+	DocType     string   `json:"doc_type,omitempty" jsonschema:"doc type, defaults to markdown"`
+	Tags        []string `json:"tags,omitempty" jsonschema:"doc tags, for example template"`
+	Sort        int64    `json:"sort,omitempty" jsonschema:"sort order inside the doc center"`
+	changeMetaInput
 }
 
-type listTemplatesOutput struct {
-	Items []templateOutput `json:"items"`
+type docCenterOutput struct {
+	Workspace string `json:"workspace"`
+	Project   string `json:"project"`
+	Kind      string `json:"kind"`
+}
+
+type docOutput struct {
+	Workspace string   `json:"workspace"`
+	Project   string   `json:"project"`
+	Title     string   `json:"title"`
+	Slug      string   `json:"slug,omitempty"`
+	Parent    string   `json:"parent,omitempty"`
+	ContentMD string   `json:"content_md,omitempty"`
+	DocType   string   `json:"doc_type"`
+	Tags      []string `json:"tags,omitempty"`
+	Sort      int64    `json:"sort"`
+	UpdatedAt int64    `json:"updated_at"`
+}
+
+type listDocsOutput struct {
+	Items []docOutput `json:"items"`
+}
+
+type upsertDocOutput struct {
+	Action string    `json:"action"`
+	Doc    docOutput `json:"doc"`
 }
 
 type resolvedProject struct {
@@ -272,7 +294,7 @@ type resolvedCat struct {
 	Cat contract.Group
 }
 
-func registerTools(srv *mcpsdk.Server, contracts *contract.Service, templates *templatesvc.Service, resolveRequestContext requestContextResolver) {
+func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc.Service, resolveRequestContext requestContextResolver) {
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "ping", Description: "Check ApiMind MCP contract service health"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
 		return nil, contracts.Ping(ctx), nil
 	})
@@ -491,55 +513,144 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, templates *t
 		}
 		return nil, out, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_templates", Description: "List ApiMind Markdown templates from the system template registry"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateListInput) (*mcpsdk.CallToolResult, listTemplatesOutput, error) {
-		docs, err := mustTemplateService(templates).List(ctx, templatesvc.ListInput{
-			Category:  in.Category,
-			AssetType: in.AssetType,
-			Keyword:   in.Keyword,
-			Limit:     in.Limit,
-		})
-		if err != nil {
-			return nil, listTemplatesOutput{}, err
-		}
-		return nil, mapTemplates(docs), nil
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_templates", Description: "Search ApiMind Markdown templates from the system template registry"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateListInput) (*mcpsdk.CallToolResult, listTemplatesOutput, error) {
-		docs, err := mustTemplateService(templates).Search(ctx, templatesvc.ListInput{
-			Category:  in.Category,
-			AssetType: in.AssetType,
-			Keyword:   in.Keyword,
-			Limit:     in.Limit,
-		})
-		if err != nil {
-			return nil, listTemplatesOutput{}, err
-		}
-		return nil, mapTemplates(docs), nil
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_template", Description: "Get one ApiMind Markdown template by key"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateGetInput) (*mcpsdk.CallToolResult, templateOutput, error) {
-		doc, err := mustTemplateService(templates).Get(ctx, templatesvc.GetInput{Key: in.Key})
-		if err != nil {
-			return nil, templateOutput{}, err
-		}
-		return nil, mapTemplate(doc), nil
-	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_template", Description: "Update one ApiMind Markdown template by key. This tool only accepts Markdown template document fields."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in templateUpdateInput) (*mcpsdk.CallToolResult, templateOutput, error) {
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_doc_center", Description: "Get or initialize the default document center project for a workspace"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in docCenterInput) (*mcpsdk.CallToolResult, docCenterOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
-			return nil, templateOutput{}, err
+			return nil, docCenterOutput{}, err
 		}
-		doc, err := mustTemplateService(templates).Update(ctx, templatesvc.UpdateInput{
-			ActorUID:      rc.Actor.UID,
-			Key:           in.Key,
-			Title:         in.Title,
-			Description:   in.Description,
-			Markdown:      in.Markdown,
-			ChangeReason:  in.ChangeReason,
-			ChangeSummary: in.ChangeSummary,
+		workspace, project, err := resolveDocCenter(ctx, contracts, docs, rc, in.Workspace)
+		if err != nil {
+			return nil, docCenterOutput{}, err
+		}
+		return nil, docCenterOutput{Workspace: workspace.Name, Project: project.Name, Kind: project.Kind}, nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_docs", Description: "List Markdown docs in a workspace default document center. Template docs are represented as normal docs grouped or tagged as templates."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
+		rc, err := resolveRequestContext(req)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		workspace, project, err := resolveDocCenter(ctx, contracts, docs, rc, in.Workspace)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		return nil, mapDocItems(workspace.Name, project.Name, filterDocItems(items, in.Keyword, in.Limit), false), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_docs", Description: "Search docs in a workspace default document center by title, slug, or tag"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
+		rc, err := resolveRequestContext(req)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		workspace, project, err := resolveDocCenter(ctx, contracts, docs, rc, in.Workspace)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
+		if err != nil {
+			return nil, listDocsOutput{}, err
+		}
+		return nil, mapDocItems(workspace.Name, project.Name, filterDocItems(items, in.Keyword, in.Limit), false), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_doc", Description: "Get a Markdown doc from a workspace document center by slug or title"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in docRefInput) (*mcpsdk.CallToolResult, docOutput, error) {
+		rc, err := resolveRequestContext(req)
+		if err != nil {
+			return nil, docOutput{}, err
+		}
+		workspace, project, item, err := resolveDocCenterItem(ctx, contracts, docs, rc, in.Workspace, in.Slug, in.Title)
+		if err != nil {
+			return nil, docOutput{}, err
+		}
+		out, code, msg, err := mustDocService(docs).Get(ctx, docsvc.GetInput{ID: item.ID, Actor: docActor(rc)})
+		if err != nil {
+			return nil, docOutput{}, err
+		}
+		if code != 0 {
+			return nil, docOutput{}, serviceCodeError(code, msg)
+		}
+		if out.ID == 0 {
+			return nil, docOutput{}, contract.NotFound("doc not found")
+		}
+		items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
+		if err != nil {
+			return nil, docOutput{}, err
+		}
+		return nil, mapDocItem(workspace.Name, project.Name, parentTitle(item.ParentID, items), out, true), nil
+	})
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_doc", Description: "Create or update one Markdown doc in a workspace document center. Use document groups or tags such as template instead of template-specific tools."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertDocInput) (*mcpsdk.CallToolResult, upsertDocOutput, error) {
+		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		if strings.TrimSpace(meta.ChangeReason) == "" || strings.TrimSpace(meta.ChangeSummary) == "" {
+			return nil, upsertDocOutput{}, contract.InvalidArgument("change_reason and change_summary are required")
+		}
+		workspace, project, err := resolveDocCenter(ctx, contracts, docs, rc, in.Workspace)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		parentID, parentName, err := resolveParentDoc(items, in.ParentSlug, in.ParentTitle)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		if strings.TrimSpace(in.DocType) == "" {
+			in.DocType = docsvc.DocTypeMarkdown
+		}
+		existing, found, err := findDocItem(items, in.Slug, in.Title)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		if found {
+			out, code, msg, err := mustDocService(docs).Update(ctx, docsvc.UpdateInput{
+				ID:        existing.ID,
+				Title:     in.Title,
+				Slug:      in.Slug,
+				ContentMD: in.ContentMD,
+				DocType:   in.DocType,
+				Tags:      in.Tags,
+				Actor:     docActor(rc),
+			})
+			if err != nil {
+				return nil, upsertDocOutput{}, err
+			}
+			if code != 0 {
+				return nil, upsertDocOutput{}, serviceCodeError(code, msg)
+			}
+			if existing.ParentID != parentID || existing.Sort != in.Sort {
+				out, code, msg, err = mustDocService(docs).Move(ctx, docsvc.MoveInput{ID: existing.ID, ParentID: parentID, Sort: in.Sort, Actor: docActor(rc)})
+				if err != nil {
+					return nil, upsertDocOutput{}, err
+				}
+				if code != 0 {
+					return nil, upsertDocOutput{}, serviceCodeError(code, msg)
+				}
+			}
+			return nil, upsertDocOutput{Action: "updated", Doc: mapDocItem(workspace.Name, project.Name, parentName, out, true)}, nil
+		}
+		out, code, msg, err := mustDocService(docs).Create(ctx, docsvc.CreateInput{
+			Scope:     docsvc.Scope{WorkspaceID: workspace.ID, ProjectID: project.ID},
+			ParentID:  parentID,
+			Title:     in.Title,
+			Slug:      in.Slug,
+			ContentMD: in.ContentMD,
+			DocType:   in.DocType,
+			Tags:      in.Tags,
+			Sort:      in.Sort,
+			Actor:     docActor(rc),
 		})
 		if err != nil {
-			return nil, templateOutput{}, err
+			return nil, upsertDocOutput{}, err
 		}
-		return nil, mapTemplate(doc), nil
+		if code != 0 {
+			return nil, upsertDocOutput{}, serviceCodeError(code, msg)
+		}
+		return nil, upsertDocOutput{Action: "created", Doc: mapDocItem(workspace.Name, project.Name, parentName, out, true)}, nil
 	})
 }
 
@@ -567,11 +678,157 @@ func mustService(svc *contract.Service) *contract.Service {
 	return svc
 }
 
-func mustTemplateService(svc *templatesvc.Service) *templatesvc.Service {
+func mustDocService(svc *docsvc.Service) *docsvc.Service {
 	if svc == nil {
-		panic("template service is not configured")
+		panic("doc service is not configured")
 	}
 	return svc
+}
+
+func docActor(rc contract.RequestContext) docsvc.Actor {
+	return docsvc.Actor{
+		UID:      rc.Actor.UID,
+		Username: rc.Actor.Username,
+		UserRole: docsvc.RoleAdmin,
+	}
+}
+
+func resolveDocCenter(ctx context.Context, contracts *contract.Service, docs *docsvc.Service, rc contract.RequestContext, workspaceName string) (contract.Space, *domain.Project, error) {
+	workspace, err := resolveWorkspace(ctx, contracts, rc, workspaceName)
+	if err != nil {
+		return contract.Space{}, nil, err
+	}
+	project, code, msg, err := mustDocService(docs).EnsureWorkspaceProject(ctx, workspace.ID, docActor(rc))
+	if err != nil {
+		return contract.Space{}, nil, err
+	}
+	if code != 0 {
+		return contract.Space{}, nil, serviceCodeError(code, msg)
+	}
+	return workspace, project, nil
+}
+
+func listDocCenterItems(ctx context.Context, docs *docsvc.Service, workspace contract.Space, project *domain.Project, rc contract.RequestContext) ([]docsvc.DocItem, error) {
+	items, code, msg, err := mustDocService(docs).List(ctx, docsvc.ListInput{
+		Scope: docsvc.Scope{WorkspaceID: workspace.ID, ProjectID: project.ID},
+		Actor: docActor(rc),
+	})
+	if err != nil {
+		return nil, err
+	}
+	if code != 0 {
+		return nil, serviceCodeError(code, msg)
+	}
+	return items, nil
+}
+
+func resolveDocCenterItem(ctx context.Context, contracts *contract.Service, docs *docsvc.Service, rc contract.RequestContext, workspaceName, slug, title string) (contract.Space, *domain.Project, docsvc.DocItem, error) {
+	workspace, project, err := resolveDocCenter(ctx, contracts, docs, rc, workspaceName)
+	if err != nil {
+		return contract.Space{}, nil, docsvc.DocItem{}, err
+	}
+	items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
+	if err != nil {
+		return contract.Space{}, nil, docsvc.DocItem{}, err
+	}
+	item, ok, err := findDocItem(items, slug, title)
+	if err != nil {
+		return contract.Space{}, nil, docsvc.DocItem{}, err
+	}
+	if !ok {
+		return contract.Space{}, nil, docsvc.DocItem{}, contract.NotFound("doc not found")
+	}
+	return workspace, project, item, nil
+}
+
+func filterDocItems(items []docsvc.DocItem, keyword string, limit int64) []docsvc.DocItem {
+	keyword = strings.ToLower(strings.TrimSpace(keyword))
+	out := make([]docsvc.DocItem, 0, len(items))
+	for _, item := range items {
+		if keyword == "" || docMatches(item, keyword) {
+			out = append(out, item)
+		}
+		if limit > 0 && int64(len(out)) >= limit {
+			break
+		}
+	}
+	return out
+}
+
+func docMatches(item docsvc.DocItem, keyword string) bool {
+	if strings.Contains(strings.ToLower(item.Title), keyword) || strings.Contains(strings.ToLower(item.Slug), keyword) {
+		return true
+	}
+	for _, tag := range item.Tags {
+		if strings.Contains(strings.ToLower(tag), keyword) {
+			return true
+		}
+	}
+	return false
+}
+
+func findDocItem(items []docsvc.DocItem, slug, title string) (docsvc.DocItem, bool, error) {
+	slug = strings.TrimSpace(slug)
+	title = strings.TrimSpace(title)
+	if slug == "" && title == "" {
+		return docsvc.DocItem{}, false, contract.InvalidArgument("doc slug or title is required")
+	}
+	var matches []docsvc.DocItem
+	for _, item := range items {
+		if slug != "" && item.Slug == slug {
+			matches = append(matches, item)
+			continue
+		}
+		if title != "" && item.Title == title {
+			matches = append(matches, item)
+		}
+	}
+	if len(matches) == 0 {
+		return docsvc.DocItem{}, false, nil
+	}
+	if len(matches) > 1 {
+		return docsvc.DocItem{}, false, contract.InvalidArgument("doc reference is ambiguous")
+	}
+	return matches[0], true, nil
+}
+
+func resolveParentDoc(items []docsvc.DocItem, slug, title string) (int64, string, error) {
+	if strings.TrimSpace(slug) == "" && strings.TrimSpace(title) == "" {
+		return 0, "", nil
+	}
+	item, ok, err := findDocItem(items, slug, title)
+	if err != nil {
+		return 0, "", err
+	}
+	if !ok {
+		return 0, "", contract.NotFound("parent doc not found")
+	}
+	return item.ID, item.Title, nil
+}
+
+func parentTitle(parentID int64, items []docsvc.DocItem) string {
+	if parentID <= 0 {
+		return ""
+	}
+	for _, item := range items {
+		if item.ID == parentID {
+			return item.Title
+		}
+	}
+	return ""
+}
+
+func serviceCodeError(code int64, msg string) error {
+	if code == 404 {
+		return contract.NotFound(msg)
+	}
+	if code == 400 {
+		return contract.InvalidArgument(msg)
+	}
+	if code == 403 {
+		return contract.PermissionDenied(msg)
+	}
+	return errors.New(msg)
 }
 
 func resolveWorkspace(ctx context.Context, svc *contract.Service, rc contract.RequestContext, name string) (contract.Space, error) {
@@ -799,26 +1056,34 @@ func mapInterfaceDetail(project resolvedProject, catNames map[int64]string, item
 	}
 }
 
-func mapTemplates(items []templatesvc.TemplateDocument) listTemplatesOutput {
-	out := make([]templateOutput, 0, len(items))
+func mapDocItems(workspaceName, projectName string, items []docsvc.DocItem, includeContent bool) listDocsOutput {
+	parentNames := make(map[int64]string, len(items))
 	for _, item := range items {
-		out = append(out, mapTemplate(item))
+		parentNames[item.ID] = item.Title
 	}
-	return listTemplatesOutput{Items: out}
+	out := make([]docOutput, 0, len(items))
+	for _, item := range items {
+		out = append(out, mapDocItem(workspaceName, projectName, parentNames[item.ParentID], item, includeContent))
+	}
+	return listDocsOutput{Items: out}
 }
 
-func mapTemplate(item templatesvc.TemplateDocument) templateOutput {
-	return templateOutput{
-		Key:         item.Key,
-		Title:       item.Title,
-		Category:    item.Category,
-		CategoryID:  item.CategoryID,
-		AssetType:   item.AssetType,
-		Description: item.Description,
-		Markdown:    item.Markdown,
-		Source:      item.Source,
-		UpdatedAt:   item.UpdatedAt,
+func mapDocItem(workspaceName, projectName, parentName string, item docsvc.DocItem, includeContent bool) docOutput {
+	out := docOutput{
+		Workspace: workspaceName,
+		Project:   projectName,
+		Title:     item.Title,
+		Slug:      item.Slug,
+		Parent:    parentName,
+		DocType:   item.DocType,
+		Tags:      item.Tags,
+		Sort:      item.Sort,
+		UpdatedAt: item.UpdatedAt,
 	}
+	if includeContent {
+		out.ContentMD = item.ContentMD
+	}
+	return out
 }
 
 func toCreateInterfaceInput(in upsertInterfaceInput, projectID, catID int64) contract.CreateInterfaceInput {

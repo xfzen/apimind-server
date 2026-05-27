@@ -18,7 +18,6 @@ import "apis/follow.api"
 import "apis/plugin.api"
 import "apis/open.api"
 import "apis/test.api"
-import "apis/template.api"
 import "apis/doc.api"
 
 @server (
@@ -208,26 +207,6 @@ service apimind {
 	@doc "项目/分组/接口搜索"
 	@handler Search
 	get /project/search (ProjectSearchReq) returns (ProjectSearchResp)
-
-	@doc "获取模板项目列表"
-	@handler ListTemplateProjects
-	get /templates/projects (Empty) returns (TemplateProjectsResp)
-
-	@doc "获取模板列表"
-	@handler ListTemplates
-	get /templates/list (TemplateListReq) returns (TemplateListResp)
-
-	@doc "搜索模板"
-	@handler SearchTemplates
-	get /templates/search (TemplateListReq) returns (TemplateListResp)
-
-	@doc "获取模板详情"
-	@handler GetTemplate
-	get /templates/get (TemplateGetReq) returns (TemplateGetResp)
-
-	@doc "更新模板"
-	@handler UpdateTemplate
-	post /templates/update (TemplateUpdateReq) returns (TemplateGetResp)
 
 	@doc "Docs 列表"
 	@handler ListDocs
@@ -537,4 +516,3 @@ service apimind {
 	@handler TestResponse
 	get /test/response (Empty) returns (YapiResp)
 }
-

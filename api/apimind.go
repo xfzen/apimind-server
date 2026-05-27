@@ -34,7 +34,7 @@ func main() {
 			AuthEnabled:    c.MCP.AuthEnabled,
 			Path:           c.MCP.Path,
 			AllowedOrigins: c.MCP.AllowedOrigins,
-		}, ctx.ContractService, ctx.TemplateService, ctx.ContractTokens)
+		}, ctx.ContractService, ctx.DocService, ctx.ContractTokens)
 	}
 	addManualCompatRoutes(server)
 	server.AddRoute(rest.Route{

@@ -56,13 +56,17 @@ func TestHandlerExposesContractTools(t *testing.T) {
 		"search_interfaces":       {},
 		"upsert_interface":        {},
 		"upsert_interfaces_batch": {},
-		"list_templates":          {},
-		"search_templates":        {},
-		"get_template":            {},
-		"update_template":         {},
+		"get_doc_center":          {},
+		"list_docs":               {},
+		"search_docs":             {},
+		"get_doc":                 {},
+		"upsert_doc":              {},
 	}
 	for _, tool := range got.Tools {
 		delete(want, tool.Name)
+		if strings.Contains(tool.Name, "template") {
+			t.Fatalf("legacy template MCP tool should not be exposed: %s", tool.Name)
+		}
 	}
 	if len(want) > 0 {
 		t.Fatalf("missing tools: %#v", want)
@@ -183,7 +187,7 @@ func TestHandlerExposesStructuredSchemaFields(t *testing.T) {
 	}
 }
 
-func TestHandlerExposesTemplateDocumentSchema(t *testing.T) {
+func TestHandlerExposesDocCenterSchema(t *testing.T) {
 	httpServer := httptest.NewServer(Handler(Config{}, contract.NewService(contract.Deps{}), nil, nil))
 	defer httpServer.Close()
 
@@ -200,7 +204,7 @@ func TestHandlerExposesTemplateDocumentSchema(t *testing.T) {
 	}
 	var schema string
 	for _, tool := range got.Tools {
-		if tool.Name != "update_template" {
+		if tool.Name != "upsert_doc" {
 			continue
 		}
 		data, err := json.Marshal(tool.InputSchema)
@@ -210,16 +214,16 @@ func TestHandlerExposesTemplateDocumentSchema(t *testing.T) {
 		schema = string(data)
 	}
 	if schema == "" {
-		t.Fatal("update_template schema not found")
+		t.Fatal("upsert_doc schema not found")
 	}
-	for _, required := range []string{"key", "markdown", "change_reason", "change_summary"} {
+	for _, required := range []string{"workspace", "title", "content_md", "slug", "change_reason", "change_summary"} {
 		if !strings.Contains(schema, required) {
-			t.Fatalf("update_template schema missing %s: %s", required, schema)
+			t.Fatalf("upsert_doc schema missing %s: %s", required, schema)
 		}
 	}
 	for _, forbidden := range []string{"method", "path", "request_schema", "response_schema", "req_query", "res_body"} {
 		if strings.Contains(schema, forbidden) {
-			t.Fatalf("update_template schema exposes interface field %s: %s", forbidden, schema)
+			t.Fatalf("upsert_doc schema exposes interface field %s: %s", forbidden, schema)
 		}
 	}
 }

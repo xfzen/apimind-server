@@ -177,23 +177,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Logs:             logRepo,
 		InterfaceService: interfaceService,
 	})
-	templateService := templatesvc.NewService(templatesvc.Deps{
-		Groups:     groupRepo,
-		Projects:   projectRepo,
-		Categories: categoryRepo,
-		Interfaces: interfaceRepo,
-		Users:      userRepo,
-	})
-	templateBootstrap := templatesvc.NewBootstrap(templatesvc.BootstrapDeps{
-		Groups:     groupRepo,
-		Projects:   projectRepo,
-		Categories: categoryRepo,
-		Interfaces: interfaceRepo,
-	})
-	if err := templateBootstrap.Ensure(ctx); err != nil {
-		_ = client.Disconnect(context.Background())
-		panic(fmt.Sprintf("initialize system templates: %v", err))
-	}
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -242,6 +225,5 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		WikiService:       wikiService,
 		DocService:        docService,
 		ContractService:   contractService,
-		TemplateService:   templateService,
 	}
 }

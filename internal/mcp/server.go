@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"apimind/internal/contract"
-	templatesvc "apimind/internal/service/template"
+	docsvc "apimind/internal/service/doc"
 	mcpauth "github.com/modelcontextprotocol/go-sdk/auth"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/zeromicro/go-zero/rest"
@@ -17,35 +17,35 @@ type Config struct {
 	AllowedOrigins []string
 }
 
-func RegisterRoutes(server *rest.Server, cfg Config, contracts *contract.Service, templates *templatesvc.Service, tokens TokenStore) {
-	handler := Handler(cfg, contracts, templates, tokens)
+func RegisterRoutes(server *rest.Server, cfg Config, contracts *contract.Service, docs *docsvc.Service, tokens TokenStore) {
+	handler := Handler(cfg, contracts, docs, tokens)
 	path := normalizePath(cfg.Path)
 	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodOptions} {
 		server.AddRoute(rest.Route{Method: method, Path: path, Handler: handler.ServeHTTP})
 	}
 }
 
-func Handler(cfg Config, contracts *contract.Service, templates *templatesvc.Service, tokens TokenStore) http.Handler {
+func Handler(cfg Config, contracts *contract.Service, docs *docsvc.Service, tokens TokenStore) http.Handler {
 	resolveRequestContext := devRequestContextFromToolRequest
-	srv := newServer(contracts, templates, resolveRequestContext)
+	srv := newServer(contracts, docs, resolveRequestContext)
 	stream := mcpsdk.NewStreamableHTTPHandler(func(req *http.Request) *mcpsdk.Server {
 		return srv
 	}, &mcpsdk.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
 	handler := http.Handler(stream)
 	if cfg.AuthEnabled {
 		resolveRequestContext = requestContextFromToolRequest
-		srv = newServer(contracts, templates, resolveRequestContext)
+		srv = newServer(contracts, docs, resolveRequestContext)
 		handler = mcpauth.RequireBearerToken(tokenVerifier(tokens), nil)(stream)
 	}
 	return originMiddleware(cfg.AllowedOrigins, handler)
 }
 
-func newServer(contracts *contract.Service, templates *templatesvc.Service, resolveRequestContext requestContextResolver) *mcpsdk.Server {
+func newServer(contracts *contract.Service, docs *docsvc.Service, resolveRequestContext requestContextResolver) *mcpsdk.Server {
 	srv := mcpsdk.NewServer(&mcpsdk.Implementation{
 		Name:    "apimind-contract",
 		Version: "0.1.0",
 	}, nil)
-	registerTools(srv, contracts, templates, resolveRequestContext)
+	registerTools(srv, contracts, docs, resolveRequestContext)
 	return srv
 }
 
