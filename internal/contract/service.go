@@ -940,7 +940,7 @@ func mapSpace(group domain.Group) Space {
 }
 
 func mapProject(project domain.Project) Project {
-	return Project{ID: project.ID, SpaceID: project.GroupID, Name: project.Name, BasePath: project.BasePath, Desc: project.Desc, UpdatedAt: project.UpTime}
+	return Project{ID: project.ID, SpaceID: project.GroupID, Name: project.Name, BasePath: project.BasePath, Desc: project.Desc, Kind: strings.TrimSpace(project.Kind), UpdatedAt: project.UpTime}
 }
 
 func mapGroup(cat domain.InterfaceCategory) Group {

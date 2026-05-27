@@ -158,6 +158,7 @@ type projectOutput struct {
 	Project   string `json:"project"`
 	BasePath  string `json:"base_path,omitempty"`
 	Desc      string `json:"desc,omitempty"`
+	Kind      string `json:"kind,omitempty"`
 	UpdatedAt int64  `json:"updated_at"`
 }
 
@@ -244,15 +245,16 @@ type docRefInput struct {
 }
 
 type upsertDocInput struct {
-	Workspace   string   `json:"workspace" jsonschema:"workspace name"`
-	Title       string   `json:"title" jsonschema:"doc title"`
-	Slug        string   `json:"slug,omitempty" jsonschema:"doc slug in the workspace doc center"`
-	ParentTitle string   `json:"parent_title,omitempty" jsonschema:"optional parent doc title, used as the doc group"`
-	ParentSlug  string   `json:"parent_slug,omitempty" jsonschema:"optional parent doc slug, used as the doc group"`
-	ContentMD   string   `json:"content_md" jsonschema:"Markdown document content"`
-	DocType     string   `json:"doc_type,omitempty" jsonschema:"doc type, defaults to markdown"`
-	Tags        []string `json:"tags,omitempty" jsonschema:"doc tags, for example template"`
-	Sort        int64    `json:"sort,omitempty" jsonschema:"sort order inside the doc center"`
+	Workspace    string   `json:"workspace" jsonschema:"workspace name"`
+	BoundProject string   `json:"bound_project" jsonschema:"local apimind-contract.yaml project name used as the doc write boundary"`
+	Title        string   `json:"title" jsonschema:"doc title"`
+	Slug         string   `json:"slug,omitempty" jsonschema:"doc slug in the workspace doc center"`
+	ParentTitle  string   `json:"parent_title,omitempty" jsonschema:"target first-level doc group title"`
+	ParentSlug   string   `json:"parent_slug,omitempty" jsonschema:"optional target first-level doc group slug"`
+	ContentMD    string   `json:"content_md" jsonschema:"Markdown document content"`
+	DocType      string   `json:"doc_type,omitempty" jsonschema:"doc type, defaults to markdown"`
+	Tags         []string `json:"tags,omitempty" jsonschema:"doc tags, for example template"`
+	Sort         int64    `json:"sort,omitempty" jsonschema:"sort order inside the doc center"`
 	changeMetaInput
 }
 
@@ -591,14 +593,32 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		if err != nil {
 			return nil, upsertDocOutput{}, err
 		}
+		bound, err := resolveProject(ctx, contracts, rc, in.Workspace, in.BoundProject)
+		if err != nil {
+			return nil, upsertDocOutput{}, err
+		}
+		if bound.Workspace.ID != workspace.ID {
+			return nil, upsertDocOutput{}, contract.PermissionDenied("bound_project does not belong to workspace")
+		}
+		if !isNormalMCPProject(bound.Project) {
+			return nil, upsertDocOutput{}, contract.PermissionDenied("bound_project must be a normal project")
+		}
+		if code, msg, err := mustDocService(docs).EnsureWorkspaceDocGroups(ctx, workspace.ID, project.ID, docActor(rc)); code != 0 || err != nil {
+			if err != nil {
+				return nil, upsertDocOutput{}, err
+			}
+			return nil, upsertDocOutput{}, serviceCodeError(code, msg)
+		}
 		items, err := listDocCenterItems(ctx, docs, workspace, project, rc)
 		if err != nil {
 			return nil, upsertDocOutput{}, err
 		}
-		parentID, parentName, err := resolveParentDoc(items, in.ParentSlug, in.ParentTitle)
+		parent, err := resolveAllowedDocParent(items, in.ParentTitle, in.ParentSlug, in.BoundProject)
 		if err != nil {
 			return nil, upsertDocOutput{}, err
 		}
+		parentID := parent.ID
+		parentName := parent.Title
 		if strings.TrimSpace(in.DocType) == "" {
 			in.DocType = docsvc.DocTypeMarkdown
 		}
@@ -806,6 +826,67 @@ func resolveParentDoc(items []docsvc.DocItem, slug, title string) (int64, string
 	return item.ID, item.Title, nil
 }
 
+func isNormalMCPProject(project contract.Project) bool {
+	kind := strings.TrimSpace(project.Kind)
+	return kind == "" || kind == "api"
+}
+
+func resolveAllowedDocParent(items []docsvc.DocItem, parentTitle, parentSlug, boundProject string) (docsvc.DocItem, error) {
+	parentTitle = strings.TrimSpace(parentTitle)
+	parentSlug = strings.TrimSpace(parentSlug)
+	boundProject = strings.TrimSpace(boundProject)
+	if parentTitle == "" && parentSlug == "" {
+		return docsvc.DocItem{}, contract.InvalidArgument("parent_title or parent_slug is required")
+	}
+	if boundProject == "" {
+		return docsvc.DocItem{}, contract.InvalidArgument("bound_project is required")
+	}
+
+	var byTitle *docsvc.DocItem
+	var bySlug *docsvc.DocItem
+	for i := range items {
+		item := items[i]
+		if parentTitle != "" && item.Title == parentTitle {
+			cp := item
+			byTitle = &cp
+		}
+		if parentSlug != "" && item.Slug == parentSlug {
+			cp := item
+			bySlug = &cp
+		}
+	}
+	if byTitle == nil && parentTitle != "" {
+		return docsvc.DocItem{}, contract.NotFound("target doc group not found: " + parentTitle)
+	}
+	if bySlug == nil && parentSlug != "" {
+		return docsvc.DocItem{}, contract.NotFound("target doc group slug not found: " + parentSlug)
+	}
+	if byTitle != nil && bySlug != nil && byTitle.ID != bySlug.ID {
+		return docsvc.DocItem{}, contract.InvalidArgument("parent_title and parent_slug must resolve to the same doc group")
+	}
+
+	target := byTitle
+	if target == nil {
+		target = bySlug
+	}
+	if target == nil {
+		return docsvc.DocItem{}, contract.NotFound("target doc group not found")
+	}
+	if target.ParentID != 0 || target.DocType != docsvc.DocTypeGroup {
+		return docsvc.DocItem{}, contract.InvalidArgument("target parent must be a first-level doc group")
+	}
+	if !allowedDocGroupTitle(target.Title, boundProject) {
+		return docsvc.DocItem{}, contract.PermissionDenied("target doc group is not allowed for bound project: " + target.Title)
+	}
+	return *target, nil
+}
+
+func allowedDocGroupTitle(title, boundProject string) bool {
+	title = strings.TrimSpace(title)
+	boundProject = strings.TrimSpace(boundProject)
+	return title == docsvc.DocGroupPublicTitle || title == docsvc.DocGroupTemplatesTitle || title == boundProject
+}
+
 func parentTitle(parentID int64, items []docsvc.DocItem) string {
 	if parentID <= 0 {
 		return ""
@@ -1000,7 +1081,7 @@ func mapProjects(workspace contract.Space, items []contract.Project) listProject
 }
 
 func mapProject(workspace contract.Space, item contract.Project) projectOutput {
-	return projectOutput{Workspace: workspace.Name, Project: item.Name, BasePath: item.BasePath, Desc: item.Desc, UpdatedAt: item.UpdatedAt}
+	return projectOutput{Workspace: workspace.Name, Project: item.Name, BasePath: item.BasePath, Desc: item.Desc, Kind: item.Kind, UpdatedAt: item.UpdatedAt}
 }
 
 func mapCats(project resolvedProject, items []contract.Group) listCatsOutput {

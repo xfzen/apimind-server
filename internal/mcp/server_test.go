@@ -216,7 +216,7 @@ func TestHandlerExposesDocCenterSchema(t *testing.T) {
 	if schema == "" {
 		t.Fatal("upsert_doc schema not found")
 	}
-	for _, required := range []string{"workspace", "title", "content_md", "slug", "change_reason", "change_summary"} {
+	for _, required := range []string{"workspace", "bound_project", "title", "content_md", "slug", "change_reason", "change_summary"} {
 		if !strings.Contains(schema, required) {
 			t.Fatalf("upsert_doc schema missing %s: %s", required, schema)
 		}

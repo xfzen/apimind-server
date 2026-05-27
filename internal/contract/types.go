@@ -127,6 +127,7 @@ type Project struct {
 	Name      string `json:"name"`
 	BasePath  string `json:"base_path,omitempty"`
 	Desc      string `json:"desc,omitempty"`
+	Kind      string `json:"kind,omitempty"`
 	UpdatedAt int64  `json:"updated_at"`
 }
 
