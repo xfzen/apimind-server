@@ -121,6 +121,16 @@ func (s *fakeProjectStore) FindByGroupAndKind(_ context.Context, groupID int64, 
 	return nil, nil
 }
 
+func (s *fakeProjectStore) ListByGroup(_ context.Context, groupID int64) ([]domain.Project, error) {
+	out := []domain.Project{}
+	for _, item := range s.items {
+		if item.GroupID == groupID {
+			out = append(out, *item)
+		}
+	}
+	return out, nil
+}
+
 func (s *fakeProjectStore) Create(_ context.Context, project *domain.Project) error {
 	if project.ID == 0 {
 		project.ID = s.nextID
@@ -185,6 +195,172 @@ func TestEnsureWorkspaceProjectCreatesSpecialDocsProject(t *testing.T) {
 	if again.ID != project.ID {
 		t.Fatalf("expected existing project %d, got %d", project.ID, again.ID)
 	}
+}
+
+func TestEnsureWorkspaceProjectCreatesDefaultAndProjectGroups(t *testing.T) {
+	store := newFakeDocStore()
+	svc := testService(store)
+
+	project, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	items, err := store.ListByScope(context.Background(), 10, project.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := map[string]domain.Doc{}
+	for _, item := range items {
+		if item.ParentID == 0 {
+			got[item.Title] = item
+		}
+	}
+
+	for _, title := range []string{DocGroupPublicTitle, DocGroupTemplatesTitle, "apimind"} {
+		item, ok := got[title]
+		if !ok {
+			t.Fatalf("missing top-level doc group %q in %#v", title, got)
+		}
+		if item.DocType != DocTypeGroup {
+			t.Fatalf("group %q doc_type=%q, want %q", title, item.DocType, DocTypeGroup)
+		}
+	}
+	if got[DocGroupPublicTitle].Slug != "public" {
+		t.Fatalf("Public slug=%q", got[DocGroupPublicTitle].Slug)
+	}
+	if got[DocGroupTemplatesTitle].Slug != "templates" {
+		t.Fatalf("Templates slug=%q", got[DocGroupTemplatesTitle].Slug)
+	}
+	if got["apimind"].Slug != "project-20" {
+		t.Fatalf("project group slug=%q", got["apimind"].Slug)
+	}
+}
+
+func TestEnsureWorkspaceProjectDocGroupsAreIdempotent(t *testing.T) {
+	store := newFakeDocStore()
+	svc := testService(store)
+
+	project, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("first EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+	_, code, msg, err = svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("second EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	items, _ := store.ListByScope(context.Background(), 10, project.ID)
+	counts := map[string]int{}
+	for _, item := range items {
+		if item.ParentID == 0 {
+			counts[item.Title]++
+		}
+	}
+	for _, title := range []string{DocGroupPublicTitle, DocGroupTemplatesTitle, "apimind"} {
+		if counts[title] != 1 {
+			t.Fatalf("group %q count=%d, want 1; all counts=%#v", title, counts[title], counts)
+		}
+	}
+}
+
+func TestEnsureWorkspaceProjectSkipsDocsAndTemplateProjects(t *testing.T) {
+	store := newFakeDocStore()
+	projectStore := &fakeProjectStore{nextID: 30, items: map[int64]*domain.Project{
+		20: {ID: 20, Name: "apimind", GroupID: 10, Kind: ""},
+		21: {ID: 21, Name: "工作区文档", GroupID: 10, Kind: ProjectKindWorkspaceDocs},
+		22: {ID: 22, Name: "_templates", GroupID: 10, Kind: "template"},
+	}}
+	svc := NewService(Deps{
+		Docs: store,
+		Groups: fakeGroupStore{items: map[int64]*domain.Group{
+			10: {ID: 10, Name: "mydev", Members: []domain.GroupMember{{UID: 1, Role: RoleOwner}}},
+		}},
+		Projects: projectStore,
+	})
+
+	project, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	items, _ := store.ListByScope(context.Background(), 10, project.ID)
+	titles := map[string]bool{}
+	for _, item := range items {
+		if item.ParentID == 0 {
+			titles[item.Title] = true
+		}
+	}
+	if titles["工作区文档"] || titles["_templates"] {
+		t.Fatalf("system projects should not create doc groups: %#v", titles)
+	}
+	if !titles["apimind"] {
+		t.Fatalf("normal project group missing: %#v", titles)
+	}
+}
+
+func TestEnsureWorkspaceProjectRejectsReservedProjectGroupNames(t *testing.T) {
+	for _, name := range []string{DocGroupPublicTitle, DocGroupTemplatesTitle} {
+		store := newFakeDocStore()
+		svc := NewService(Deps{
+			Docs: store,
+			Groups: fakeGroupStore{items: map[int64]*domain.Group{
+				10: {ID: 10, Name: "mydev", Members: []domain.GroupMember{{UID: 1, Role: RoleOwner}}},
+			}},
+			Projects: &fakeProjectStore{nextID: 30, items: map[int64]*domain.Project{
+				20: {ID: 20, Name: name, GroupID: 10, Kind: ""},
+			}},
+		})
+
+		_, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+		if err != nil {
+			t.Fatalf("EnsureWorkspaceProject(%q) err=%v", name, err)
+		}
+		if code == 0 || !strings.Contains(msg, "系统文档分组冲突") {
+			t.Fatalf("EnsureWorkspaceProject(%q) code=%d msg=%q", name, code, msg)
+		}
+	}
+}
+
+func TestEnsureWorkspaceProjectUpdatesProjectGroupTitleWhenProjectRenamed(t *testing.T) {
+	store := &fakeDocStore{nextID: 10, items: map[int64]*domain.Doc{
+		1: {
+			ID:          1,
+			WorkspaceID: 10,
+			ProjectID:   30,
+			ParentID:    0,
+			Title:       "old-apimind",
+			Slug:        "project-20",
+			DocType:     DocTypeGroup,
+		},
+	}}
+	svc := NewService(Deps{
+		Docs: store,
+		Groups: fakeGroupStore{items: map[int64]*domain.Group{
+			10: {ID: 10, Name: "mydev", Members: []domain.GroupMember{{UID: 1, Role: RoleOwner}}},
+		}},
+		Projects: &fakeProjectStore{nextID: 40, items: map[int64]*domain.Project{
+			20: {ID: 20, Name: "apimind", GroupID: 10, Kind: ""},
+			30: {ID: 30, Name: WorkspaceDocsProjectName, GroupID: 10, Kind: ProjectKindWorkspaceDocs},
+		}},
+	})
+
+	project, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	items, _ := store.ListByScope(context.Background(), 10, project.ID)
+	for _, item := range items {
+		if item.Slug == "project-20" {
+			if item.Title != "apimind" {
+				t.Fatalf("renamed project group title=%q, want apimind", item.Title)
+			}
+			return
+		}
+	}
+	t.Fatal("project group slug project-20 not found")
 }
 
 func TestCreateProjectDocRejectsWrongWorkspace(t *testing.T) {

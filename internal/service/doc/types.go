@@ -9,8 +9,11 @@ import (
 
 const (
 	DocTypeMarkdown          = "markdown"
+	DocTypeGroup             = "group"
 	ProjectKindWorkspaceDocs = "docs"
 	WorkspaceDocsProjectName = "工作区文档"
+	DocGroupPublicTitle      = "Public"
+	DocGroupTemplatesTitle   = "Templates"
 	RoleAdmin                = "admin"
 	RoleOwner                = "owner"
 	RoleDev                  = "dev"
@@ -106,6 +109,7 @@ type GroupStore interface {
 type ProjectStore interface {
 	Get(ctx context.Context, id int64) (*domain.Project, error)
 	FindByGroupAndKind(ctx context.Context, groupID int64, kind string) (*domain.Project, error)
+	ListByGroup(ctx context.Context, groupID int64) ([]domain.Project, error)
 	Create(ctx context.Context, project *domain.Project) error
 }
 

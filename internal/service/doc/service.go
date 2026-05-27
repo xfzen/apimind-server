@@ -47,6 +47,9 @@ func (s *Service) EnsureWorkspaceProject(ctx context.Context, workspaceID int64,
 		return nil, 0, "", err
 	}
 	if project != nil {
+		if code, msg, err := s.EnsureWorkspaceDocGroups(ctx, workspaceID, project.ID, scopeActor); code != 0 || err != nil {
+			return nil, code, msg, err
+		}
 		return project, 0, "成功！", nil
 	}
 	now := time.Now().Unix()
@@ -70,7 +73,173 @@ func (s *Service) EnsureWorkspaceProject(ctx context.Context, workspaceID int64,
 	if err := s.deps.Projects.Create(ctx, project); err != nil {
 		return nil, 0, "", err
 	}
+	if code, msg, err := s.EnsureWorkspaceDocGroups(ctx, workspaceID, project.ID, scopeActor); code != 0 || err != nil {
+		return nil, code, msg, err
+	}
 	return project, 0, "成功！", nil
+}
+
+func (s *Service) EnsureWorkspaceDocGroups(ctx context.Context, workspaceID, docsProjectID int64, actor Actor) (int64, string, error) {
+	if code, msg, err := s.validateScope(ctx, Scope{WorkspaceID: workspaceID, ProjectID: docsProjectID}); code != 0 || err != nil {
+		return code, msg, err
+	}
+	scopeActor, err := s.actorForScope(ctx, Scope{WorkspaceID: workspaceID, ProjectID: docsProjectID}, actor)
+	if err != nil {
+		return 0, "", err
+	}
+	if code, msg := s.canWrite(scopeActor); code != 0 {
+		return code, msg, nil
+	}
+	if s.deps.Projects == nil {
+		return 500, "项目存储未初始化", nil
+	}
+
+	projects, err := s.deps.Projects.ListByGroup(ctx, workspaceID)
+	if err != nil {
+		return 0, "", err
+	}
+	for _, project := range projects {
+		if !isNormalBusinessProject(project) {
+			continue
+		}
+		if isReservedDocGroupTitle(project.Name) {
+			return 400, "项目名称与系统文档分组冲突: " + project.Name, nil
+		}
+	}
+
+	existing, err := s.deps.Docs.ListByScope(ctx, workspaceID, docsProjectID)
+	if err != nil {
+		return 0, "", err
+	}
+	groupsByTitle, groupsBySlug := topLevelDocGroups(existing)
+
+	if err := s.ensureDocGroup(ctx, workspaceID, docsProjectID, groupsByTitle, groupsBySlug, DocGroupPublicTitle, "public", 10, scopeActor); err != nil {
+		return 0, "", err
+	}
+	if err := s.ensureDocGroup(ctx, workspaceID, docsProjectID, groupsByTitle, groupsBySlug, DocGroupTemplatesTitle, "templates", 20, scopeActor); err != nil {
+		return 0, "", err
+	}
+	for index, project := range projects {
+		if !isNormalBusinessProject(project) {
+			continue
+		}
+		if err := s.ensureDocGroup(ctx, workspaceID, docsProjectID, groupsByTitle, groupsBySlug, project.Name, projectDocGroupSlug(project.ID), 1000+int64(index), scopeActor); err != nil {
+			return 0, "", err
+		}
+	}
+	return 0, "成功！", nil
+}
+
+func topLevelDocGroups(items []domain.Doc) (map[string]domain.Doc, map[string]domain.Doc) {
+	byTitle := map[string]domain.Doc{}
+	bySlug := map[string]domain.Doc{}
+	for _, item := range items {
+		if item.ParentID == 0 && item.DeletedAt == 0 {
+			byTitle[item.Title] = item
+			if strings.TrimSpace(item.Slug) != "" {
+				bySlug[item.Slug] = item
+			}
+		}
+	}
+	return byTitle, bySlug
+}
+
+func (s *Service) ensureDocGroup(ctx context.Context, workspaceID, docsProjectID int64, groupsByTitle, groupsBySlug map[string]domain.Doc, title, slug string, sort int64, actor Actor) error {
+	if existing, ok := groupsBySlug[slug]; ok {
+		if sameTitle, exists := groupsByTitle[title]; exists && sameTitle.ID != existing.ID {
+			return fmt.Errorf("doc group title conflict: %s belongs to %d", title, sameTitle.ID)
+		}
+		updates := bson.M{}
+		if existing.Title != title {
+			updates["title"] = title
+		}
+		if existing.DocType != DocTypeGroup {
+			updates["doc_type"] = DocTypeGroup
+		}
+		if existing.Sort != sort {
+			updates["sort"] = sort
+		}
+		if len(updates) == 0 {
+			groupsByTitle[title] = existing
+			return nil
+		}
+		updates["updated_by"] = actor.UID
+		updates["updated_at"] = time.Now().Unix()
+		if err := s.deps.Docs.Update(ctx, existing.ID, updates); err != nil {
+			return err
+		}
+		delete(groupsByTitle, existing.Title)
+		existing.Title = title
+		existing.DocType = DocTypeGroup
+		existing.Sort = sort
+		groupsByTitle[title] = existing
+		groupsBySlug[slug] = existing
+		return nil
+	}
+	if existing, ok := groupsByTitle[title]; ok {
+		updates := bson.M{}
+		if existing.Slug != slug {
+			updates["slug"] = slug
+		}
+		if existing.DocType != DocTypeGroup {
+			updates["doc_type"] = DocTypeGroup
+		}
+		if existing.Sort != sort {
+			updates["sort"] = sort
+		}
+		if len(updates) == 0 {
+			groupsBySlug[slug] = existing
+			return nil
+		}
+		updates["updated_by"] = actor.UID
+		updates["updated_at"] = time.Now().Unix()
+		if err := s.deps.Docs.Update(ctx, existing.ID, updates); err != nil {
+			return err
+		}
+		delete(groupsBySlug, existing.Slug)
+		existing.Slug = slug
+		existing.DocType = DocTypeGroup
+		existing.Sort = sort
+		groupsByTitle[title] = existing
+		groupsBySlug[slug] = existing
+		return nil
+	}
+
+	now := time.Now().Unix()
+	item := &domain.Doc{
+		WorkspaceID: workspaceID,
+		ProjectID:   docsProjectID,
+		ParentID:    0,
+		Title:       title,
+		Slug:        slug,
+		ContentMD:   "",
+		DocType:     DocTypeGroup,
+		Sort:        sort,
+		CreatedBy:   actor.UID,
+		UpdatedBy:   actor.UID,
+		CreatedAt:   now,
+		UpdatedAt:   now,
+	}
+	if err := s.deps.Docs.Create(ctx, item); err != nil {
+		return err
+	}
+	groupsByTitle[title] = *item
+	groupsBySlug[slug] = *item
+	return nil
+}
+
+func isReservedDocGroupTitle(name string) bool {
+	name = strings.TrimSpace(name)
+	return name == DocGroupPublicTitle || name == DocGroupTemplatesTitle
+}
+
+func isNormalBusinessProject(project domain.Project) bool {
+	kind := strings.TrimSpace(project.Kind)
+	return kind == "" || kind == "api"
+}
+
+func projectDocGroupSlug(projectID int64) string {
+	return fmt.Sprintf("project-%d", projectID)
 }
 
 func (s *Service) List(ctx context.Context, in ListInput) ([]DocItem, int64, string, error) {
