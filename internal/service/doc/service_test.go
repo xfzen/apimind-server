@@ -363,6 +363,112 @@ func TestEnsureWorkspaceProjectUpdatesProjectGroupTitleWhenProjectRenamed(t *tes
 	t.Fatal("project group slug project-20 not found")
 }
 
+func TestManagedDocGroupsRejectManualUpdateMoveAndDelete(t *testing.T) {
+	store := newFakeDocStore()
+	svc := testService(store)
+
+	project, code, msg, err := svc.EnsureWorkspaceProject(context.Background(), 10, Actor{UID: 1, ScopeRole: RoleOwner})
+	if err != nil || code != 0 {
+		t.Fatalf("EnsureWorkspaceProject() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	items, _ := store.ListByScope(context.Background(), 10, project.ID)
+	var publicGroup, projectGroup domain.Doc
+	for _, item := range items {
+		if item.Slug == "public" {
+			publicGroup = item
+		}
+		if item.Slug == "project-20" {
+			projectGroup = item
+		}
+	}
+	if publicGroup.ID == 0 || projectGroup.ID == 0 {
+		t.Fatalf("managed groups not found: %#v", items)
+	}
+
+	_, code, msg, err = svc.Update(context.Background(), UpdateInput{
+		ID:      publicGroup.ID,
+		Title:   "公共文档",
+		Slug:    publicGroup.Slug,
+		DocType: DocTypeGroup,
+		Actor:   Actor{UID: 1, ScopeRole: RoleOwner},
+	})
+	if err != nil {
+		t.Fatalf("Update() err=%v", err)
+	}
+	if code == 0 || !strings.Contains(msg, "系统文档分组不允许手工修改") {
+		t.Fatalf("Update() code=%d msg=%q", code, msg)
+	}
+
+	_, code, msg, err = svc.Move(context.Background(), MoveInput{
+		ID:       projectGroup.ID,
+		ParentID: 999,
+		Sort:     2,
+		Actor:    Actor{UID: 1, ScopeRole: RoleOwner},
+	})
+	if err != nil {
+		t.Fatalf("Move() err=%v", err)
+	}
+	if code == 0 || !strings.Contains(msg, "系统文档分组不允许手工移动") {
+		t.Fatalf("Move() code=%d msg=%q", code, msg)
+	}
+
+	code, msg, err = svc.Delete(context.Background(), DeleteInput{ID: projectGroup.ID, Actor: Actor{UID: 1, ScopeRole: RoleOwner}})
+	if err != nil {
+		t.Fatalf("Delete() err=%v", err)
+	}
+	if code == 0 || !strings.Contains(msg, "系统文档分组不允许删除") {
+		t.Fatalf("Delete() code=%d msg=%q", code, msg)
+	}
+}
+
+func TestCustomDocGroupCanBeUpdatedMovedAndDeleted(t *testing.T) {
+	store := newFakeDocStore()
+	svc := testService(store)
+	created, code, msg, err := svc.Create(context.Background(), CreateInput{
+		Scope:   Scope{WorkspaceID: 10},
+		Title:   "新分组",
+		Slug:    "custom",
+		DocType: DocTypeGroup,
+		Actor:   Actor{UID: 1, ScopeRole: RoleOwner},
+	})
+	if err != nil || code != 0 {
+		t.Fatalf("Create() code=%d msg=%q err=%v", code, msg, err)
+	}
+
+	updated, code, msg, err := svc.Update(context.Background(), UpdateInput{
+		ID:      created.ID,
+		Title:   "自定义分组",
+		Slug:    "custom-renamed",
+		DocType: DocTypeGroup,
+		Actor:   Actor{UID: 1, ScopeRole: RoleOwner},
+	})
+	if err != nil || code != 0 {
+		t.Fatalf("Update() code=%d msg=%q err=%v", code, msg, err)
+	}
+	if updated.Title != "自定义分组" || updated.Slug != "custom-renamed" {
+		t.Fatalf("unexpected updated group: %#v", updated)
+	}
+
+	moved, code, msg, err := svc.Move(context.Background(), MoveInput{
+		ID:       created.ID,
+		ParentID: 99,
+		Sort:     3,
+		Actor:    Actor{UID: 1, ScopeRole: RoleOwner},
+	})
+	if err != nil || code != 0 {
+		t.Fatalf("Move() code=%d msg=%q err=%v", code, msg, err)
+	}
+	if moved.ParentID != 99 || moved.Sort != 3 {
+		t.Fatalf("unexpected moved group: %#v", moved)
+	}
+
+	code, msg, err = svc.Delete(context.Background(), DeleteInput{ID: created.ID, Actor: Actor{UID: 1, ScopeRole: RoleOwner}})
+	if err != nil || code != 0 {
+		t.Fatalf("Delete() code=%d msg=%q err=%v", code, msg, err)
+	}
+}
+
 func TestCreateProjectDocRejectsWrongWorkspace(t *testing.T) {
 	store := newFakeDocStore()
 	svc := testService(store)

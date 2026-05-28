@@ -233,6 +233,14 @@ func isReservedDocGroupTitle(name string) bool {
 	return name == DocGroupPublicTitle || name == DocGroupTemplatesTitle
 }
 
+func isManagedDocGroup(item *domain.Doc) bool {
+	if item == nil || item.ParentID != 0 || item.DocType != DocTypeGroup {
+		return false
+	}
+	slug := strings.TrimSpace(item.Slug)
+	return slug == "public" || slug == "templates" || strings.HasPrefix(slug, "project-")
+}
+
 func isNormalBusinessProject(project domain.Project) bool {
 	kind := strings.TrimSpace(project.Kind)
 	return kind == "" || kind == "api"
@@ -351,6 +359,9 @@ func (s *Service) Update(ctx context.Context, in UpdateInput) (DocItem, int64, s
 	if code, msg := s.canWrite(actor); code != 0 {
 		return DocItem{}, code, msg, nil
 	}
+	if isManagedDocGroup(item) {
+		return DocItem{}, 400, "系统文档分组不允许手工修改", nil
+	}
 	title := strings.TrimSpace(in.Title)
 	if title == "" {
 		return DocItem{}, 400, "文档标题不能为空", nil
@@ -392,6 +403,9 @@ func (s *Service) Move(ctx context.Context, in MoveInput) (DocItem, int64, strin
 	if code, msg := s.canWrite(actor); code != 0 {
 		return DocItem{}, code, msg, nil
 	}
+	if isManagedDocGroup(item) {
+		return DocItem{}, 400, "系统文档分组不允许手工移动", nil
+	}
 	if in.ParentID == item.ID {
 		return DocItem{}, 400, "父文档不能是当前文档", nil
 	}
@@ -424,6 +438,9 @@ func (s *Service) Delete(ctx context.Context, in DeleteInput) (int64, string, er
 	}
 	if code, msg := s.canWrite(actor); code != 0 {
 		return code, msg, nil
+	}
+	if isManagedDocGroup(item) {
+		return 400, "系统文档分组不允许删除", nil
 	}
 	if err := s.deps.Docs.SoftDelete(ctx, item.ID, time.Now().Unix()); err != nil {
 		return 0, "", err
