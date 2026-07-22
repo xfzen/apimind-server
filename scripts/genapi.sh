@@ -1,4 +1,7 @@
 goctl api go -api docs/apimind.api -dir api
+# goctl appends a blank line to the source file; keep the committed contract
+# normalized so repeated generation leaves the worktree unchanged.
+perl -0pi -e 's/\n+\z/\n/' docs/apimind.api
 rm -rf api/etc
 rm -rf api/internal/config 
 

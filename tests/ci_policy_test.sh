@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+
+repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$repo_dir"
+
+workflow=.github/workflows/verify.yml
+test -f "$workflow"
+for action in \
+  'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' \
+  'actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16' \
+  'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' \
+  'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+do
+  grep -Fq "uses: $action" "$workflow"
+done
+
+if grep -En 'uses: [^ ]+@(main|master|v[0-9])([[:space:]]|$)' "$workflow"; then
+  echo 'workflow contains a floating action reference' >&2
+  exit 1
+fi
+grep -Fq 'image: mongo:4.4' "$workflow"
+if grep -Eni 'docker[[:space:]]+(login|push)|gh[[:space:]]+release|cosign[[:space:]]+sign' "$workflow"; then
+  echo 'server verify workflow must not publish artifacts or images' >&2
+  exit 1
+fi
+
+for target in generate test build container-smoke verify; do
+  grep -Eq "^${target}:" Makefile
+done
+
+echo 'CI policy checks passed'
