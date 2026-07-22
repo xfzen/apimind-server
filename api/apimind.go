@@ -3,7 +3,9 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
+	"time"
 
 	"apimind/api/internal/handler"
 	"apimind/api/internal/svc"
@@ -15,9 +17,18 @@ import (
 )
 
 var configFile = flag.String("f", "etc/apimind.yaml", "the config file")
+var healthcheckURL = flag.String("healthcheck", "", "probe an HTTP health endpoint and exit")
 
 func main() {
 	flag.Parse()
+	if *healthcheckURL != "" {
+		client := &http.Client{Timeout: 2 * time.Second}
+		if err := runHealthcheck(client, *healthcheckURL); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	c, err := config.Load(*configFile, os.LookupEnv)
 	if err != nil {
@@ -41,4 +52,16 @@ func main() {
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()
+}
+
+func runHealthcheck(client *http.Client, url string) error {
+	response, err := client.Get(url)
+	if err != nil {
+		return fmt.Errorf("healthcheck request failed: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return fmt.Errorf("healthcheck returned HTTP %d", response.StatusCode)
+	}
+	return nil
 }
