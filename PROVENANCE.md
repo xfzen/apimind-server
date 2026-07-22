@@ -24,6 +24,7 @@ This matrix is a conservative inventory, not an authorship finding. “Review re
 | --- | --- |
 | `api/apimind.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
 | `api/core/core.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
+| `api/healthcheck_test.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
 | `api/internal/handler/apimind/addcasehandler.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
 | `api/internal/handler/apimind/addcaselisthandler.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
 | `api/internal/handler/apimind/addcolhandler.go` | Source lineage not finally adjudicated; existing file notices control; legal review required. |
