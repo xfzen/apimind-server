@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ApiMind YApi HTTP Compatibility Routes",
+  "type": "object",
+  "required": ["version", "routes", "mock_family"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "yapi-http-v1" },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "methods", "path", "handler_key", "public", "openapi"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "methods": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "path": { "type": "string", "pattern": "^/" },
+          "handler_key": { "type": "string", "minLength": 1 },
+          "public": { "type": "boolean" },
+          "openapi": { "enum": ["include", "exclude"] }
+        }
+      }
+    },
+    "mock_family": {
+      "type": "object",
+      "required": ["methods", "paths", "public", "openapi"],
+      "additionalProperties": false,
+      "properties": {
+        "methods": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "string" } },
+        "paths": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "type": "string", "pattern": "^/mock/" } },
+        "public": { "type": "boolean" },
+        "openapi": { "enum": ["include", "exclude"] }
+      }
+    }
+  }
+}

@@ -19,6 +19,8 @@ import "apis/plugin.api"
 import "apis/open.api"
 import "apis/test.api"
 import "apis/doc.api"
+import "apis/meta.api"
+import "apis/template.api"
 
 @server (
 	group:  apimind
@@ -27,6 +29,18 @@ import "apis/doc.api"
 service apimind {
 	@handler apimindPing
 	get /ping returns (YapiResp)
+
+	@doc "公开构建版本元数据"
+	@handler MetaVersion
+	get /meta/version returns (MetaVersionResp)
+
+	@doc "公开能力元数据"
+	@handler MetaCapabilities
+	get /meta/capabilities returns (MetaCapabilitiesResp)
+
+	@doc "公开 YApi HTTP 兼容元数据"
+	@handler MetaCompatibility
+	get /meta/compatibility returns (MetaCompatibilityResp)
 
 	@doc "获取登录状态"
 	@handler CheckLoginState

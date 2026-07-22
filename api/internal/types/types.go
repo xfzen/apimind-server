@@ -895,6 +895,45 @@ type MemberOpReq struct {
 	Notice     bool     `json:"notice,optional" form:"notice,optional"`
 }
 
+type MetaCapabilitiesData struct {
+	Storage        string `json:"storage"`
+	HttpContract   string `json:"http_contract"`
+	MockEnabled    bool   `json:"mock_enabled"`
+	McpEnabled     bool   `json:"mcp_enabled"`
+	McpAuthEnabled bool   `json:"mcp_auth_enabled"`
+}
+
+type MetaCapabilitiesResp struct {
+	Errcode int64                `json:"errcode"`
+	Errmsg  string               `json:"errmsg"`
+	Data    MetaCapabilitiesData `json:"data"`
+}
+
+type MetaCompatibilityData struct {
+	HttpApi        string `json:"http_api"`
+	Mcp            string `json:"mcp"`
+	DatabaseSchema string `json:"database_schema"`
+	Storage        string `json:"storage"`
+}
+
+type MetaCompatibilityResp struct {
+	Errcode int64                 `json:"errcode"`
+	Errmsg  string                `json:"errmsg"`
+	Data    MetaCompatibilityData `json:"data"`
+}
+
+type MetaVersionData struct {
+	Version   string `json:"version"`
+	Commit    string `json:"commit"`
+	BuildTime string `json:"build_time"`
+}
+
+type MetaVersionResp struct {
+	Errcode int64           `json:"errcode"`
+	Errmsg  string          `json:"errmsg"`
+	Data    MetaVersionData `json:"data"`
+}
+
 type OpenImportDataReq struct {
 	Typ       string `json:"type,optional" form:"type,optional"`
 	Url       string `json:"url,optional" form:"url,optional"`

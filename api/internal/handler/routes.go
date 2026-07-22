@@ -376,6 +376,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.ListLogsByUpdateHandler(serverCtx),
 			},
 			{
+				// 公开能力元数据
+				Method:  http.MethodGet,
+				Path:    "/meta/capabilities",
+				Handler: apimind.MetaCapabilitiesHandler(serverCtx),
+			},
+			{
+				// 公开 YApi HTTP 兼容元数据
+				Method:  http.MethodGet,
+				Path:    "/meta/compatibility",
+				Handler: apimind.MetaCompatibilityHandler(serverCtx),
+			},
+			{
+				// 公开构建版本元数据
+				Method:  http.MethodGet,
+				Path:    "/meta/version",
+				Handler: apimind.MetaVersionHandler(serverCtx),
+			},
+			{
 				// OpenAPI 导入数据
 				Method:  http.MethodPost,
 				Path:    "/open/import_data",

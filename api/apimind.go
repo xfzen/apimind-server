@@ -3,11 +3,9 @@ package main
 import (
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
 
 	"apimind/api/internal/handler"
-	apimindhandler "apimind/api/internal/handler/apimind"
 	"apimind/api/internal/svc"
 	"apimind/config"
 	contractmcp "apimind/internal/mcp"
@@ -38,51 +36,9 @@ func main() {
 			AllowedOrigins: c.MCP.AllowedOrigins,
 		}, ctx.ContractService, ctx.DocService, ctx.ContractTokens)
 	}
-	addManualCompatRoutes(server)
-	server.AddRoute(rest.Route{
-		Method:  http.MethodGet,
-		Path:    "/api/interface/solve_conflict",
-		Handler: apimindhandler.SolveConflictHandler(ctx),
-	})
-	server.AddRoute(rest.Route{
-		Method:  http.MethodGet,
-		Path:    "/api/ws_plugin/wiki_desc/solve_conflict",
-		Handler: apimindhandler.WikiConflictHandler(ctx),
-	})
+	handler.RegisterCompatibilityRoutes(server, ctx)
 	handler.RegisterHandlers(server, ctx)
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()
-}
-
-func addManualCompatRoutes(server *rest.Server) {
-	for _, method := range []string{
-		http.MethodGet,
-		http.MethodPost,
-		http.MethodPut,
-		http.MethodDelete,
-		http.MethodPatch,
-		http.MethodOptions,
-		http.MethodHead,
-	} {
-		server.AddRoute(rest.Route{
-			Method:  method,
-			Path:    "/api/user/login_by_token",
-			Handler: apimindhandler.LoginByTokenCompatHandler(),
-		})
-	}
-	for _, method := range []string{
-		http.MethodGet,
-		http.MethodPut,
-		http.MethodDelete,
-		http.MethodPatch,
-		http.MethodOptions,
-		http.MethodHead,
-	} {
-		server.AddRoute(rest.Route{
-			Method:  method,
-			Path:    "/api/user/login_by_ldap",
-			Handler: apimindhandler.LoginByLdapCompatHandler(),
-		})
-	}
 }
