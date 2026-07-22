@@ -2,11 +2,10 @@ package apimind
 
 import (
 	"net/http"
-	"os"
-	"path/filepath"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	"apimind/internal/assets"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
@@ -19,17 +18,9 @@ func DownloadCrxHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 
-		for _, candidate := range []string{
-			filepath.Clean("../yapi/static/attachment/cross-request.zip"),
-			filepath.Clean("static/attachment/cross-request.zip"),
-		} {
-			if _, err := os.Stat(candidate); err == nil {
-				w.Header().Set("Content-Disposition", "attachment; filename=crossRequest.zip")
-				w.Header().Set("Content-Type", "application/zip")
-				http.ServeFile(w, r, candidate)
-				return
-			}
-		}
-		http.NotFound(w, r)
+		w.Header().Set("Content-Disposition", "attachment; filename=crossRequest.zip")
+		w.Header().Set("Content-Type", "application/zip")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(assets.CrossRequestZip())
 	}
 }

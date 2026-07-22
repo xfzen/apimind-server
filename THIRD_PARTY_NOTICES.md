@@ -4,4 +4,6 @@ ApiMind Server uses third-party Go modules declared in `go.mod` and locked by `g
 
 The historical `apimind/js-client/` and `apimind/js-server/` reference snapshots are excluded from this repository. Their exclusion does not relicense them, and this file makes no ownership claim over those snapshots.
 
-YApi-compatible HTTP and data behavior may be implemented by original Go code in this repository. Compatibility names and protocol behavior do not imply affiliation with, sponsorship by, or endorsement from YMFE or the official YApi project. Any later inclusion of YApi-derived binary assets must record the exact source commit, path, checksum, and Apache-2.0 attribution here before release.
+YApi-compatible HTTP and data behavior may be implemented by original Go code in this repository. Compatibility names and protocol behavior do not imply affiliation with, sponsorship by, or endorsement from YMFE or the official YApi project.
+
+The embedded default avatar and cross-request archive were copied from YApi Web baseline `e6b9c575ceac31fb91d352a926c25eb30f66684b` under the upstream Apache License 2.0. Their exact source paths and checksums are recorded in [`PROVENANCE.md`](PROVENANCE.md). Existing notices inside the archive, if any, remain applicable.

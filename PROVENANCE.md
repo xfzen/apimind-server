@@ -6,4 +6,11 @@ The parent migration decision is recorded in `docs/migration/source-overlap-summ
 
 Existing source-file copyright and license headers remain authoritative. Repository-level licensing work must not override third-party notices or imply that compatibility behavior alone establishes authorship. Current external Go dependencies are enumerated by `go.mod` and `go.sum` and retain their own license terms.
 
-The current `static/image/avatar.png` placeholder is empty at the extraction baseline. Runtime asset provenance and replacement are handled as a separate, explicit Server task before release.
+The empty `static/image/avatar.png` placeholder from the extraction baseline is not used at runtime. The self-contained Server embeds two assets copied from the exact Web source baseline `e6b9c575ceac31fb91d352a926c25eb30f66684b`:
+
+| Embedded path | Web source path | SHA-256 |
+| --- | --- | --- |
+| `internal/assets/files/avatar.png` | `static/image/avatar.png` | `0798de4149e84f168bc694493cf6d765ed79442a3843b6ade226fb1254865da5` |
+| `internal/assets/files/cross-request.zip` | `static/attachment/cross-request.zip` | `35a868b22a5f02ba8842132d242c22a4d9aa6bf98223c1b7bacc2292f8f2a738` |
+
+They are isolated behind `internal/assets` and are not loaded from a Web checkout or parent path.

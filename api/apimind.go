@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"net/http"
+	"os"
 
 	"apimind/api/internal/handler"
 	apimindhandler "apimind/api/internal/handler/apimind"
@@ -12,7 +13,6 @@ import (
 	contractmcp "apimind/internal/mcp"
 	mockruntime "apimind/internal/mock"
 
-	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"
 )
 
@@ -21,8 +21,10 @@ var configFile = flag.String("f", "etc/apimind.yaml", "the config file")
 func main() {
 	flag.Parse()
 
-	var c config.Config
-	conf.MustLoad(*configFile, &c)
+	c, err := config.Load(*configFile, os.LookupEnv)
+	if err != nil {
+		panic(err)
+	}
 
 	server := rest.MustNewServer(c.RestConf)
 	defer server.Stop()

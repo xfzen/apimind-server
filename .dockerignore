@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!dist/
+!dist/apimind-server
+!etc/
+!etc/apimind.docker.yaml

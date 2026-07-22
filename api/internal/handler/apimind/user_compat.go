@@ -3,13 +3,12 @@ package apimind
 import (
 	"encoding/base64"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"apimind/api/internal/types"
+	"apimind/internal/assets"
 	"apimind/internal/domain"
 	usersvc "apimind/internal/service/user"
 	"apimind/pkg/yapi/session"
@@ -68,17 +67,7 @@ func decodeAvatarBasecode(input string) ([]byte, error) {
 }
 
 func defaultAvatarImage() ([]byte, string) {
-	for _, path := range []string{
-		filepath.Join("static", "image", "avatar.png"),
-		filepath.Join("..", "yapi", "static", "image", "avatar.png"),
-		filepath.Join("yapi", "static", "image", "avatar.png"),
-	} {
-		data, err := os.ReadFile(path)
-		if err == nil && len(data) > 0 {
-			return data, http.DetectContentType(data)
-		}
-	}
-	return []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#e5e9f0"/><circle cx="64" cy="48" r="24" fill="#8b95a5"/><path d="M24 112c6-24 22-36 40-36s34 12 40 36" fill="#8b95a5"/></svg>`), "image/svg+xml"
+	return assets.Avatar()
 }
 
 func setYapiCookies(w http.ResponseWriter, cookies usersvc.CookieSet) {
