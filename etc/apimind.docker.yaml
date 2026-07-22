@@ -12,5 +12,5 @@ Yapi:
   DefaultUserEnabled: false
 MCP:
   Enabled: true
-  AuthEnabled: false
+  AuthEnabled: true
   Path: /mcp

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"apimind/internal/contract"
@@ -54,6 +55,20 @@ func TestOriginMiddlewareDefaultsToLocalOrigins(t *testing.T) {
 	handler.ServeHTTP(rec, req)
 	if rec.Code != 403 || nextCalled {
 		t.Fatalf("expected non-local origin denied, code=%d next=%v", rec.Code, nextCalled)
+	}
+}
+
+func TestOriginMiddlewareAdvertisesTransportMethods(t *testing.T) {
+	handler := originMiddleware(nil, httpHandlerFunc(func() {}))
+	request := httptest.NewRequest(http.MethodOptions, DefaultPath, nil)
+	request.Header.Set("Origin", "http://127.0.0.1:18889")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusNoContent {
+		t.Fatalf("OPTIONS status = %d", recorder.Code)
+	}
+	if got, want := recorder.Header().Get("Access-Control-Allow-Methods"), strings.Join(TransportMethods(), ", "); got != want {
+		t.Fatalf("allow methods = %q, want %q", got, want)
 	}
 }
 

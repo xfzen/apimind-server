@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/zeromicro/go-zero/core/conf"
+	"github.com/zeromicro/go-zero/core/service"
 )
 
 type LookupEnv func(string) (string, bool)
@@ -56,6 +57,9 @@ func Load(path string, lookupEnv LookupEnv) (Config, error) {
 	}
 	if cfg.MCP.Enabled && !strings.HasPrefix(cfg.MCP.Path, "/") {
 		return Config{}, fmt.Errorf("APIMIND_MCP_PATH must start with /")
+	}
+	if cfg.MCP.Enabled && cfg.Mode == service.ProMode && !cfg.MCP.AuthEnabled {
+		return Config{}, fmt.Errorf("MCP authentication is required in production mode")
 	}
 
 	return cfg, nil

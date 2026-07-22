@@ -56,7 +56,8 @@ func TestContractGenerationScriptRunsSourcesInOrder(t *testing.T) {
 	apiIndex := strings.Index(script, "./scripts/genapi.sh")
 	compatIndex := strings.Index(script, "contractgen compat")
 	openAPIIndex := strings.Index(script, "contractgen openapi")
-	if apiIndex < 0 || compatIndex <= apiIndex || openAPIIndex <= compatIndex {
+	mcpIndex := strings.Index(script, "contractgen mcp")
+	if apiIndex < 0 || compatIndex <= apiIndex || openAPIIndex <= compatIndex || mcpIndex <= openAPIIndex {
 		t.Fatalf("contract generation order is invalid: %s", script)
 	}
 }

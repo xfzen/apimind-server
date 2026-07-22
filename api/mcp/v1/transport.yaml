@@ -1,0 +1,7 @@
+version: apimind-mcp-v1
+path: /mcp
+methods: [GET, POST, DELETE, OPTIONS]
+auth:
+  production_required: true
+  local_test_may_disable: true
+openapi: excluded

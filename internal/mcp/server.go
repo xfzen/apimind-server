@@ -17,10 +17,21 @@ type Config struct {
 	AllowedOrigins []string
 }
 
+const (
+	ContractVersion = "apimind-mcp-v1"
+	DefaultPath     = "/mcp"
+)
+
+var transportMethods = []string{http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodOptions}
+
+func TransportMethods() []string {
+	return append([]string(nil), transportMethods...)
+}
+
 func RegisterRoutes(server *rest.Server, cfg Config, contracts *contract.Service, docs *docsvc.Service, tokens TokenStore) {
 	handler := Handler(cfg, contracts, docs, tokens)
 	path := normalizePath(cfg.Path)
-	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodOptions} {
+	for _, method := range TransportMethods() {
 		server.AddRoute(rest.Route{Method: method, Path: path, Handler: handler.ServeHTTP})
 	}
 }
@@ -52,7 +63,7 @@ func newServer(contracts *contract.Service, docs *docsvc.Service, resolveRequest
 func normalizePath(path string) string {
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return "/mcp"
+		return DefaultPath
 	}
 	if !strings.HasPrefix(path, "/") {
 		return "/" + path

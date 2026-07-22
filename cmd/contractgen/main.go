@@ -1,16 +1,18 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 
 	"apimind/internal/contractgen"
+	contractmcp "apimind/internal/mcp"
 )
 
 func main() {
 	if len(os.Args) < 2 {
-		fatalf("usage: contractgen compat | contractgen openapi SWAGGER_JSON")
+		fatalf("usage: contractgen compat | contractgen openapi SWAGGER_JSON | contractgen mcp")
 	}
 	switch os.Args[1] {
 	case "compat":
@@ -23,8 +25,23 @@ func main() {
 			fatalf("usage: contractgen openapi SWAGGER_JSON")
 		}
 		generateOpenAPI(os.Args[2])
+	case "mcp":
+		if len(os.Args) != 2 {
+			fatalf("usage: contractgen mcp")
+		}
+		generateMCPManifest()
 	default:
 		fatalf("unknown generation target %q", os.Args[1])
+	}
+}
+
+func generateMCPManifest() {
+	content, err := contractmcp.GenerateManifest(context.Background())
+	if err != nil {
+		fatalf("generate MCP manifest: %v", err)
+	}
+	if err := writeAtomic("api/mcp/v1/tools.json", content); err != nil {
+		fatalf("write MCP manifest: %v", err)
 	}
 }
 

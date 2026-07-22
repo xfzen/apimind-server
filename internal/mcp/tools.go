@@ -296,11 +296,19 @@ type resolvedCat struct {
 	Cat contract.Group
 }
 
+func toolDefinition(name, description string, readOnly bool) *mcpsdk.Tool {
+	return &mcpsdk.Tool{
+		Name:        name,
+		Description: description,
+		Annotations: &mcpsdk.ToolAnnotations{ReadOnlyHint: readOnly},
+	}
+}
+
 func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc.Service, resolveRequestContext requestContextResolver) {
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "ping", Description: "Check ApiMind MCP contract service health"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
+	mcpsdk.AddTool(srv, toolDefinition("ping", "Check ApiMind MCP contract service health", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in emptyInput) (*mcpsdk.CallToolResult, contract.PingResult, error) {
 		return nil, contracts.Ping(ctx), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_workspaces", Description: "List or search read-only ApiMind workspaces by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listWorkspacesInput) (*mcpsdk.CallToolResult, listWorkspacesOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("list_workspaces", "List or search read-only ApiMind workspaces by name", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in listWorkspacesInput) (*mcpsdk.CallToolResult, listWorkspacesOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listWorkspacesOutput{}, err
@@ -311,7 +319,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapWorkspaces(out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_workspace", Description: "Get a read-only ApiMind workspace by name"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in workspaceInput) (*mcpsdk.CallToolResult, workspaceOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_workspace", "Get a read-only ApiMind workspace by name", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in workspaceInput) (*mcpsdk.CallToolResult, workspaceOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, workspaceOutput{}, err
@@ -322,7 +330,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapWorkspace(space), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_projects", Description: "List ApiMind projects inside a workspace by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, listProjectsOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("list_projects", "List ApiMind projects inside a workspace by workspace and project names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in listProjectsInput) (*mcpsdk.CallToolResult, listProjectsOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listProjectsOutput{}, err
@@ -338,7 +346,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		projects := filterProjectsByKeyword(out.Items, in.Keyword)
 		return nil, mapProjects(space, projects), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_project", Description: "Get a read-only ApiMind project by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, projectOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_project", "Get a read-only ApiMind project by workspace and project names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, projectOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, projectOutput{}, err
@@ -349,7 +357,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapProject(resolved.Workspace, resolved.Project), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_cats", Description: "List ApiMind interface cats by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, listCatsOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("list_cats", "List ApiMind interface cats by workspace and project names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in projectInput) (*mcpsdk.CallToolResult, listCatsOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listCatsOutput{}, err
@@ -364,7 +372,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapCats(resolved, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_cat", Description: "Get an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in catInput) (*mcpsdk.CallToolResult, catOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_cat", "Get an ApiMind interface cat by workspace, project, and cat names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in catInput) (*mcpsdk.CallToolResult, catOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, catOutput{}, err
@@ -375,7 +383,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapCat(resolved.resolvedProject, resolved.Cat), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_cat", Description: "Create or update an ApiMind interface cat by workspace, project, and cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertCatInput) (*mcpsdk.CallToolResult, upsertCatOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("upsert_cat", "Create or update an ApiMind interface cat by workspace, project, and cat names", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertCatInput) (*mcpsdk.CallToolResult, upsertCatOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertCatOutput{}, err
@@ -390,7 +398,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, upsertCatOutput{Action: out.Action, Cat: mapCat(project, out.Group)}, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "update_cat", Description: "Update an ApiMind interface cat by workspace, project, and current cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateCatInput) (*mcpsdk.CallToolResult, catOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("update_cat", "Update an ApiMind interface cat by workspace, project, and current cat names", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in updateCatInput) (*mcpsdk.CallToolResult, catOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, catOutput{}, err
@@ -409,7 +417,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapCat(resolved.resolvedProject, out), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_interfaces", Description: "List ApiMind interfaces by workspace, project, and optional cat names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("list_interfaces", "List ApiMind interfaces by workspace, project, and optional cat names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in listInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listInterfacesOutput{}, err
@@ -428,7 +436,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_interfaces", Description: "Search ApiMind interfaces by workspace and project names"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in searchInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("search_interfaces", "Search ApiMind interfaces by workspace and project names", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in searchInterfacesInput) (*mcpsdk.CallToolResult, listInterfacesOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listInterfacesOutput{}, err
@@ -447,7 +455,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapInterfaces(project, catNames, out.Items), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_interface", Description: "Get an ApiMind interface by workspace, project, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in interfaceRefInput) (*mcpsdk.CallToolResult, interfaceDetailOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_interface", "Get an ApiMind interface by workspace, project, method, and path", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in interfaceRefInput) (*mcpsdk.CallToolResult, interfaceDetailOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, interfaceDetailOutput{}, err
@@ -462,7 +470,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapInterfaceDetail(project, catNames, detail), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interface", Description: "Create or update an ApiMind interface by workspace, project, cat, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfaceInput) (*mcpsdk.CallToolResult, upsertInterfaceOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("upsert_interface", "Create or update an ApiMind interface by workspace, project, cat, method, and path", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfaceInput) (*mcpsdk.CallToolResult, upsertInterfaceOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertInterfaceOutput{}, err
@@ -489,7 +497,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 			Warning:              out.Warning,
 		}, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_interfaces_batch", Description: "Batch create or update ApiMind interfaces under one cat by workspace, project, cat, method, and path"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfacesBatchInput) (*mcpsdk.CallToolResult, upsertInterfacesBatchOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("upsert_interfaces_batch", "Batch create or update ApiMind interfaces under one cat by workspace, project, cat, method, and path", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertInterfacesBatchInput) (*mcpsdk.CallToolResult, upsertInterfacesBatchOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertInterfacesBatchOutput{}, err
@@ -515,7 +523,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, out, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_doc_center", Description: "Get or initialize the default document center project for a workspace"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in docCenterInput) (*mcpsdk.CallToolResult, docCenterOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_doc_center", "Get or initialize the default document center project for a workspace", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in docCenterInput) (*mcpsdk.CallToolResult, docCenterOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, docCenterOutput{}, err
@@ -526,7 +534,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, docCenterOutput{Workspace: workspace.Name, Project: project.Name, Kind: project.Kind}, nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "list_docs", Description: "List Markdown docs in a workspace default document center. Template docs are represented as normal docs grouped or tagged as templates."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("list_docs", "List Markdown docs in a workspace default document center. Template docs are represented as normal docs grouped or tagged as templates.", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listDocsOutput{}, err
@@ -541,7 +549,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapDocItems(workspace.Name, project.Name, filterDocItems(items, in.Keyword, in.Limit), false), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "search_docs", Description: "Search docs in a workspace default document center by title, slug, or tag"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("search_docs", "Search docs in a workspace default document center by title, slug, or tag", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in listDocsInput) (*mcpsdk.CallToolResult, listDocsOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, listDocsOutput{}, err
@@ -556,7 +564,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapDocItems(workspace.Name, project.Name, filterDocItems(items, in.Keyword, in.Limit), false), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "get_doc", Description: "Get a Markdown doc from a workspace document center by slug or title"}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in docRefInput) (*mcpsdk.CallToolResult, docOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("get_doc", "Get a Markdown doc from a workspace document center by slug or title", true), func(ctx context.Context, req *mcpsdk.CallToolRequest, in docRefInput) (*mcpsdk.CallToolResult, docOutput, error) {
 		rc, err := resolveRequestContext(req)
 		if err != nil {
 			return nil, docOutput{}, err
@@ -581,7 +589,7 @@ func registerTools(srv *mcpsdk.Server, contracts *contract.Service, docs *docsvc
 		}
 		return nil, mapDocItem(workspace.Name, project.Name, parentTitle(item.ParentID, items), out, true), nil
 	})
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "upsert_doc", Description: "Create or update one Markdown doc in a workspace document center. Use document groups or tags such as template instead of template-specific tools."}, func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertDocInput) (*mcpsdk.CallToolResult, upsertDocOutput, error) {
+	mcpsdk.AddTool(srv, toolDefinition("upsert_doc", "Create or update one Markdown doc in a workspace document center. Use document groups or tags such as template instead of template-specific tools.", false), func(ctx context.Context, req *mcpsdk.CallToolRequest, in upsertDocInput) (*mcpsdk.CallToolResult, upsertDocOutput, error) {
 		rc, meta, err := writeContext(req, in.changeMetaInput, resolveRequestContext)
 		if err != nil {
 			return nil, upsertDocOutput{}, err

@@ -14,3 +14,4 @@ goctl api plugin \
   -api docs/apimind.api \
   -dir "$swagger_dir"
 go run ./cmd/contractgen openapi "$swagger_dir/apimind.swagger.json"
+go run ./cmd/contractgen mcp

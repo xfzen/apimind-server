@@ -58,11 +58,39 @@ func TestLoadRejectsInvalidBooleanOverride(t *testing.T) {
 	}
 }
 
+func TestLoadRequiresMCPAuthenticationInProduction(t *testing.T) {
+	_, err := Load(writeConfigFixture(t), mapLookup(map[string]string{
+		"APIMIND_MCP_ENABLED": "true",
+	}))
+	if err == nil || !strings.Contains(err.Error(), "MCP authentication") {
+		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestLoadAllowsUnauthenticatedMCPInDevelopment(t *testing.T) {
+	got, err := Load(writeConfigFixtureWithMode(t, "dev"), mapLookup(map[string]string{
+		"APIMIND_MCP_ENABLED": "true",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.MCP.AuthEnabled {
+		t.Fatal("development fixture unexpectedly enabled MCP auth")
+	}
+}
+
 func writeConfigFixture(t *testing.T) string {
+	return writeConfigFixtureWithMode(t, "")
+}
+
+func writeConfigFixtureWithMode(t *testing.T, mode string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "apimind.yaml")
-	content := `Name: apimind-test
-Host: 127.0.0.1
+	content := "Name: apimind-test\n"
+	if mode != "" {
+		content += "Mode: " + mode + "\n"
+	}
+	content += `Host: 127.0.0.1
 Port: 18888
 Mongo:
   URI: mongodb://127.0.0.1:27017

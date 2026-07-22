@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"apimind/internal/contractgen"
+	contractmcp "apimind/internal/mcp"
+	"gopkg.in/yaml.v2"
 )
 
 func TestRouteInventoryHasNoDuplicatesOrManualRoutes(t *testing.T) {
@@ -37,6 +39,22 @@ func TestRouteInventoryHasNoDuplicatesOrManualRoutes(t *testing.T) {
 		for _, method := range contract.MockFamily.Methods {
 			addRoute(t, inventory, method, path, "mock family")
 		}
+	}
+	for _, method := range contractmcp.TransportMethods() {
+		addRoute(t, inventory, method, contractmcp.DefaultPath, "MCP transport")
+	}
+
+	openAPI := readFile(t, filepath.Join(root, "api/openapi/v1/openapi.yaml"))
+	var openAPIDocument map[any]any
+	if err := yaml.Unmarshal([]byte(openAPI), &openAPIDocument); err != nil {
+		t.Fatal(err)
+	}
+	openAPIPaths, ok := openAPIDocument["paths"].(map[any]any)
+	if !ok {
+		t.Fatalf("OpenAPI paths = %T", openAPIDocument["paths"])
+	}
+	if _, exists := openAPIPaths[contractmcp.DefaultPath]; exists {
+		t.Fatal("MCP transport must not be present in HTTP OpenAPI")
 	}
 
 	mainSource := readFile(t, filepath.Join(root, "api/apimind.go"))
