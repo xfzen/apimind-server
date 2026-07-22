@@ -35,5 +35,13 @@ if grep -Eq 'gitleaks[^[:cntrl:]]+[[:space:]]git([[:space:]]|$)' scripts/verify.
   echo 'secret scan must not read Git history' >&2
   exit 1
 fi
+grep -Fq 'docs/test-reports/codex-mcp-client-test-guide\.md' .gitleaks.toml
+grep -Fq 'MCP\.Enabled=true' .gitleaks.toml
+grep -Fq 'docs/superpowers/plans/2026-05-20-codex-mcp-contract\.md' .gitleaks.toml
+grep -Fq '"token_hash": "[0-9a-f]{64}"' .gitleaks.toml
+if grep -Fq "paths = ['''.*''']" .gitleaks.toml; then
+  echo 'secret allowlist must not cover every path' >&2
+  exit 1
+fi
 
 echo 'CI policy checks passed'
