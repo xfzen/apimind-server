@@ -33,6 +33,13 @@ bash tests/licensing/draft_boundary_test.sh
 bash tests/ci_policy_test.sh
 ./scripts/container-smoke.sh
 
+if [ -n "${APIMIND_GITLEAKS_BIN:-}" ]; then
+  scan_dir=$(mktemp -d "${TMPDIR:-/tmp}/apimind-server-scan.XXXXXX")
+  trap 'rm -rf "$scan_dir"' EXIT INT TERM
+  git archive HEAD | tar -x -C "$scan_dir"
+  "$APIMIND_GITLEAKS_BIN" dir "$scan_dir" --no-banner --redact --exit-code 1
+fi
+
 git diff --check
 status=$(git status --porcelain=v1 --untracked-files=all)
 test -z "$status" || {

@@ -19,7 +19,8 @@ if grep -En 'uses: [^ ]+@(main|master|v[0-9])([[:space:]]|$)' "$workflow"; then
   echo 'workflow contains a floating action reference' >&2
   exit 1
 fi
-grep -Fq 'image: mongo:4.4' "$workflow"
+grep -Fq 'image: mongo@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef' "$workflow"
+grep -Fq 'gitleaks_8.30.1_linux_x64.tar.gz' "$workflow"
 if grep -Eni 'docker[[:space:]]+(login|push)|gh[[:space:]]+release|cosign[[:space:]]+sign' "$workflow"; then
   echo 'server verify workflow must not publish artifacts or images' >&2
   exit 1
@@ -28,5 +29,11 @@ fi
 for target in generate test build container-smoke verify; do
   grep -Eq "^${target}:" Makefile
 done
+
+grep -Fq 'git archive HEAD' scripts/verify.sh
+if grep -Eq 'gitleaks[^[:cntrl:]]+[[:space:]]git([[:space:]]|$)' scripts/verify.sh; then
+  echo 'secret scan must not read Git history' >&2
+  exit 1
+fi
 
 echo 'CI policy checks passed'
