@@ -16,6 +16,8 @@ test -z "$unformatted" || {
 node scripts/render-go-provenance.mjs
 git diff --exit-code -- PROVENANCE.md
 
+./tests/security_baseline_test.sh
+
 ./scripts/gencontracts.sh
 git diff --exit-code -- docs/apimind.api api/internal/handler/routes.go api/internal/types/types.go api/internal/handler/compat_routes_gen.go api/openapi/v1/openapi.yaml api/mcp/v1/tools.json
 ./scripts/gencontracts.sh
