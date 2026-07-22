@@ -31,7 +31,7 @@
 - Consumes: the selected module graph returned by `go list -m -f '{{.Version}}'` and the active compiler returned by `go env GOVERSION`.
 - Produces: an executable test that exits non-zero when the Go toolchain or a protected module is below its approved floor; `scripts/verify.sh` invokes this test before generation and compilation.
 
-- [ ] **Step 1: Write the failing baseline test**
+- [x] **Step 1: Write the failing baseline test**
 
 Create `tests/security_baseline_test.sh` with:
 
@@ -86,19 +86,19 @@ echo 'server security dependency baseline passed'
 
 Make it executable and add `./tests/security_baseline_test.sh` immediately before contract generation in `scripts/verify.sh`.
 
-- [ ] **Step 2: Run the test against the current baseline and verify RED**
+- [x] **Step 2: Run the test against the current baseline and verify RED**
 
 Run: `./tests/security_baseline_test.sh`
 
 Expected: FAIL, first reporting `Go must be at least go1.25.12; found go1.25.5`.
 
-- [ ] **Step 3: Verify shell syntax and repository diff**
+- [x] **Step 3: Verify shell syntax and repository diff**
 
 Run: `sh -n tests/security_baseline_test.sh scripts/verify.sh && git diff --check`
 
 Expected: PASS with no output.
 
-- [ ] **Step 4: Commit the failing gate**
+- [x] **Step 4: Commit the failing gate**
 
 ```bash
 git add tests/security_baseline_test.sh scripts/verify.sh
@@ -115,7 +115,7 @@ git commit -m "test: enforce server security baseline"
 - Consumes: the version floors encoded by `tests/security_baseline_test.sh`.
 - Produces: a tidy module graph compatible with the existing source and buildable with Go 1.25.12.
 
-- [ ] **Step 1: Select Go 1.25.12 and upgrade supported direct dependencies**
+- [x] **Step 1: Select Go 1.25.12 and upgrade supported direct dependencies**
 
 Run with the official auto-downloaded toolchain:
 
@@ -126,7 +126,7 @@ GOTOOLCHAIN=go1.25.12+auto go get github.com/zeromicro/go-zero@v1.10.2 go.mongod
 
 Expected: `go.mod` selects the three requested direct versions.
 
-- [ ] **Step 2: Synchronize OpenTelemetry and set the required security floors**
+- [x] **Step 2: Synchronize OpenTelemetry and set the required security floors**
 
 Run:
 
@@ -137,13 +137,13 @@ GOTOOLCHAIN=go1.25.12+auto go mod tidy
 
 Expected: the selected graph meets or exceeds every gate in `tests/security_baseline_test.sh`; related OTel exporters may move together as required by module resolution.
 
-- [ ] **Step 3: Run the baseline gate and verify GREEN**
+- [x] **Step 3: Run the baseline gate and verify GREEN**
 
 Run: `GOTOOLCHAIN=go1.25.12+auto ./tests/security_baseline_test.sh`
 
 Expected: PASS with `server security dependency baseline passed`.
 
-- [ ] **Step 4: Run focused compile and tests**
+- [x] **Step 4: Run focused compile and tests**
 
 Run:
 
@@ -154,7 +154,7 @@ GOTOOLCHAIN=go1.25.12+auto go vet ./...
 
 Expected: all packages pass and `go vet` emits no diagnostics.
 
-- [ ] **Step 5: Commit the dependency remediation**
+- [x] **Step 5: Commit the dependency remediation**
 
 ```bash
 git add go.mod go.sum
@@ -173,13 +173,13 @@ git commit -m "fix: upgrade server security dependencies"
 - Consumes: the remediated module graph and a host-built Linux binary compiled by Go 1.25.12.
 - Produces: passing functional verification and current Trivy JSON proving both Server scan targets have zero HIGH and zero CRITICAL findings.
 
-- [ ] **Step 1: Run complete Server verification with the safe host toolchain**
+- [x] **Step 1: Run complete Server verification with the safe host toolchain**
 
 Run: `GOTOOLCHAIN=go1.25.12+auto make verify`
 
 Expected: `server verification passed`, including tests, generation checks, MongoDB compatibility smoke, runtime-only image build, and container smoke.
 
-- [ ] **Step 2: Prove the binary toolchain and runtime-only Docker boundary**
+- [x] **Step 2: Prove the binary toolchain and runtime-only Docker boundary**
 
 Run:
 
@@ -190,7 +190,7 @@ go test ./tests -run TestDockerPackagesPrebuiltBinaryWithoutCompiling -count=1
 
 Expected: binary metadata reports `go1.25.12`; repository boundary test passes.
 
-- [ ] **Step 3: Run fixed Trivy against the Server filesystem**
+- [x] **Step 3: Run fixed Trivy against the Server filesystem**
 
 From the parent integration repository, run:
 
@@ -206,7 +206,7 @@ jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length, [.R
 
 Expected: `0` and `0`.
 
-- [ ] **Step 4: Build the runtime-only image and scan it**
+- [x] **Step 4: Build the runtime-only image and scan it**
 
 The binary already exists from the host build. Run from `server/`:
 
@@ -222,7 +222,13 @@ Then from the parent repository run:
 
 Count findings using the same `jq` expressions. Expected: `0` and `0`.
 
-- [ ] **Step 5: Update the migration security summary and commit final Server evidence references**
+Execution note: the repository's Trivy launcher is a digest-pinned official
+container and does not mount the host Docker socket. The verified local image
+was therefore exported with `docker image save` and scanned with Trivy
+`image --input`; the temporary archive was removed after the JSON report was
+written.
+
+- [x] **Step 5: Update the migration security summary and commit final Server evidence references**
 
 Update only the Server rows in `docs/migration/final-report.md` from `17 / 1` and `30 / 2` to `0 / 0`, record Go `1.25.12`, and state that Docker still packages a host-built binary. Do not change Web or Skills findings.
 
@@ -240,7 +246,7 @@ git add server docs/migration/final-report.md
 git commit -m "fix: integrate server security remediation"
 ```
 
-- [ ] **Step 6: Final clean-tree and scope verification**
+- [x] **Step 6: Final clean-tree and scope verification**
 
 From the parent repository run:
 
