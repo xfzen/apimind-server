@@ -51,6 +51,33 @@ func TestRepositoryConfigsDoNotContainDefaultCredentials(t *testing.T) {
 	}
 }
 
+func TestLocalQuickStartConfigIsLoopbackOnly(t *testing.T) {
+	root := repositoryRoot(t)
+	content := readFile(t, filepath.Join(root, "etc/apimind.local.yaml"))
+
+	for _, required := range []string{
+		"Host: 127.0.0.1",
+		"Port: 8888",
+		"URI: mongodb://127.0.0.1:27017",
+		"RegisterEnabled: true",
+		"Enabled: false",
+	} {
+		if !strings.Contains(content, required) {
+			t.Fatalf("etc/apimind.local.yaml must contain %q", required)
+		}
+	}
+
+	for _, forbidden := range []string{
+		"Host: 0.0.0.0",
+		"DefaultUsername:",
+		"DefaultPassword:",
+	} {
+		if strings.Contains(content, forbidden) {
+			t.Fatalf("etc/apimind.local.yaml contains forbidden value %q", forbidden)
+		}
+	}
+}
+
 func repositoryRoot(t *testing.T) string {
 	t.Helper()
 	_, filename, _, ok := runtime.Caller(0)

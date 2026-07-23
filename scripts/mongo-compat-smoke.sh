@@ -10,7 +10,7 @@ if test -n "${APIMIND_MONGO_TEST_URI:-}"; then
 fi
 
 mongo_name="apimind-server-compat-$$"
-mongo_image="mongo@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef"
+mongo_image="mongo@sha256:3ce3de7f40e914034b03b7dec654005ab54f7dc8306937e44ec6760d9e9409a1"
 cleanup() {
   docker rm -f "$mongo_name" >/dev/null 2>&1 || true
 }
