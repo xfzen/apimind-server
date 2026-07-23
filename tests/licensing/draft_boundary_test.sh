@@ -34,6 +34,19 @@ grep -Fq 'Additional Use Grant: [LEGAL REVIEW REQUIRED' LICENSE-BUSL-1.1.templat
   exit 1
 }
 
+grep -Fq '发布阻塞' README.md || {
+  echo 'Chinese README must retain the pre-legal publication blocker' >&2
+  exit 1
+}
+grep -Fq 'Publication blocker' README.en.md || {
+  echo 'English README must retain the pre-legal publication blocker' >&2
+  exit 1
+}
+if grep -Eiq 'source-available under BUSL-1\.1' README.md README.en.md; then
+  echo 'README must not claim effective BUSL licensing before legal approval' >&2
+  exit 1
+fi
+
 test -f PROVENANCE.md
 git ls-files -- '*.go' | while IFS= read -r file; do
   if ! grep -Fq -- "| \`$file\` |" PROVENANCE.md; then

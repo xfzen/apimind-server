@@ -13,6 +13,8 @@ test -z "$unformatted" || {
   exit 1
 }
 
+node scripts/verify-docs.mjs scripts/verify-docs.config.json
+
 node scripts/render-go-provenance.mjs
 git diff --exit-code -- PROVENANCE.md
 

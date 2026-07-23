@@ -1,10 +1,19 @@
 # Provenance
 
-The current Server tree comes from `apimind/**` at parent source commit `19d6d428f544bb2da94337d6613a697e0c67819c`, transformed as documented in [`MIGRATION.md`](MIGRATION.md).
+This document inventories the current tracked Server files. It supports a
+current-file snapshot review and is not an authorship or license conclusion.
+The publication method is documented in [`MIGRATION.md`](MIGRATION.md).
 
-The parent migration decision is recorded in `docs/migration/source-overlap-summary.md`. It classifies `apimind/js-client/**` and `apimind/js-server/**` as reference snapshots used during the Go rewrite and excludes them from all new component repositories. No per-file upstream comparison or bulk license relabeling was performed.
+The excluded `js-client` and `js-server` reference snapshots were used while
+rewriting the backend service in Go and are not current runtime components. No
+Git-history, reflog, other-ref, or unreachable-object scan was performed, and
+no bulk license relabeling was applied.
 
-Existing source-file copyright and license headers remain authoritative. Repository-level licensing work must not override third-party notices or imply that compatibility behavior alone establishes authorship. Current external Go dependencies are enumerated by `go.mod` and `go.sum` and retain their own license terms.
+YApi compatibility does not establish ownership. Existing source-file
+copyright and license notices remain authoritative. Repository-level licensing
+must not override third-party notices or imply that compatible behavior alone
+establishes authorship. External Go dependencies are enumerated by `go.mod` and
+`go.sum` and retain their own license terms.
 
 The empty `static/image/avatar.png` placeholder from the extraction baseline is not used at runtime. The self-contained Server embeds two assets copied from the exact Web source baseline `e6b9c575ceac31fb91d352a926c25eb30f66684b`:
 

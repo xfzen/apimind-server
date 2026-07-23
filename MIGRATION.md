@@ -1,34 +1,31 @@
-# Server Repository Migration
+# Server Current-File Snapshot
 
-ApiMind Server was extracted locally from the parent ApiMind repository. No target remote is configured and no content has been pushed.
+This repository is prepared for publication from a reviewed current-file
+snapshot. Publication does not copy private Git history, branches, tags,
+reflogs, other refs, or unreachable objects.
 
-## Source
+## Included runtime
 
-- Source repository: `xfzen/apimind-dev` local worktree
-- Approved source commit: `19d6d428f544bb2da94337d6613a697e0c67819c`
-- Approved source tree: `db181b56c72d53e9db7c49ec2cccd9cd2921da11`
-- Source path: `apimind/`
-- Tool: `git-filter-repo` 2.47.0, verified script identifier `a40bce548d2c`
+The repository root is the standalone Go module and contains `go.mod`, the Go
+Server, committed API contracts, tests, runtime packaging, and documentation.
+There is no `apimind/` wrapper directory.
 
-## Transformation
+The former `js-client` and `js-server` directories were reference snapshots
+used while rewriting the backend service in Go. They are not current runtime
+components and are excluded from this repository.
 
-One filename callback performed the transformation in a fresh `git clone --no-local` without `--force`:
+## Review boundary
 
-- retain paths below `apimind/` and promote them to the repository root;
-- exclude `apimind/js-client/`;
-- exclude `apimind/js-server/`;
-- discard all paths outside `apimind/`.
+No Git-history, reflog, other-ref, or unreachable-object scan was performed.
+Current-file checks may enumerate tracked paths, hash current bytes, regenerate
+committed contracts, and inspect the resulting current-file snapshot.
 
-The two excluded directories were reference snapshots used while rewriting the backend in Go. They are not current runtime components.
+The current-file review does not by itself determine authorship or relicensing
+rights. Existing file notices and third-party terms remain controlling until
+the source-rights and legal review documented in `LICENSING.md` is complete.
 
-## Result
+## Publication result
 
-- Filter result commit: `e0d967ba2604f81e412281b897e2f34b80d1e278`
-- Current files immediately after filtering: 414
-- Branch: `main`
-- Remote: none
-- Root contains `go.mod`; there is no `apimind/` wrapper and no current `js-client/` or `js-server/` directory.
-
-Per user direction, migration security checks inspect current files only. No Git-history, reflog, unreachable-object, or historical-secret scan was run.
-
-The current-file scan reports two `generic-api-key` documentation examples. Both were reviewed as non-production fixtures and are bound to exact current blob IDs in `security/current-file-secret-allowlist.json`; any edit makes the allowlist stale and requires a new review.
+A public repository, if approved, will start from a clean initial commit made
+from the verified current files only. This document records that publication
+method; it does not claim that a remote was created, renamed, or updated.

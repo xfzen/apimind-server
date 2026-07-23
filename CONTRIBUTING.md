@@ -10,7 +10,7 @@ make test
 make build
 ```
 
-Run `make verify` when Docker and MongoDB 4.4 are available. Generated contract files must be regenerated, committed, and byte-stable. Do not add cross-repository relative imports, runtime reads from sibling repositories, default credentials, PostgreSQL runtime claims, or Docker compilation stages.
+Run `make verify` when Docker and MongoDB 8.0.26 are available. MongoDB currently requires a Linux kernel earlier than 6.19; do not bypass its startup protection. Generated contract files must be regenerated, committed, and byte-stable. Do not add cross-repository relative imports, runtime reads from sibling repositories, default credentials, PostgreSQL runtime claims, or Docker compilation stages.
 
 Changes to compatibility versions, public routes, MCP tools, storage behavior, embedded third-party assets, or source provenance require corresponding contract and notice updates.
 
