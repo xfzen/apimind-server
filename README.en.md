@@ -82,6 +82,27 @@ curl http://127.0.0.1:8888/api/ping
 The local configuration listens only on `127.0.0.1:8888`, permits
 registration, disables MCP, and contains no default username or password.
 
+### First sign-in and default user
+
+The standalone Server has no universal built-in username or password. The
+source Quick Start above uses
+[`etc/apimind.local.yaml`](etc/apimind.local.yaml); register the first account
+through Web.
+
+To provision an account explicitly during deployment, set:
+
+```bash
+export APIMIND_DEFAULT_USER_ENABLED=true
+export APIMIND_DEFAULT_USERNAME=admin@example.com
+export APIMIND_DEFAULT_PASSWORD='<set-a-strong-password>'
+```
+
+Both username and password are required when provisioning is enabled. Never
+put real passwords in committed configuration. The Compose Quick Start in the
+unified `xfzen/apimind` repository reads these three settings from its root
+`.env`; its local example values are documented in that repository's
+`.env.example`.
+
 ## Configuration
 
 - Local source Quick Start: [`etc/apimind.local.yaml`](etc/apimind.local.yaml)

@@ -76,6 +76,23 @@ curl http://127.0.0.1:8888/api/ping
 
 本地配置仅监听 `127.0.0.1:8888`，允许注册，关闭 MCP，且不包含默认账号或密码。
 
+### 首次登录与默认用户
+
+独立运行 Server 时没有内置的通用默认账号或密码。上述源码 Quick Start 使用
+[`etc/apimind.local.yaml`](etc/apimind.local.yaml)，请从 Web 注册第一个账号。
+
+如果部署流程需要预置账号，可通过环境变量显式启用：
+
+```bash
+export APIMIND_DEFAULT_USER_ENABLED=true
+export APIMIND_DEFAULT_USERNAME=admin@example.com
+export APIMIND_DEFAULT_PASSWORD='<set-a-strong-password>'
+```
+
+启用后用户名和密码均为必填项。不要把真实密码写入配置文件或提交到仓库。统一
+`xfzen/apimind` 仓库的 Compose Quick Start 会从根目录 `.env` 读取这三个配置，
+其本地示例值见该仓库的 `.env.example`。
+
 ## 配置
 
 - 本地源码 Quick Start：[`etc/apimind.local.yaml`](etc/apimind.local.yaml)
