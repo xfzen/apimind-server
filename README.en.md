@@ -29,23 +29,18 @@ mean that `/api/v1/*` routes exist. See the
 ## Requirements
 
 - Go 1.25.12;
-- Docker, only for the official MongoDB 8.0.26 image;
-- MongoDB 8.0.26;
+- Docker, only for the official MongoDB 7.0.37 image;
+- MongoDB 7.0.37;
 - `goctl` is needed only to regenerate contracts, not to start the Server.
-
-MongoDB currently warns that MongoDB 8.0 is incompatible with Linux kernel
-6.19 and newer. Until MongoDB publishes a patched version, use a Docker VM or
-host with Linux 6.18 or earlier; do not bypass MongoDB's startup protection.
-The restriction also applies to Docker images.
 
 ## Quick Start
 
-Start the official MongoDB 8.0.26 image by immutable digest in one terminal:
+Start the official MongoDB 7.0.37 image by immutable digest in one terminal:
 
 ```bash
 docker run --name apimind-mongo -d \
   -p 127.0.0.1:27017:27017 \
-  mongo@sha256:3ce3de7f40e914034b03b7dec654005ab54f7dc8306937e44ec6760d9e9409a1 \
+  mongo@sha256:340c1c56fb10e95cf79ff547f8664b96bc6ead9909bc355238cbf865a9695a6f \
   --bind_ip_all
 ```
 

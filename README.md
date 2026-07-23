@@ -27,22 +27,18 @@ Roadmap 方向，不是当前运行能力。
 ## 环境要求
 
 - Go 1.25.12；
-- Docker，仅用于运行官方 MongoDB 8.0.26 镜像；
-- MongoDB 8.0.26；
+- Docker，仅用于运行官方 MongoDB 7.0.37 镜像；
+- MongoDB 7.0.37；
 - `goctl` 仅在重新生成契约时需要，启动 Server 不需要安装。
-
-MongoDB 官方目前警告 MongoDB 8.0 与 Linux 6.19 及以上内核不兼容。在官方
-修复版本发布前，请使用 Linux 6.18 或更早的 Docker VM/宿主机内核；不要绕过
-MongoDB 的启动保护。该限制同样适用于 Docker 镜像。
 
 ## Quick Start
 
-在第一个终端启动固定摘要的官方 MongoDB 8.0.26 镜像：
+在第一个终端启动固定摘要的官方 MongoDB 7.0.37 镜像：
 
 ```bash
 docker run --name apimind-mongo -d \
   -p 127.0.0.1:27017:27017 \
-  mongo@sha256:3ce3de7f40e914034b03b7dec654005ab54f7dc8306937e44ec6760d9e9409a1 \
+  mongo@sha256:340c1c56fb10e95cf79ff547f8664b96bc6ead9909bc355238cbf865a9695a6f \
   --bind_ip_all
 ```
 

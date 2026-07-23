@@ -5,14 +5,28 @@ repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 
 mkdir -p dist
-CGO_ENABLED=0 GOOS=linux GOARCH=$(go env GOARCH) \
+docker_arch=$(docker info --format '{{.Architecture}}')
+case "$docker_arch" in
+  x86_64|amd64)
+    docker_goarch=amd64
+    ;;
+  aarch64|arm64)
+    docker_goarch=arm64
+    ;;
+  *)
+    echo "unsupported Docker architecture: $docker_arch" >&2
+    exit 1
+    ;;
+esac
+
+CGO_ENABLED=0 GOOS=linux GOARCH=$docker_goarch \
   go build -trimpath -o dist/apimind-server ./api
 
 image_name=${APIMIND_SERVER_SMOKE_IMAGE:-apimind-server:smoke}
 network_name="apimind-server-smoke-$$"
 mongo_name="apimind-server-mongo-$$"
 server_name="apimind-server-api-$$"
-mongo_image="mongo@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef"
+mongo_image="mongo@sha256:340c1c56fb10e95cf79ff547f8664b96bc6ead9909bc355238cbf865a9695a6f"
 
 cleanup() {
   docker rm -f "$server_name" >/dev/null 2>&1 || true

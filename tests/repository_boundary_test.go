@@ -78,6 +78,26 @@ func TestLocalQuickStartConfigIsLoopbackOnly(t *testing.T) {
 	}
 }
 
+func TestContainerSmokeBuildsForDockerArchitecture(t *testing.T) {
+	root := repositoryRoot(t)
+	content := readFile(t, filepath.Join(root, "scripts/container-smoke.sh"))
+
+	for _, required := range []string{
+		"docker info --format '{{.Architecture}}'",
+		"x86_64|amd64",
+		"aarch64|arm64",
+		"GOARCH=$docker_goarch",
+	} {
+		if !strings.Contains(content, required) {
+			t.Fatalf("scripts/container-smoke.sh must contain %q", required)
+		}
+	}
+
+	if strings.Contains(content, "GOARCH=$(go env GOARCH)") {
+		t.Fatal("container smoke must not assume Docker uses the host Go architecture")
+	}
+}
+
 func repositoryRoot(t *testing.T) string {
 	t.Helper()
 	_, filename, _, ok := runtime.Caller(0)
