@@ -1,0 +1,36 @@
+syntax = "v1"
+
+import "common.api"
+
+// Compatibility note: FollowItem fields from server
+
+type FollowItem {
+  id        int64  `json:"_id"`
+  projectId int64  `json:"projectid"`
+  name      string `json:"name"`
+  projectName string `json:"projectname"`
+  icon      string `json:"icon"`
+  color     string `json:"color"`
+}
+
+type FollowListData {
+  list []FollowItem `json:"list"`
+}
+
+type FollowListReq {
+  uid int64 `form:"uid,optional"` // query
+}
+
+type FollowListResp {
+  YapiResp
+  data FollowListData `json:"data"`
+}
+
+type FollowOpReq {
+  projectId int64 `json:"projectid,optional" form:"projectid,optional"`
+  uid       int64 `json:"uid,optional" form:"uid,optional"`
+}
+
+type FollowOpResp {
+  YapiResp
+}

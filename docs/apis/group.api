@@ -1,0 +1,108 @@
+syntax = "v1"
+
+import "common.api"
+
+// Compatibility note: confirm GroupInfo fields and member schema
+
+
+type GroupLite {
+  id        int64  `json:"_id"` // from server: _id
+  groupName string `json:"group_name"` // 分组名
+  groupDesc string `json:"group_desc,optional"`
+  role      string `json:"role"` // current user's role in group
+  typ       string `json:"type,optional"`
+  hidden    bool   `json:"hidden,optional"`
+}
+
+type GroupCustomField {
+  name   string `json:"name"`
+  enable bool   `json:"enable"`
+}
+
+type GroupInfo {
+  id           int64            `json:"_id"` // from server: _id
+  groupName    string           `json:"group_name"`
+  groupDesc    string           `json:"group_desc"`
+  role         string           `json:"role"` // current user's role in group
+  typ          string           `json:"type"`
+  hidden       bool             `json:"hidden,optional"`
+  uid          int64            `json:"uid,optional"`
+  customField1 GroupCustomField `json:"custom_field1"`
+}
+
+type GroupGetReq {
+  id int64 `form:"id,optional"` // query
+}
+
+type GroupGetResp {
+  YapiResp
+  data GroupInfo `json:"data"`
+}
+
+type GroupMemberLite {
+  id       int64  `json:"uid"` // from server
+  username string `json:"username"`
+  email    string `json:"email,optional"`
+  role     string `json:"role"`
+}
+
+type GroupMemberListReq {
+  id int64 `form:"id,optional"` // query
+}
+
+type GroupMemberListResp {
+  YapiResp
+  data []GroupMemberLite `json:"data"`
+}
+
+type GroupListResp {
+  YapiResp
+  data []GroupLite `json:"data"`
+}
+
+type GroupAddReq {
+  groupName       string  `json:"groupName,optional" form:"groupName,optional"`
+  groupNameLegacy string  `json:"group_name,optional" form:"group_name,optional"`
+  groupDesc       string  `json:"groupDesc,optional" form:"groupDesc,optional"`
+  groupDescLegacy string  `json:"group_desc,optional" form:"group_desc,optional"`
+  ownerUids       []int64 `json:"ownerUids,optional"`
+  ownerUidsLegacy []int64 `json:"owner_uids,optional"`
+}
+
+type GroupMyGroupResp {
+  YapiResp
+  data GroupInfo `json:"data"`
+}
+
+type GroupMemberChangeReq {
+  id        int64  `json:"id,optional" form:"id,optional"`
+  memberUid int64  `json:"member_uid,optional" form:"member_uid,optional"`
+  groupId   int64  `json:"groupId,optional" form:"groupId,optional"`
+  userId    int64  `json:"userId,optional" form:"userId,optional"`
+  role      string `json:"role,optional" form:"role,optional"`
+}
+
+type GroupMemberReq {
+  id         int64   `json:"id,optional" form:"id,optional"`
+  memberUid  int64   `json:"member_uid,optional" form:"member_uid,optional"`
+  memberUids []string `json:"member_uids,optional"`
+  groupId    int64   `json:"groupId,optional" form:"groupId,optional"`
+  userId     int64   `json:"userId,optional" form:"userId,optional"`
+  role       string  `json:"role,optional" form:"role,optional"`
+}
+
+type GroupChangeReq {
+  id        int64  `json:"id,optional" form:"id,optional"` // group id
+  name      string `json:"name,optional" form:"name,optional"` // optional
+  desc      string `json:"desc,optional" form:"desc,optional"` // optional
+  groupName string `json:"group_name,optional" form:"group_name,optional"` // YApi Web UI legacy field
+  groupDesc string `json:"group_desc,optional" form:"group_desc,optional"` // YApi Web UI legacy field
+}
+
+type GroupDelReq {
+  id int64 `json:"id,optional" form:"id,optional"`
+}
+
+type GroupOpResp {
+  YapiResp
+}

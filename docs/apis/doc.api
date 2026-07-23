@@ -1,0 +1,93 @@
+syntax = "v1"
+
+import "common.api"
+
+type DocItem {
+	id          int64    `json:"id"`
+	workspaceId int64    `json:"workspace_id"`
+	projectId   int64    `json:"project_id"`
+	parentId    int64    `json:"parent_id"`
+	title       string   `json:"title"`
+	slug        string   `json:"slug,optional"`
+	contentMd   string   `json:"content_md,optional"`
+	docType     string   `json:"doc_type"`
+	tags        []string `json:"tags,optional"`
+	sort        int64    `json:"sort"`
+	createdBy   int64    `json:"created_by"`
+	updatedBy   int64    `json:"updated_by"`
+	createdAt   int64    `json:"created_at"`
+	updatedAt   int64    `json:"updated_at"`
+}
+
+type DocsListReq {
+	workspaceId int64 `form:"workspace_id"`
+	projectId   int64 `form:"project_id,optional"`
+}
+
+type WorkspaceDocsProjectReq {
+	workspaceId int64 `form:"workspace_id"`
+}
+
+type WorkspaceDocsProject {
+	id      int64  `json:"_id"`
+	name    string `json:"name"`
+	groupId int64  `json:"group_id"`
+	desc    string `json:"desc"`
+	kind    string `json:"kind"`
+}
+
+type DocGetReq {
+	id int64 `form:"id"`
+}
+
+type DocCreateReq {
+	workspaceId int64    `json:"workspace_id"`
+	projectId   int64    `json:"project_id,optional"`
+	parentId    int64    `json:"parent_id,optional"`
+	title       string   `json:"title"`
+	slug        string   `json:"slug,optional"`
+	contentMd   string   `json:"content_md,optional"`
+	docType     string   `json:"doc_type,optional"`
+	tags        []string `json:"tags,optional"`
+	sort        int64    `json:"sort,optional"`
+}
+
+type DocUpdateReq {
+	id        int64    `json:"id"`
+	title     string   `json:"title"`
+	slug      string   `json:"slug,optional"`
+	contentMd string   `json:"content_md"`
+	docType   string   `json:"doc_type,optional"`
+	tags      []string `json:"tags,optional"`
+}
+
+type DocMoveReq {
+	id       int64 `json:"id"`
+	parentId int64 `json:"parent_id"`
+	sort     int64 `json:"sort"`
+}
+
+type DocDeleteReq {
+	id int64 `json:"id"`
+}
+
+type DocExportReq {
+	id          int64 `form:"id,optional"`
+	workspaceId int64 `form:"workspace_id,optional"`
+	projectId   int64 `form:"project_id,optional"`
+}
+
+type DocsListResp {
+	YapiResp
+	data []DocItem `json:"data"`
+}
+
+type WorkspaceDocsProjectResp {
+	YapiResp
+	data WorkspaceDocsProject `json:"data"`
+}
+
+type DocGetResp {
+	YapiResp
+	data DocItem `json:"data"`
+}

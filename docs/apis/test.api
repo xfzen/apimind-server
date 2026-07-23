@@ -1,0 +1,7 @@
+syntax = "v1"
+
+import "common.api"
+
+type TestHttpCodeReq {
+  code int64 `form:"code,optional"`
+}

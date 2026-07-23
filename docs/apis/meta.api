@@ -1,0 +1,46 @@
+syntax = "v1"
+
+info(
+  title: "ApiMind Public Metadata"
+  desc: "Stable, secret-free build and compatibility metadata"
+  version: "1.0"
+)
+
+type MetaVersionData {
+  version   string `json:"version"`
+  commit    string `json:"commit"`
+  buildTime string `json:"build_time"`
+}
+
+type MetaVersionResp {
+  errcode int64           `json:"errcode"`
+  errmsg  string          `json:"errmsg"`
+  data    MetaVersionData `json:"data"`
+}
+
+type MetaCapabilitiesData {
+  storage          string `json:"storage"`
+  httpContract     string `json:"http_contract"`
+  mockEnabled      bool   `json:"mock_enabled"`
+  mcpEnabled       bool   `json:"mcp_enabled"`
+  mcpAuthEnabled   bool   `json:"mcp_auth_enabled"`
+}
+
+type MetaCapabilitiesResp {
+  errcode int64                `json:"errcode"`
+  errmsg  string               `json:"errmsg"`
+  data    MetaCapabilitiesData `json:"data"`
+}
+
+type MetaCompatibilityData {
+  httpApi       string `json:"http_api"`
+  mcp           string `json:"mcp"`
+  databaseSchema string `json:"database_schema"`
+  storage       string `json:"storage"`
+}
+
+type MetaCompatibilityResp {
+  errcode int64                 `json:"errcode"`
+  errmsg  string                `json:"errmsg"`
+  data    MetaCompatibilityData `json:"data"`
+}

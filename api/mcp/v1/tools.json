@@ -1,0 +1,2281 @@
+{
+  "version": "apimind-mcp-v1",
+  "tools": [
+    {
+      "name": "get_cat",
+      "description": "Get an ApiMind interface cat by workspace, project, and cat names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cat": {
+            "description": "interface cat name",
+            "type": "string"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "type": "string"
+          },
+          "cat": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_doc",
+      "description": "Get a Markdown doc from a workspace document center by slug or title",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "description": "doc slug in the workspace doc center",
+            "type": "string"
+          },
+          "title": {
+            "description": "doc title in the workspace doc center",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "content_md": {
+            "type": "string"
+          },
+          "doc_type": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "title",
+          "doc_type",
+          "sort",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_doc_center",
+      "description": "Get or initialize the default document center project for a workspace",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    },
+    {
+      "name": "get_interface",
+      "description": "Get an ApiMind interface by workspace, project, method, and path",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "description": "HTTP method",
+            "type": "string"
+          },
+          "path": {
+            "description": "interface path",
+            "type": "string"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "method",
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "type": "string"
+          },
+          "cat": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "req_body_form": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_body_is_json_schema": {
+            "type": "boolean"
+          },
+          "req_body_other": {
+            "type": "string"
+          },
+          "req_body_type": {
+            "type": "string"
+          },
+          "req_headers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_params": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_query": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "res_body": {
+            "type": "string"
+          },
+          "res_body_is_json_schema": {
+            "type": "boolean"
+          },
+          "res_body_type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "title",
+          "path",
+          "method",
+          "updated_at",
+          "req_body_is_json_schema",
+          "res_body_is_json_schema"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_project",
+      "description": "Get a read-only ApiMind project by workspace and project names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_path": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "get_workspace",
+      "description": "Get a read-only ApiMind workspace by name",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_cats",
+      "description": "List ApiMind interface cats by workspace and project names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "agent_provider": {
+                  "type": "string"
+                },
+                "cat": {
+                  "type": "string"
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "cat",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_docs",
+      "description": "List Markdown docs in a workspace default document center. Template docs are represented as normal docs grouped or tagged as templates.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "description": "optional title, slug, or tag keyword",
+            "type": "string"
+          },
+          "limit": {
+            "description": "maximum number of docs",
+            "type": "integer"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "content_md": {
+                  "type": "string"
+                },
+                "doc_type": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "sort": {
+                  "type": "integer"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "title",
+                "doc_type",
+                "sort",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_interfaces",
+      "description": "List ApiMind interfaces by workspace, project, and optional cat names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cat": {
+            "description": "optional interface cat name",
+            "type": "string"
+          },
+          "limit": {
+            "description": "page size",
+            "type": "integer"
+          },
+          "page": {
+            "description": "page number",
+            "type": "integer"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "agent_provider": {
+                  "type": "string"
+                },
+                "cat": {
+                  "type": "string"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "title",
+                "path",
+                "method",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_projects",
+      "description": "List ApiMind projects inside a workspace by workspace and project names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "description": "optional project name keyword",
+            "type": "string"
+          },
+          "limit": {
+            "description": "maximum number of items",
+            "type": "integer"
+          },
+          "page": {
+            "description": "page number",
+            "type": "integer"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "base_path": {
+                  "type": "string"
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "list_workspaces",
+      "description": "List or search read-only ApiMind workspaces by name",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "description": "optional workspace name keyword",
+            "type": "string"
+          },
+          "limit": {
+            "description": "maximum number of items",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "ping",
+      "description": "Check ApiMind MCP contract service health",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "search_docs",
+      "description": "Search docs in a workspace default document center by title, slug, or tag",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "description": "optional title, slug, or tag keyword",
+            "type": "string"
+          },
+          "limit": {
+            "description": "maximum number of docs",
+            "type": "integer"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "content_md": {
+                  "type": "string"
+                },
+                "doc_type": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "sort": {
+                  "type": "integer"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "title",
+                "doc_type",
+                "sort",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "search_interfaces",
+      "description": "Search ApiMind interfaces by workspace and project names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "description": "keyword",
+            "type": "string"
+          },
+          "limit": {
+            "description": "maximum number of items",
+            "type": "integer"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "keyword"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "agent_provider": {
+                  "type": "string"
+                },
+                "cat": {
+                  "type": "string"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "integer"
+                },
+                "workspace": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace",
+                "project",
+                "title",
+                "path",
+                "method",
+                "updated_at"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": true
+    },
+    {
+      "name": "update_cat",
+      "description": "Update an ApiMind interface cat by workspace, project, and current cat names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "description": "agent provider for this write, such as codex, claude, gemini, or gpt",
+            "type": "string"
+          },
+          "cat": {
+            "description": "current interface cat name",
+            "type": "string"
+          },
+          "change_reason": {
+            "description": "change reason for this write",
+            "type": "string"
+          },
+          "change_summary": {
+            "description": "short summary of this write",
+            "type": "string"
+          },
+          "desc": {
+            "description": "cat description",
+            "type": "string"
+          },
+          "new_cat": {
+            "description": "new interface cat name",
+            "type": "string"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "source": {
+            "description": "write source, for agent writes use ai_agent",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "source",
+          "agent_provider",
+          "change_reason",
+          "change_summary"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "type": "string"
+          },
+          "cat": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    },
+    {
+      "name": "upsert_cat",
+      "description": "Create or update an ApiMind interface cat by workspace, project, and cat names",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "description": "agent provider for this write, such as codex, claude, gemini, or gpt",
+            "type": "string"
+          },
+          "cat": {
+            "description": "interface cat name",
+            "type": "string"
+          },
+          "change_reason": {
+            "description": "change reason for this write",
+            "type": "string"
+          },
+          "change_summary": {
+            "description": "short summary of this write",
+            "type": "string"
+          },
+          "desc": {
+            "description": "cat description",
+            "type": "string"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "source": {
+            "description": "write source, for agent writes use ai_agent",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "source",
+          "agent_provider",
+          "change_reason",
+          "change_summary"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "cat": {
+            "additionalProperties": false,
+            "properties": {
+              "agent_provider": {
+                "type": "string"
+              },
+              "cat": {
+                "type": "string"
+              },
+              "desc": {
+                "type": "string"
+              },
+              "project": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "integer"
+              },
+              "workspace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace",
+              "project",
+              "cat",
+              "updated_at"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "action",
+          "cat"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    },
+    {
+      "name": "upsert_doc",
+      "description": "Create or update one Markdown doc in a workspace document center. Use document groups or tags such as template instead of template-specific tools.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "description": "agent provider for this write, such as codex, claude, gemini, or gpt",
+            "type": "string"
+          },
+          "bound_project": {
+            "description": "local apimind-contract.yaml project name used as the doc write boundary",
+            "type": "string"
+          },
+          "change_reason": {
+            "description": "change reason for this write",
+            "type": "string"
+          },
+          "change_summary": {
+            "description": "short summary of this write",
+            "type": "string"
+          },
+          "content_md": {
+            "description": "Markdown document content",
+            "type": "string"
+          },
+          "doc_type": {
+            "description": "doc type, defaults to markdown",
+            "type": "string"
+          },
+          "parent_slug": {
+            "description": "optional target first-level doc group slug",
+            "type": "string"
+          },
+          "parent_title": {
+            "description": "target first-level doc group title",
+            "type": "string"
+          },
+          "slug": {
+            "description": "doc slug in the workspace doc center",
+            "type": "string"
+          },
+          "sort": {
+            "description": "sort order inside the doc center",
+            "type": "integer"
+          },
+          "source": {
+            "description": "write source, for agent writes use ai_agent",
+            "type": "string"
+          },
+          "tags": {
+            "description": "doc tags, for example template",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "title": {
+            "description": "doc title",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "bound_project",
+          "title",
+          "content_md",
+          "source",
+          "agent_provider",
+          "change_reason",
+          "change_summary"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "doc": {
+            "additionalProperties": false,
+            "properties": {
+              "content_md": {
+                "type": "string"
+              },
+              "doc_type": {
+                "type": "string"
+              },
+              "parent": {
+                "type": "string"
+              },
+              "project": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "sort": {
+                "type": "integer"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "integer"
+              },
+              "workspace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace",
+              "project",
+              "title",
+              "doc_type",
+              "sort",
+              "updated_at"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "action",
+          "doc"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    },
+    {
+      "name": "upsert_interface",
+      "description": "Create or update an ApiMind interface by workspace, project, cat, method, and path",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "description": "agent provider for this write, such as codex, claude, gemini, or gpt",
+            "type": "string"
+          },
+          "api_opened": {
+            "description": "whether API is opened",
+            "type": "boolean"
+          },
+          "cat": {
+            "description": "interface cat name",
+            "type": "string"
+          },
+          "change_reason": {
+            "description": "change reason for this write",
+            "type": "string"
+          },
+          "change_summary": {
+            "description": "short summary of this write",
+            "type": "string"
+          },
+          "desc": {
+            "description": "description",
+            "type": "string"
+          },
+          "description": {
+            "description": "interface description",
+            "type": "string"
+          },
+          "markdown": {
+            "description": "markdown documentation",
+            "type": "string"
+          },
+          "method": {
+            "description": "HTTP method",
+            "type": "string"
+          },
+          "path": {
+            "description": "interface path",
+            "type": "string"
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "req_body_form": {
+            "description": "request form fields",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_body_is_json_schema": {
+            "description": "whether req_body_other is JSON schema",
+            "type": "boolean"
+          },
+          "req_body_other": {
+            "description": "raw request body or schema",
+            "type": "string"
+          },
+          "req_body_type": {
+            "description": "request body type",
+            "type": "string"
+          },
+          "req_headers": {
+            "description": "request headers",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_params": {
+            "description": "path parameters",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "req_query": {
+            "description": "query parameters",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "enable": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "example": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "request_example": {
+            "description": "request example payload, stored separately from schema"
+          },
+          "request_schema": {
+            "additionalProperties": true,
+            "description": "structured JSON Schema object for request body",
+            "type": "object"
+          },
+          "res_body": {
+            "description": "response body or schema",
+            "type": "string"
+          },
+          "res_body_is_json_schema": {
+            "description": "whether res_body is JSON schema",
+            "type": "boolean"
+          },
+          "res_body_type": {
+            "description": "response body type",
+            "type": "string"
+          },
+          "response_example": {
+            "description": "response example payload, stored separately from schema"
+          },
+          "response_schema": {
+            "additionalProperties": true,
+            "description": "structured JSON Schema object for response body",
+            "type": "object"
+          },
+          "source": {
+            "description": "write source, for agent writes use ai_agent",
+            "type": "string"
+          },
+          "status": {
+            "description": "interface status",
+            "type": "string"
+          },
+          "tag": {
+            "description": "tags",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "title": {
+            "description": "interface title",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "title",
+          "path",
+          "method",
+          "source",
+          "agent_provider",
+          "change_reason",
+          "change_summary"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "interface": {
+            "additionalProperties": false,
+            "properties": {
+              "agent_provider": {
+                "type": "string"
+              },
+              "cat": {
+                "type": "string"
+              },
+              "desc": {
+                "type": "string"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "project": {
+                "type": "string"
+              },
+              "req_body_form": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "desc": {
+                      "type": "string"
+                    },
+                    "enable": {
+                      "type": [
+                        "null",
+                        "boolean"
+                      ]
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "req_body_is_json_schema": {
+                "type": "boolean"
+              },
+              "req_body_other": {
+                "type": "string"
+              },
+              "req_body_type": {
+                "type": "string"
+              },
+              "req_headers": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "desc": {
+                      "type": "string"
+                    },
+                    "enable": {
+                      "type": [
+                        "null",
+                        "boolean"
+                      ]
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "req_params": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "desc": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "req_query": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "desc": {
+                      "type": "string"
+                    },
+                    "enable": {
+                      "type": [
+                        "null",
+                        "boolean"
+                      ]
+                    },
+                    "example": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "res_body": {
+                "type": "string"
+              },
+              "res_body_is_json_schema": {
+                "type": "boolean"
+              },
+              "res_body_type": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "integer"
+              },
+              "workspace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace",
+              "project",
+              "title",
+              "path",
+              "method",
+              "updated_at",
+              "req_body_is_json_schema",
+              "res_body_is_json_schema"
+            ],
+            "type": "object"
+          },
+          "request_schema_status": {
+            "type": "string"
+          },
+          "response_schema_status": {
+            "type": "string"
+          },
+          "warning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "interface"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    },
+    {
+      "name": "upsert_interfaces_batch",
+      "description": "Batch create or update ApiMind interfaces under one cat by workspace, project, cat, method, and path",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_provider": {
+            "description": "agent provider for this write, such as codex, claude, gemini, or gpt",
+            "type": "string"
+          },
+          "cat": {
+            "description": "interface cat name",
+            "type": "string"
+          },
+          "change_reason": {
+            "description": "change reason for this write",
+            "type": "string"
+          },
+          "change_summary": {
+            "description": "short summary of this write",
+            "type": "string"
+          },
+          "interfaces": {
+            "description": "interfaces to upsert under the same cat",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "api_opened": {
+                  "description": "whether API is opened",
+                  "type": "boolean"
+                },
+                "description": {
+                  "description": "interface description",
+                  "type": "string"
+                },
+                "markdown": {
+                  "description": "markdown documentation",
+                  "type": "string"
+                },
+                "method": {
+                  "description": "HTTP method",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "interface path",
+                  "type": "string"
+                },
+                "req_body_form": {
+                  "description": "request form fields",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "desc": {
+                        "type": "string"
+                      },
+                      "enable": {
+                        "type": [
+                          "null",
+                          "boolean"
+                        ]
+                      },
+                      "example": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "req_headers": {
+                  "description": "request headers",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "desc": {
+                        "type": "string"
+                      },
+                      "enable": {
+                        "type": [
+                          "null",
+                          "boolean"
+                        ]
+                      },
+                      "example": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "req_params": {
+                  "description": "path parameters",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "desc": {
+                        "type": "string"
+                      },
+                      "example": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "req_query": {
+                  "description": "query parameters",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "desc": {
+                        "type": "string"
+                      },
+                      "enable": {
+                        "type": [
+                          "null",
+                          "boolean"
+                        ]
+                      },
+                      "example": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "request_example": {
+                  "description": "request example payload, stored separately from schema"
+                },
+                "request_schema": {
+                  "additionalProperties": true,
+                  "description": "structured JSON Schema object for request body",
+                  "type": "object"
+                },
+                "response_example": {
+                  "description": "response example payload, stored separately from schema"
+                },
+                "response_schema": {
+                  "additionalProperties": true,
+                  "description": "structured JSON Schema object for response body",
+                  "type": "object"
+                },
+                "status": {
+                  "description": "interface status",
+                  "type": "string"
+                },
+                "tag": {
+                  "description": "tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "title": {
+                  "description": "interface title",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "path",
+                "method"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "project": {
+            "description": "project name",
+            "type": "string"
+          },
+          "source": {
+            "description": "write source, for agent writes use ai_agent",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "workspace name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "project",
+          "cat",
+          "interfaces",
+          "source",
+          "agent_provider",
+          "change_reason",
+          "change_summary"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "cat_moved": {
+                  "type": "boolean"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "interface_id": {
+                  "type": "integer"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "previous_cat": {
+                  "type": "string"
+                },
+                "request_schema_status": {
+                  "type": "string"
+                },
+                "response_schema_status": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "warning": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "method",
+                "path",
+                "operation"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "updated": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "updated",
+          "failed",
+          "items"
+        ],
+        "type": "object"
+      },
+      "readOnlyHint": false
+    }
+  ]
+}

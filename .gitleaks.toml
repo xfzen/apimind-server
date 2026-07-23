@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed MCP enabled configuration example"
+paths = ['''docs/test-reports/codex-mcp-client-test-guide\.md''']
+regexes = ['''MCP\.Enabled=true''']
+
+[[allowlists]]
+description = "Reviewed token hash example in historical design documentation"
+paths = ['''docs/superpowers/plans/2026-05-20-codex-mcp-contract\.md''']
+regexes = ['''"token_hash": "[0-9a-f]{64}"''']

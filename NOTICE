@@ -1,0 +1,13 @@
+ApiMind Server
+Copyright 2026 ApiMind Project
+
+ApiMind Server 0.1.0 is source-available under the Business Source License
+1.1, subject to the exceptions and third-party terms documented in
+LICENSING.md.
+
+Public contract artifacts listed in LICENSING.md are independently available
+under Apache License 2.0.
+
+The embedded default avatar is retained from YApi under Apache License 2.0.
+Dependencies and other retained third-party material remain governed by their
+respective licenses. See THIRD_PARTY_NOTICES.md and PROVENANCE.md.

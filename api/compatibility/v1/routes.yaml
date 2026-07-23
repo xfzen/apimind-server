@@ -1,0 +1,40 @@
+version: yapi-http-v1
+routes:
+  - id: user.login-by-token.compat
+    methods: [GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD]
+    path: /api/user/login_by_token
+    handler_key: login_by_token_compat
+    public: true
+    openapi: include
+  - id: user.login-by-ldap.compat
+    methods: [GET, PUT, DELETE, PATCH, OPTIONS, HEAD]
+    path: /api/user/login_by_ldap
+    handler_key: login_by_ldap_compat
+    public: true
+    openapi: include
+  - id: interface.solve-conflict.compat
+    methods: [GET]
+    path: /api/interface/solve_conflict
+    handler_key: solve_conflict
+    public: true
+    openapi: include
+  - id: wiki.solve-conflict.compat
+    methods: [GET]
+    path: /api/ws_plugin/wiki_desc/solve_conflict
+    handler_key: wiki_solve_conflict
+    public: true
+    openapi: include
+mock_family:
+  methods: [GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD]
+  paths:
+    - /mock/:project
+    - /mock/:project/:p1
+    - /mock/:project/:p1/:p2
+    - /mock/:project/:p1/:p2/:p3
+    - /mock/:project/:p1/:p2/:p3/:p4
+    - /mock/:project/:p1/:p2/:p3/:p4/:p5
+    - /mock/:project/:p1/:p2/:p3/:p4/:p5/:p6
+    - /mock/:project/:p1/:p2/:p3/:p4/:p5/:p6/:p7
+    - /mock/:project/:p1/:p2/:p3/:p4/:p5/:p6/:p7/:p8
+  public: true
+  openapi: include

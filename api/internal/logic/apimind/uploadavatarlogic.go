@@ -1,0 +1,29 @@
+package apimind
+
+import (
+	"context"
+
+	"apimind/api/internal/svc"
+	"apimind/api/internal/types"
+
+	"github.com/zeromicro/go-zero/core/logx"
+)
+
+type UploadAvatarLogic struct {
+	logx.Logger
+	ctx    context.Context
+	svcCtx *svc.ServiceContext
+}
+
+// 上传头像
+func NewUploadAvatarLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UploadAvatarLogic {
+	return &UploadAvatarLogic{
+		Logger: logx.WithContext(ctx),
+		ctx:    ctx,
+		svcCtx: svcCtx,
+	}
+}
+
+func (l *UploadAvatarLogic) UploadAvatar(req *types.UploadAvatarReq) (resp *types.UserOpResp, err error) {
+	return &types.UserOpResp{YapiResp: okResp(nil)}, nil
+}

@@ -1,0 +1,528 @@
+info (
+	title:  "apimind-go api"
+	desc:   "yapi go接口"
+	author: "jason"
+	email:  "jason88.guo@gmail.com"
+)
+
+syntax = "v1"
+
+import "apis/common.api"
+import "apis/user.api"
+import "apis/group.api"
+import "apis/project.api"
+import "apis/interface.api"
+import "apis/col.api"
+import "apis/log.api"
+import "apis/follow.api"
+import "apis/plugin.api"
+import "apis/open.api"
+import "apis/test.api"
+import "apis/doc.api"
+import "apis/meta.api"
+import "apis/template.api"
+
+@server (
+	group:  apimind
+	prefix: /api
+)
+service apimind {
+	@handler apimindPing
+	get /ping returns (YapiResp)
+
+	@doc "公开构建版本元数据"
+	@handler MetaVersion
+	get /meta/version returns (MetaVersionResp)
+
+	@doc "公开能力元数据"
+	@handler MetaCapabilities
+	get /meta/capabilities returns (MetaCapabilitiesResp)
+
+	@doc "公开 YApi HTTP 兼容元数据"
+	@handler MetaCompatibility
+	get /meta/compatibility returns (MetaCompatibilityResp)
+
+	@doc "获取登录状态"
+	@handler CheckLoginState
+	get /user/status (Empty) returns (UserStatusResp)
+
+	@doc "用户登录"
+	@handler Login
+	post /user/login (LoginReq) returns (LoginResp)
+
+	@doc "LDAP 用户登录"
+	@handler LoginByLdap
+	post /user/login_by_ldap (LdapLoginReq) returns (LoginResp)
+
+	@doc "用户注册"
+	@handler Register
+	post /user/reg (RegisterReq) returns (RegisterResp)
+
+	@doc "用户登出"
+	@handler Logout
+	get /user/logout (Empty) returns (LogoutResp)
+
+	@doc "完成学习引导"
+	@handler FinishStudy
+	get /user/up_study (Empty) returns (FinishStudyResp)
+
+	@doc "用户列表"
+	@handler ListUsers
+	get /user/list (UserListReq) returns (UserListResp)
+
+	@doc "查询用户"
+	@handler SearchUsers
+	get /user/search (UserSearchReq) returns (UserSearchResp)
+
+	@doc "获取用户详情"
+	@handler FindUser
+	get /user/find (UserFindReq) returns (UserFindResp)
+
+	@doc "更新用户信息"
+	@handler UpdateUser
+	post /user/update (UserUpdateReq) returns (UserOpResp)
+
+	@doc "删除用户"
+	@handler DeleteUser
+	post /user/del (UserFindReq) returns (UserOpResp)
+
+	@doc "修改密码"
+	@handler ChangePassword
+	post /user/change_password (ChangePasswordReq) returns (UserOpResp)
+
+	@doc "上传头像"
+	@handler UploadAvatar
+	post /user/upload_avatar (UploadAvatarReq) returns (UserOpResp)
+
+	@doc "获取用户头像"
+	@handler GetAvatar
+	get /user/avatar (AvatarReq) returns (Empty)
+
+	@doc "根据 group/project/interface 初始化用户项目上下文"
+	@handler GetUserProject
+	get /user/project (UserProjectReq) returns (UserProjectResp)
+
+	@doc "创建分组"
+	@handler AddGroup
+	post /group/add (GroupAddReq) returns (GroupOpResp)
+
+	@doc "获取分组信息"
+	@handler GetGroup
+	get /group/get (GroupGetReq) returns (GroupGetResp)
+
+	@doc "获取分组成员列表"
+	@handler GetGroupMembers
+	get /group/get_member_list (GroupMemberListReq) returns (GroupMemberListResp)
+
+	@doc "获取分组列表"
+	@handler ListGroups
+	get /group/list (Empty) returns (GroupListResp)
+
+	@doc "获取我的个人分组"
+	@handler GetMyGroup
+	get /group/get_mygroup (Empty) returns (GroupMyGroupResp)
+
+	@doc "添加分组成员"
+	@handler AddGroupMember
+	post /group/add_member (GroupMemberReq) returns (GroupOpResp)
+
+	@doc "删除分组成员"
+	@handler DelGroupMember
+	post /group/del_member (GroupMemberReq) returns (GroupOpResp)
+
+	@doc "修改分组成员角色"
+	@handler ChangeGroupMemberRole
+	post /group/change_member_role (GroupMemberChangeReq) returns (GroupOpResp)
+
+	@doc "修改分组信息"
+	@handler UpdateGroup
+	post /group/up (GroupChangeReq) returns (GroupOpResp)
+
+	@doc "删除分组"
+	@handler DeleteGroup
+	post /group/del (GroupDelReq) returns (GroupOpResp)
+
+	@doc "获取分组下项目列表"
+	@handler ListProjects
+	get /project/list (ProjectListReq) returns (ProjectListResp)
+
+	@doc "复制项目"
+	@handler CopyProject
+	post /project/copy (CopyProjectReq) returns (CopyProjectResp)
+
+	@doc "添加项目成员"
+	@handler AddProjectMember
+	post /project/add_member (MemberOpReq) returns (ProjectOpResp)
+
+	@doc "删除项目成员"
+	@handler DelProjectMember
+	post /project/del_member (MemberOpReq) returns (ProjectOpResp)
+
+	@doc "修改项目成员角色"
+	@handler ChangeProjectMemberRole
+	post /project/change_member_role (MemberOpReq) returns (ProjectOpResp)
+
+	@doc "修改项目成员邮件通知"
+	@handler ChangeProjectMemberEmailNotice
+	post /project/change_member_email_notice (MemberOpReq) returns (ProjectOpResp)
+
+	@doc "获取项目成员列表"
+	@handler GetProjectMembers
+	get /project/get_member_list (MemberListReq) returns (MemberListResp)
+
+	@doc "创建项目"
+	@handler AddProject
+	post /project/add (AddProjectReq) returns (AddProjectResp)
+
+	@doc "更新项目"
+	@handler UpdateProject
+	post /project/up (UpdateProjectReq) returns (UpdateProjectResp)
+
+	@doc "更新项目环境配置"
+	@handler UpdateEnv
+	post /project/up_env (UpdateEnvReq) returns (UpdateEnvResp)
+
+	@doc "获取项目环境配置"
+	@handler GetEnv
+	get /project/get_env (GetEnvReq) returns (GetEnvResp)
+
+	@doc "修改项目头像/设置"
+	@handler UpsetProject
+	post /project/upset (UpsetProjectReq) returns (ProjectOpResp)
+
+	@doc "删除项目"
+	@handler DeleteProject
+	post /project/del (DelProjectReq) returns (ProjectOpResp)
+
+	@doc "获取项目详情"
+	@handler GetProject
+	get /project/get (GetProjectReq) returns (GetProjectResp)
+
+	@doc "获取项目 Token"
+	@handler GetToken
+	get /project/token (GetTokenReq) returns (GetTokenResp)
+
+	@doc "更新项目 Token"
+	@handler UpdateToken
+	get /project/update_token (UpdateTokenReq) returns (UpdateTokenResp)
+
+	@doc "校验项目名"
+	@handler CheckProjectName
+	get /project/check_project_name (CheckProjectNameReq) returns (CheckProjectNameResp)
+
+	@doc "根据 Swagger URL 获取数据"
+	@handler GetSwaggerUrlData
+	get /project/swagger_url (SwaggerUrlReq) returns (SwaggerUrlResp)
+
+	@doc "更新项目标签"
+	@handler UpdateProjectTag
+	post /project/up_tag (UpdateProjectReq) returns (ProjectOpResp)
+
+	@doc "项目/分组/接口搜索"
+	@handler Search
+	get /project/search (ProjectSearchReq) returns (ProjectSearchResp)
+
+	@doc "Docs 列表"
+	@handler ListDocs
+	get /docs/list (DocsListReq) returns (DocsListResp)
+
+	@doc "获取或初始化工作区文档项目"
+	@handler WorkspaceDocsProject
+	get /docs/workspace_project (WorkspaceDocsProjectReq) returns (WorkspaceDocsProjectResp)
+
+	@doc "Docs 详情"
+	@handler GetDoc
+	get /docs/get (DocGetReq) returns (DocGetResp)
+
+	@doc "Docs 创建"
+	@handler CreateDoc
+	post /docs/create (DocCreateReq) returns (DocGetResp)
+
+	@doc "Docs 更新"
+	@handler UpdateDoc
+	post /docs/update (DocUpdateReq) returns (DocGetResp)
+
+	@doc "Docs 移动排序"
+	@handler MoveDoc
+	post /docs/move (DocMoveReq) returns (DocGetResp)
+
+	@doc "Docs 删除"
+	@handler DeleteDoc
+	post /docs/delete (DocDeleteReq) returns (YapiResp)
+
+	@doc "Docs 单文档 HTML 导出"
+	@handler ExportDocHTML
+	get /docs/export/html (DocExportReq)
+
+	@doc "Project Wiki HTML 导出"
+	@handler ExportProjectDocsHTML
+	get /docs/export/project (DocExportReq)
+
+	@doc "Workspace Docs HTML 导出"
+	@handler ExportWorkspaceDocsHTML
+	get /docs/export/workspace (DocExportReq)
+
+	@doc "新增接口"
+	@handler AddInterface
+	post /interface/add (InterfaceCreateReq) returns (InterfaceCreateResp)
+
+	@doc "新增接口分类"
+	@handler AddInterfaceCat
+	post /interface/add_cat (InterfaceCatReq) returns (InterfaceOpResp)
+
+	@doc "更新接口分类"
+	@handler UpdateInterfaceCat
+	post /interface/up_cat (InterfaceCatChangeReq) returns (InterfaceOpResp)
+
+	@doc "接口排序更新"
+	@handler UpdateInterfaceOrder
+	post /interface/up_index (ReorderReq) returns (InterfaceOpResp)
+
+	@doc "分类排序更新"
+	@handler UpdateInterfaceCatOrder
+	post /interface/up_cat_index (ReorderReq) returns (InterfaceOpResp)
+
+	@doc "更新接口"
+	@handler UpdateInterface
+	post /interface/up (InterfaceUpdateReq) returns (InterfaceUpdateResp)
+
+	@doc "删除接口"
+	@handler DeleteInterface
+	post /interface/del (InterfaceDelReq) returns (InterfaceOpResp)
+
+	@doc "删除接口分类"
+	@handler DeleteInterfaceCat
+	post /interface/del_cat (InterfaceCatDelReq) returns (InterfaceOpResp)
+
+	@doc "导入接口数据"
+	@handler SaveImportData
+	post /interface/save (InterfaceImportReq) returns (InterfaceOpResp)
+
+	@doc "上传接口数据文件"
+	@handler InterUpload
+	post /interface/interUpload (InterfaceUploadReq) returns (InterfaceOpResp)
+
+	@doc "获取接口详情"
+	@handler GetInterface
+	get /interface/get (InterfaceGetReq) returns (InterfaceGetResp)
+
+	@doc "获取接口菜单树"
+	@handler GetInterfaceMenu
+	get /interface/list_menu (InterfaceMenuReq) returns (InterfaceMenuResp)
+
+	@doc "获取接口分类列表"
+	@handler GetCatMenu
+	get /interface/getCatMenu (GetCatMenuReq) returns (GetCatMenuResp)
+
+	@doc "获取开放接口列表"
+	@handler ListOpenInterfaces
+	get /interface/list_open (ListOpenReq) returns (ListOpenResp)
+
+	@doc "获取自定义接口字段数据"
+	@handler GetCustomField
+	get /interface/get_custom_field (GetCustomFieldReq) returns (GetCustomFieldResp)
+
+	@doc "分页获取接口列表"
+	@handler ListInterfaces
+	get /interface/list (InterfaceListReq) returns (InterfaceListResp)
+
+	@doc "分页获取分类下接口列表"
+	@handler ListInterfacesByCat
+	get /interface/list_cat (InterfaceCatListReq) returns (InterfaceCatListResp)
+
+	@doc "Schema 转示例 JSON"
+	@handler Schema2Json
+	post /interface/schema2json (Schema2JsonReq) returns (Schema2JsonResp)
+
+	@doc "创建集合"
+	@handler AddCol
+	post /col/add_col (AddColReq) returns (YapiResp)
+
+	@doc "更新集合"
+	@handler UpdateCol
+	post /col/up_col (UpColReq) returns (YapiResp)
+
+	@doc "删除集合"
+	@handler DeleteCol
+	get /col/del_col (DelColReq) returns (YapiResp)
+
+	@doc "获取集合列表"
+	@handler ListCollections
+	get /col/list (ColListReq) returns (ColListResp)
+
+	@doc "获取用例详情"
+	@handler GetCase
+	get /col/case (CaseGetReq) returns (CaseGetResp)
+
+	@doc "获取集合用例列表"
+	@handler ListCases
+	get /col/case_list (CaseListReq) returns (CaseListResp)
+
+	@doc "获取集合环境列表"
+	@handler ListCaseEnvs
+	get /col/case_env_list (CaseEnvListReq) returns (CaseEnvListResp)
+
+	@doc "按变量依赖获取用例列表"
+	@handler ListCasesByVarParams
+	get /col/case_list_by_var_params (CaseListByVarParamsReq) returns (CaseListByVarParamsResp)
+
+	@doc "新增用例"
+	@handler AddCase
+	post /col/add_case (AddCaseReq) returns (YapiResp)
+
+	@doc "批量导入用例"
+	@handler AddCaseList
+	post /col/add_case_list (AddCaseListReq) returns (YapiResp)
+
+	@doc "克隆集合用例"
+	@handler CloneCaseList
+	post /col/clone_case_list (CloneCaseListReq) returns (YapiResp)
+
+	@doc "删除用例"
+	@handler DeleteCase
+	get /col/del_case (DelCaseReq) returns (YapiResp)
+
+	@doc "更新用例"
+	@handler UpdateCase
+	post /col/up_case (UpCaseReq) returns (YapiResp)
+
+	@doc "更新用例顺序"
+	@handler UpdateCaseIndex
+	post /col/up_case_index (ColReorderReq) returns (YapiResp)
+
+	@doc "更新集合顺序"
+	@handler UpdateColIndex
+	post /col/up_col_index (ColReorderReq) returns (YapiResp)
+
+	@doc "运行断言脚本"
+	@handler RunScript
+	post /col/run_script (RunScriptReq) returns (YapiResp)
+
+	@doc "获取动态列表"
+	@handler ListLogs
+	get /log/list (LogListReq) returns (LogListResp)
+
+	@doc "增量更新动态列表"
+	@handler ListLogsByUpdate
+	post /log/list_by_update (ListByUpdateReq) returns (ListByUpdateResp)
+
+	@doc "获取关注列表"
+	@handler GetFollowList
+	get /follow/list (FollowListReq) returns (FollowListResp)
+
+	@doc "添加关注"
+	@handler AddFollow
+	post /follow/add (FollowOpReq) returns (FollowOpResp)
+
+	@doc "删除关注"
+	@handler DelFollow
+	post /follow/del (FollowOpReq) returns (FollowOpResp)
+
+	@doc "高级Mock脚本获取"
+	@handler GetAdvMock
+	get /plugin/advmock/get (AdvMockReq) returns (YapiResp)
+
+	@doc "高级Mock脚本保存"
+	@handler SaveAdvMock
+	post /plugin/advmock/save (AdvMockReq) returns (YapiResp)
+
+	@doc "高级Mock用例保存"
+	@handler SaveAdvMockCase
+	post /plugin/advmock/case/save (AdvMockCaseReq) returns (YapiResp)
+
+	@doc "高级Mock用例获取"
+	@handler GetAdvMockCase
+	get /plugin/advmock/case/get (AdvMockCaseGetReq) returns (YapiResp)
+
+	@doc "高级Mock用例列表"
+	@handler ListAdvMockCases
+	get /plugin/advmock/case/list (AdvMockCaseListReq) returns (AdvMockCaseListResp)
+
+	@doc "高级Mock用例删除"
+	@handler DeleteAdvMockCase
+	post /plugin/advmock/case/del (AdvMockCaseDeleteReq) returns (YapiResp)
+
+	@doc "高级Mock用例隐藏"
+	@handler HideAdvMockCase
+	post /plugin/advmock/case/hide (AdvMockCaseHideReq) returns (YapiResp)
+
+	@doc "数据管理导出"
+	@handler ExportPluginData
+	get /plugin/export (PluginExportReq)
+
+	@doc "数据管理 Swagger 导出"
+	@handler ExportSwaggerPluginData
+	get /plugin/exportSwagger (PluginExportReq)
+
+	@doc "Wiki 信息获取"
+	@handler GetWikiDesc
+	get /plugin/wiki_desc/get (WikiDescReq) returns (YapiResp)
+
+	@doc "Wiki 信息更新"
+	@handler UpdateWikiDesc
+	post /plugin/wiki_desc/up (WikiDescReq) returns (YapiResp)
+
+	@doc "生成 ts services 完整接口导出"
+	@handler ExportFullPluginData
+	get /open/plugin/export-full (OpenPluginExportFullReq)
+
+	@doc "OpenAPI 获取项目接口数据"
+	@handler GetOpenProjectInterfaceData
+	get /open/project_interface_data (OpenProjectInterfaceDataReq) returns (YapiResp)
+
+	@doc "OpenAPI 运行自动化测试"
+	@handler RunOpenAutoTest
+	get /open/run_auto_test (OpenRunAutoTestReq) returns (YapiResp)
+
+	@doc "OpenAPI 导入数据"
+	@handler ImportOpenData
+	post /open/import_data (OpenImportDataReq) returns (YapiResp)
+
+	@doc "测试 GET 回显"
+	@handler TestGet
+	get /test/get (Empty) returns (YapiResp)
+
+	@doc "测试 POST 回显"
+	@handler TestPost
+	post /test/post (Empty) returns (YapiResp)
+
+	@doc "测试 PUT 回显"
+	@handler TestPut
+	put /test/put (Empty) returns (YapiResp)
+
+	@doc "测试 DELETE 回显"
+	@handler TestDelete
+	delete /test/delete (Empty) returns (YapiResp)
+
+	@doc "测试 HEAD 回显"
+	@handler TestHead
+	head /test/head (Empty) returns (YapiResp)
+
+	@doc "测试 OPTIONS 回显"
+	@handler TestOptions
+	options /test/options (Empty) returns (YapiResp)
+
+	@doc "测试 PATCH 回显"
+	@handler TestPatch
+	patch /test/patch (Empty) returns (YapiResp)
+
+	@doc "测试多文件上传"
+	@handler TestFilesUpload
+	post /test/files/upload (Empty) returns (YapiResp)
+
+	@doc "测试单文件上传"
+	@handler TestSingleUpload
+	post /test/single/upload (Empty) returns (YapiResp)
+
+	@doc "测试 HTTP 状态码"
+	@handler TestHttpCode
+	post /test/http/code (TestHttpCodeReq) returns (YapiResp)
+
+	@doc "测试 raw body"
+	@handler TestRaw
+	post /test/raw (Empty) returns (YapiResp)
+
+	@doc "测试非 envelope 响应"
+	@handler TestResponse
+	get /test/response (Empty) returns (YapiResp)
+}

@@ -1,0 +1,140 @@
+syntax = "v1"
+
+import "common.api"
+
+// Compatibility note: type UserInfo fields may vary (id/_id mapping, role set)
+// Compatibility note: /api/user/avatar returns image binary; modeled as Empty
+// Compatibility note: /api/user/login_by_token appears in comments (plugin SSO); not modeled
+
+// Basic user info inferred from client usage
+type UserInfo {
+  yapiId   int64  `json:"_id"` // YApi Web reads _id from /api/user/status
+  id       int64  `json:"id"` // from server: _id
+  uid      int64  `json:"uid"` // legacy field used by old YApi pages
+  username string `json:"username"`
+  email    string `json:"email,optional"`
+  role     string `json:"role"`
+  Type     string `json:"type"`  // legacy user type
+  study    bool   `json:"study"` // learning guide finished
+  addTime  int64  `json:"add_time,optional"`
+  upTime   int64  `json:"up_time,optional"`
+}
+
+type LoginReq {
+  email    string `json:"email" form:"email,optional"` // Compatibility note: verify: login uses email or username
+  password string `json:"password" form:"password,optional"`
+}
+
+type LoginResp {
+  YapiResp
+  data UserInfo `json:"data"`
+}
+
+type LdapLoginReq {
+  email    string `json:"email,optional" form:"email,optional"`
+  password string `json:"password,optional" form:"password,optional"`
+}
+
+type RegisterReq {
+  email    string `json:"email" form:"email,optional"`
+  password string `json:"password" form:"password,optional"`
+  username string `json:"username" form:"username,optional"`
+}
+
+type RegisterResp {
+  YapiResp
+  data UserInfo `json:"data"`
+}
+
+type UserStatusResp {
+  YapiResp
+  ladp bool `json:"ladp"` // legacy typo used by YApi Web
+  canRegister bool `json:"canRegister"`
+}
+
+type LogoutResp {
+  YapiResp
+}
+
+type FinishStudyResp {
+  YapiResp
+}
+
+type UserLite {
+  id       int64  `json:"id"`
+  uid      int64  `json:"uid"`
+  username string `json:"username"`
+  email    string `json:"email"`
+  role     string `json:"role"`
+  addTime  int64  `json:"addTime,optional"`
+  upTime   int64  `json:"upTime,optional"`
+}
+
+type UserListReq {
+  page  int64 `form:"page,optional"`
+  limit int64 `form:"limit,optional"`
+}
+
+type PageRespUserLite {
+  count int64      `json:"count"`
+  list  []UserLite `json:"list"`
+  total int64      `json:"total"` // count
+}
+
+type UserListResp {
+  YapiResp
+  data PageRespUserLite `json:"data"`
+}
+
+type UserFindReq {
+  id int64 `form:"id,optional"` // query
+}
+
+type UserFindResp {
+  YapiResp
+  data UserInfo `json:"data"`
+}
+
+type UserSearchReq {
+  q string `form:"q,optional"` // query
+}
+
+type UserSearchResp {
+  YapiResp
+  data []UserLite `json:"data"`
+}
+
+type UserUpdateReq {
+  uid      int64  `json:"uid,optional" form:"uid,optional"`
+  username string `json:"username,optional" form:"username,optional"`
+  email    string `json:"email,optional" form:"email,optional"`
+  role     string `json:"role,optional" form:"role,optional"`
+}
+
+type UserOpResp {
+  YapiResp
+}
+
+type ChangePasswordReq {
+  uid         int64  `json:"uid,optional" form:"uid,optional"`
+  password    string `json:"password,optional" form:"password,optional"`
+  oldPassword string `json:"old_password,optional" form:"old_password,optional"`
+}
+
+type UploadAvatarReq {
+  basecode string `json:"basecode,optional" form:"basecode,optional"` // base64 image
+}
+
+type AvatarReq {
+  uid int64 `form:"uid,optional"` // query
+}
+
+type UserProjectReq {
+  id   int64  `form:"id,optional"` // query
+  Type string `form:"type,optional"` // query: group|project|interface
+}
+
+type UserProjectResp {
+  YapiResp
+  data interface{} `json:"data"`
+}

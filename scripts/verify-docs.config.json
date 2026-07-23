@@ -1,0 +1,73 @@
+{
+  "root": "..",
+  "requiredFiles": [
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "LICENSING.md",
+    "COMMERCIAL-LICENSE.md",
+    "CLA.md",
+    "NOTICE",
+    "LICENSES/Apache-2.0.txt",
+    "API-VERSIONING.md",
+    "API-VERSIONING.en.md",
+    "docs/README.md",
+    "docs/README.en.md"
+  ],
+  "requiredSections": {
+    "README.md": ["## 项目介绍", "## Quick Start", "## 文档列表"],
+    "README.en.md": ["## Overview", "## Quick Start", "## Documentation"]
+  },
+  "languageLinks": [
+    ["README.md", "README.en.md"],
+    ["README.en.md", "README.md"],
+    ["API-VERSIONING.md", "API-VERSIONING.en.md"],
+    ["API-VERSIONING.en.md", "API-VERSIONING.md"],
+    ["docs/README.md", "README.en.md"],
+    ["docs/README.en.md", "README.md"]
+  ],
+  "sharedFacts": [
+    {
+      "value": "Go 1.25.12",
+      "files": ["README.md", "README.en.md"]
+    },
+    {
+      "value": "MongoDB 7.0.37",
+      "files": ["README.md", "README.en.md"]
+    },
+    {
+      "value": "127.0.0.1:8888",
+      "files": ["README.md", "README.en.md"]
+    },
+    {
+      "value": "OpenAPI 3.0.3",
+      "files": ["README.md", "README.en.md", "API-VERSIONING.md", "API-VERSIONING.en.md"]
+    },
+    {
+      "value": "/api/*",
+      "files": ["README.md", "README.en.md", "API-VERSIONING.md", "API-VERSIONING.en.md"]
+    },
+    {
+      "value": "PostgreSQL",
+      "files": ["README.md", "README.en.md"]
+    }
+  ],
+  "linkFiles": [
+    "README.md",
+    "README.en.md",
+    "API-VERSIONING.md",
+    "API-VERSIONING.en.md",
+    "docs/README.md",
+    "docs/README.en.md",
+    "LICENSING.md",
+    "COMMERCIAL-LICENSE.md",
+    "CLA.md"
+  ],
+  "surfaceFiles": [
+    "README.md",
+    "README.en.md",
+    "docs/README.md",
+    "docs/README.en.md"
+  ],
+  "forbiddenTerms": ["apimind-dev", "PC App"]
+}

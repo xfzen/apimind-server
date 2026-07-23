@@ -1,0 +1,225 @@
+syntax = "v1"
+
+import "common.api"
+
+// Compatibility note: refine Case/Env schemas; request JSON field shapes
+type ColLite {
+  id        int64      `json:"_id"`
+  name      string     `json:"name"`
+  uid       int64      `json:"uid"`
+  projectId int64      `json:"project_id"`
+  desc      string     `json:"desc"`
+  addTime   int64      `json:"add_time"`
+  upTime    int64      `json:"up_time"`
+  index     int64      `json:"index"`
+  testReport string    `json:"test_report"`
+  checkHttpCodeIs200 bool `json:"checkHttpCodeIs200"`
+  checkResponseSchema bool `json:"checkResponseSchema"`
+  checkResponseField ColCheckResponseField `json:"checkResponseField"`
+  checkScript ColCheckScript `json:"checkScript"`
+  caseList  []CaseLite `json:"caseList"`
+}
+
+type ColCheckResponseField {
+  name   string `json:"name"`
+  value  string `json:"value"`
+  enable bool   `json:"enable"`
+}
+
+type ColCheckScript {
+  content string `json:"content"`
+  enable  bool   `json:"enable"`
+}
+
+type CaseLite {
+  id          int64  `json:"_id"`
+  casename    string `json:"casename"`
+  uid         int64  `json:"uid"`
+  colId       int64  `json:"col_id"`
+  index       int64  `json:"index"`
+  projectId   int64  `json:"project_id"`
+  interfaceId int64  `json:"interface_id"`
+  path        string `json:"path"`
+  method      string `json:"method"`
+  title       string `json:"title"`
+  caseEnv     string `json:"case_env"`
+  reqParams   []CaseKeyValue `json:"req_params"`
+  reqQuery    []CaseKeyValue `json:"req_query"`
+  reqHeaders  []CaseKeyValue `json:"req_headers"`
+  reqBodyType string `json:"req_body_type"`
+  reqBodyForm []CaseKeyValue `json:"req_body_form"`
+  reqBodyOther string `json:"req_body_other"`
+  resBodyType string `json:"res_body_type"`
+  resBody     string `json:"res_body"`
+  reqBodyIsJsonSchema bool `json:"req_body_is_json_schema"`
+  resBodyIsJsonSchema bool `json:"res_body_is_json_schema"`
+  interfaceUpTime int64 `json:"interface_up_time"`
+  testStatus  string `json:"test_status"`
+  testResBody string `json:"test_res_body"`
+  testResHeader interface{} `json:"test_res_header"`
+  mockVerify  bool   `json:"mock_verify"`
+  enableScript bool  `json:"enable_script"`
+  testScript  string `json:"test_script"`
+  addTime     int64  `json:"add_time"`
+  upTime      int64  `json:"up_time"`
+}
+
+type CaseKeyValue {
+  name     string `json:"name"`
+  value    string `json:"value,optional"`
+  enable   bool   `json:"enable,optional"`
+  example  string `json:"example,optional"`
+  desc     string `json:"desc,optional"`
+  required string `json:"required,optional"`
+  typ      string `json:"type,optional"`
+}
+
+// Add/Update collection
+type AddColReq {
+  name      string `json:"name,optional" form:"name,optional"`
+  desc      string `json:"desc,optional" form:"desc,optional"`
+  projectId string `json:"project_id,optional" form:"project_id,optional"`
+}
+
+type UpColReq {
+  colId int64  `json:"col_id,optional" form:"col_id,optional"`
+  name  string `json:"name,optional" form:"name,optional"`
+  desc  string `json:"desc,optional" form:"desc,optional"`
+}
+
+type DelColReq {
+  colId int64 `form:"col_id,optional"` // query
+}
+
+// Add/Update/Delete case
+type AddCaseReq {
+  interfaceId   string `json:"interface_id,optional" form:"interface_id,optional"`
+  casename      string `json:"casename,optional" form:"casename,optional"`
+  colId         string `json:"col_id,optional" form:"col_id,optional"`
+  projectId     string `json:"project_id,optional" form:"project_id,optional"`
+  caseEnv       string `json:"case_env,optional" form:"case_env,optional"`             // JSON
+  reqParams     string `json:"req_params,optional" form:"req_params,optional"`         // JSON
+  reqQuery      string `json:"req_query,optional" form:"req_query,optional"`           // JSON
+  reqHeaders    string `json:"req_headers,optional" form:"req_headers,optional"`       // JSON
+  reqBodyType   string `json:"req_body_type,optional" form:"req_body_type,optional"`
+  reqBodyForm   string `json:"req_body_form,optional" form:"req_body_form,optional"`   // JSON
+  reqBodyOther  string `json:"req_body_other,optional" form:"req_body_other,optional"` // JSON
+}
+
+type UpCaseReq {
+  id            int64  `json:"id,optional" form:"id,optional"`
+  casename      string `json:"casename,optional" form:"casename,optional"`
+  caseEnv       string `json:"case_env,optional" form:"case_env,optional"`               // JSON
+  reqParams     string `json:"req_params,optional" form:"req_params,optional"`           // JSON
+  reqQuery      string `json:"req_query,optional" form:"req_query,optional"`             // JSON
+  reqHeaders    string `json:"req_headers,optional" form:"req_headers,optional"`         // JSON
+  reqBodyType   string `json:"req_body_type,optional" form:"req_body_type,optional"`
+  reqBodyForm   string `json:"req_body_form,optional" form:"req_body_form,optional"`     // JSON
+  reqBodyOther  string `json:"req_body_other,optional" form:"req_body_other,optional"`   // JSON
+  testScript    string `json:"test_script,optional" form:"test_script,optional"`
+  enableScript  bool   `json:"enable_script,optional" form:"enable_script,optional"`
+  testResBody   string `json:"test_res_body,optional" form:"test_res_body,optional"`     // JSON
+  testResHeader string `json:"test_res_header,optional" form:"test_res_header,optional"` // JSON
+}
+
+type DelCaseReq {
+  caseid int64 `form:"caseid,optional"` // query
+}
+
+type AddCaseListReq {
+  interfaceList []int64 `json:"interface_list,optional"`
+  colId         int64   `json:"col_id,optional" form:"col_id,optional"`
+  projectId     int64   `json:"project_id,optional" form:"project_id,optional"`
+}
+
+type CloneCaseListReq {
+  newColId  int64 `json:"new_col_id,optional" form:"new_col_id,optional"`
+  colId     int64 `json:"col_id,optional" form:"col_id,optional"`
+  projectId int64 `json:"project_id,optional" form:"project_id,optional"`
+}
+
+type ColReorderReq {
+  data string `json:"data,optional" form:"data,optional"` // JSON array of {id,index}
+}
+
+type RunScriptReq {
+  response    string `json:"response,optional" form:"response,optional"`         // JSON
+  records     string `json:"records,optional" form:"records,optional"`           // JSON
+  script      string `json:"script,optional" form:"script,optional"`
+  params      string `json:"params,optional" form:"params,optional"`             // JSON
+  colId       int64  `json:"col_id,optional" form:"col_id,optional"`
+  interfaceId int64  `json:"interface_id,optional" form:"interface_id,optional"`
+}
+
+type ColListReq {
+  projectId int64 `form:"project_id,optional"` // query
+}
+
+type ColListResp {
+  YapiResp
+  data []ColLite `json:"data"`
+}
+
+type CaseGetReq {
+  caseid int64 `form:"caseid,optional"` // query
+}
+
+type CaseGetResp {
+  YapiResp
+  data CaseLite `json:"data"` // Compatibility note: full case schema
+}
+
+type CaseListReq {
+  colId int64 `form:"col_id,optional"` // query
+}
+
+type CaseListResp {
+  YapiResp
+  data []CaseLite `json:"data"`
+  colData ColLite `json:"colData"`
+}
+
+type CaseEnvListReq {
+  colId int64 `form:"col_id,optional"` // query
+}
+
+type CaseProjectEnvGlobal {
+  name  string `json:"name"`
+  value string `json:"value"`
+}
+
+type CaseProjectEnvItem {
+  id     int64                  `json:"_id"`
+  name   string                 `json:"name"`
+  domain string                 `json:"domain"`
+  header []interface{}          `json:"header"`
+  global []CaseProjectEnvGlobal `json:"global"`
+}
+
+type CaseProjectEnv {
+  id   int64                `json:"_id"`
+  name string               `json:"name"`
+  env  []CaseProjectEnvItem `json:"env"`
+}
+
+type CaseEnvListResp {
+  YapiResp
+  data []CaseProjectEnv `json:"data"`
+}
+
+type CaseListByVarParamsReq {
+  colId int64 `form:"col_id,optional"` // query
+}
+
+type CaseListByVarParamsResp {
+  YapiResp
+  data []CaseVarParamLite `json:"data"`
+}
+
+type CaseVarParamLite {
+  id       int64       `json:"_id"`
+  casename string      `json:"casename"`
+  body     interface{} `json:"body"`
+  params   interface{} `json:"params"`
+  index    int64       `json:"index"`
+}

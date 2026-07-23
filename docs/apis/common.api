@@ -1,0 +1,29 @@
+syntax = "v1"
+
+info(
+  title: "Common Types"
+  desc: "Shared base types for API"
+  version: "1.0"
+)
+
+type YapiResp {
+  errcode int64       `json:"errcode"`
+  errmsg  string      `json:"errmsg"`
+  data    interface{} `json:"data"`
+}
+
+type YapiListResp {
+  errcode int64       `json:"errcode"`
+  errmsg  string      `json:"errmsg"`
+  data    interface{} `json:"data"`
+  total   int64       `json:"total,optional"`
+}
+
+// Unified paging request
+type PageReq {
+  page     int64 `form:"page,optional"`     // >=1
+  pageSize int64 `form:"pageSize,optional"` // 1..200
+}
+
+// Empty request placeholder
+type Empty {}

@@ -1,0 +1,48 @@
+syntax = "v1"
+
+import "common.api"
+
+// Compatibility note: confirm ListByUpdate request/response details
+
+
+type LogItem {
+  id       int64  `json:"id"`
+  Type     string `json:"type"`   // project|group|interface|interface_col|user|other
+  uid      int64  `json:"uid"`
+  username string `json:"username"`
+  content  string `json:"content"`
+  addTime  int64  `json:"add_time"`
+}
+
+type LogListReq {
+  PageReq
+  typeid      int64  `form:"typeid,optional"`
+  Type        string `json:"type,optional" form:"type,optional"`
+  selectValue string `form:"selectValue,optional"` // optional
+}
+
+type PageRespLogItem {
+  list  []LogItem `json:"list"`
+  total int64     `json:"total"`
+}
+
+type LogListResp {
+  YapiResp
+  data PageRespLogItem `json:"data"`
+}
+
+type UpdateLogAPI {
+  method string `json:"method,optional"`
+  path   string `json:"path,optional"`
+}
+
+type ListByUpdateReq {
+  typeid int64          `json:"typeid,optional" form:"typeid,optional"`
+  Type   string         `json:"type,optional" form:"type,optional"`
+  apis   []UpdateLogAPI `json:"apis,optional"`
+}
+
+type ListByUpdateResp {
+  YapiResp
+  data []LogItem `json:"data"`
+}
