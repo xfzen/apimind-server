@@ -27,7 +27,7 @@ func TestEnterpriseEnabledRequiresSeparateCallbackCredential(t *testing.T) {
 		EnterpriseID: "enterprise-1", ApplicationID: "apimind", InstanceID: "instance-1",
 		ConnectorID: "product-to-ecp", ConnectorSecretEnv: "PRODUCT_TO_ECP_SECRET",
 		CallbackClientID: "product-to-ecp", CallbackSecretEnv: "PRODUCT_TO_ECP_SECRET",
-		DelegationIssuer: "ecp", DelegationKeyID: "key-1", DelegationPublicKeyEnv: "ECP_DELEGATION_PUBLIC_KEY",
+		DelegationIssuer: "ecp", DelegationRootPublicKeyEnv: "ECP_DELEGATION_ROOT_PUBLIC_KEY", DelegationRootFingerprint: "root-fingerprint",
 	}
 	if err := value.Validate(); err == nil {
 		t.Fatal("expected trust-channel credential reuse rejection")

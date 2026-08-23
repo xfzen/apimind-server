@@ -99,6 +99,14 @@ func (c *ConnectorClient) PollLifecycleChanges(ctx context.Context, cursor conne
 	return c.client.PollLifecycleChanges(ctx, cursor)
 }
 
+func (c *ConnectorClient) GetDelegationKeySet(ctx context.Context) (connectorv1.SignedKeySet, error) {
+	return c.client.GetDelegationKeySet(ctx)
+}
+
+func (c *ConnectorClient) AckDelegationKeySet(ctx context.Context, input connectorv1.KeySetAck) error {
+	return c.client.AckDelegationKeySet(ctx, input)
+}
+
 func (c *ConnectorClient) sdkRequest(request Request) connectorv1.AuthorizationRequest {
 	enterpriseID := request.EnterpriseID
 	if enterpriseID == "" {

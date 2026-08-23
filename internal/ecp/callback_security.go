@@ -2,7 +2,6 @@ package ecp
 
 import (
 	"context"
-	"crypto/ed25519"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
@@ -23,7 +22,7 @@ var (
 type CallbackSecurityConfig struct {
 	ClientID, ClientSecret, Audience string
 	EnterpriseID, ApplicationID      string
-	Issuer, KeyID                    string
+	Issuer                           string
 	ClockSkew                        time.Duration
 }
 
@@ -32,34 +31,38 @@ type CallbackNonceStore interface {
 }
 
 type CallbackSecurity struct {
-	config    CallbackSecurityConfig
-	publicKey ed25519.PublicKey
-	nonces    CallbackNonceStore
-	now       func() time.Time
+	config CallbackSecurityConfig
+	keys   DelegationKeyResolver
+	nonces CallbackNonceStore
+	now    func() time.Time
 }
 
-func NewCallbackSecurity(config CallbackSecurityConfig, publicKey ed25519.PublicKey, nonces CallbackNonceStore) (*CallbackSecurity, error) {
-	if config.ClientID == "" || config.ClientSecret == "" || config.Audience == "" || config.EnterpriseID == "" || config.ApplicationID == "" || config.Issuer == "" || config.KeyID == "" || len(publicKey) != ed25519.PublicKeySize || nonces == nil {
+func NewCallbackSecurity(config CallbackSecurityConfig, keys DelegationKeyResolver, nonces CallbackNonceStore) (*CallbackSecurity, error) {
+	if config.ClientID == "" || config.ClientSecret == "" || config.Audience == "" || config.EnterpriseID == "" || config.ApplicationID == "" || config.Issuer == "" || keys == nil || nonces == nil {
 		return nil, ErrDelegationInvalid
 	}
 	if config.ClockSkew == 0 {
 		config.ClockSkew = 30 * time.Second
 	}
-	return &CallbackSecurity{config: config, publicKey: append(ed25519.PublicKey(nil), publicKey...), nonces: nonces, now: time.Now}, nil
+	return &CallbackSecurity{config: config, keys: keys, nonces: nonces, now: time.Now}, nil
 }
 
 func (s *CallbackSecurity) Verify(ctx context.Context, headers http.Header, signed connectorv1.SignedDelegation) (connectorv1.Delegation, error) {
 	if s == nil || !s.validMachineCredential(headers) {
 		return connectorv1.Delegation{}, ErrCallbackCredential
 	}
-	value, err := connectorv1.VerifyDelegationFor(s.publicKey, signed, connectorv1.VerifyOptions{
+	publicKey, err := s.keys.ResolveDelegationKey(ctx, signed.KeyID, s.now().UTC())
+	if err != nil {
+		return connectorv1.Delegation{}, errors.Join(ErrDelegationInvalid, err)
+	}
+	value, err := connectorv1.VerifyDelegationFor(publicKey, signed, connectorv1.VerifyOptions{
 		Audience: s.config.Audience, Purpose: connectorv1.DelegationPurposeProduct,
 		Now: s.now().UTC(), ClockSkew: s.config.ClockSkew,
 	})
 	if err != nil {
 		return connectorv1.Delegation{}, errors.Join(ErrDelegationInvalid, err)
 	}
-	if signed.KeyID != s.config.KeyID || value.KeyID != s.config.KeyID || value.Issuer != s.config.Issuer || value.EnterpriseID != s.config.EnterpriseID || value.ApplicationID != s.config.ApplicationID || value.InstanceID != s.config.Audience || value.ActorPrincipalID == "" || value.Subject != value.ActorPrincipalID || value.RequestedAction == "" || value.OperationID == "" {
+	if value.Issuer != s.config.Issuer || value.EnterpriseID != s.config.EnterpriseID || value.ApplicationID != s.config.ApplicationID || value.InstanceID != s.config.Audience || value.ActorPrincipalID == "" || value.Subject != value.ActorPrincipalID || value.RequestedAction == "" || value.OperationID == "" {
 		return connectorv1.Delegation{}, ErrDelegationInvalid
 	}
 	digest := sha256.Sum256([]byte(value.Issuer + "\x00" + value.Audience + "\x00" + value.Purpose + "\x00" + value.Nonce))

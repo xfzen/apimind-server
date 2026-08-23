@@ -52,6 +52,18 @@ func (callbackAuthorizer) BatchAuthorize(_ context.Context, requests []ecpintegr
 
 type callbackNonceStore struct{ values map[string]struct{} }
 
+type callbackKeyResolver struct {
+	keyID     string
+	publicKey ed25519.PublicKey
+}
+
+func (r callbackKeyResolver) ResolveDelegationKey(_ context.Context, keyID string, _ time.Time) (ed25519.PublicKey, error) {
+	if keyID != r.keyID {
+		return nil, ecpintegration.ErrDelegationKeyUnavailable
+	}
+	return r.publicKey, nil
+}
+
 func (s *callbackNonceStore) Consume(_ context.Context, key string, _ time.Time) (bool, error) {
 	if s.values == nil {
 		s.values = make(map[string]struct{})
@@ -71,8 +83,8 @@ func TestEnterpriseResourceSearchDoesNotLeakUnauthorizedResources(t *testing.T) 
 	now := time.Now().UTC()
 	security, err := ecpintegration.NewCallbackSecurity(ecpintegration.CallbackSecurityConfig{
 		ClientID: "ecp-callback", ClientSecret: "secret", Audience: "instance-1", EnterpriseID: "enterprise-1",
-		ApplicationID: "apimind", Issuer: "ecp", KeyID: "key-1",
-	}, publicKey, &callbackNonceStore{})
+		ApplicationID: "apimind", Issuer: "ecp",
+	}, callbackKeyResolver{keyID: "key-1", publicKey: publicKey}, &callbackNonceStore{})
 	if err != nil {
 		t.Fatal(err)
 	}

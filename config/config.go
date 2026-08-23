@@ -31,22 +31,22 @@ type MCPConf struct {
 }
 
 type EnterpriseConf struct {
-	Enabled                bool   `json:",default=false"`
-	BaseURL                string `json:",optional"`
-	AdminURL               string `json:",optional"`
-	EnterpriseID           string `json:",optional"`
-	ApplicationID          string `json:",optional"`
-	InstanceID             string `json:",optional"`
-	ConnectorID            string `json:",optional"`
-	ConnectorSecretEnv     string `json:",optional"`
-	ProductCookieName      string `json:",default=_apimind_enterprise_session"`
-	AuthRedirectURI        string `json:",optional"`
-	LocalMode              bool   `json:",default=false"`
-	CallbackClientID       string `json:",optional"`
-	CallbackSecretEnv      string `json:",optional"`
-	DelegationIssuer       string `json:",default=ecp"`
-	DelegationKeyID        string `json:",optional"`
-	DelegationPublicKeyEnv string `json:",optional"`
+	Enabled                    bool   `json:",default=false"`
+	BaseURL                    string `json:",optional"`
+	AdminURL                   string `json:",optional"`
+	EnterpriseID               string `json:",optional"`
+	ApplicationID              string `json:",optional"`
+	InstanceID                 string `json:",optional"`
+	ConnectorID                string `json:",optional"`
+	ConnectorSecretEnv         string `json:",optional"`
+	ProductCookieName          string `json:",default=_apimind_enterprise_session"`
+	AuthRedirectURI            string `json:",optional"`
+	LocalMode                  bool   `json:",default=false"`
+	CallbackClientID           string `json:",optional"`
+	CallbackSecretEnv          string `json:",optional"`
+	DelegationIssuer           string `json:",default=ecp"`
+	DelegationRootPublicKeyEnv string `json:",optional"`
+	DelegationRootFingerprint  string `json:",optional"`
 }
 
 func (c EnterpriseConf) Validate() error {
@@ -62,10 +62,10 @@ func (c EnterpriseConf) Validate() error {
 			return fmt.Errorf("Enterprise.%s must use HTTPS or local loopback HTTP", name)
 		}
 	}
-	if c.EnterpriseID == "" || c.ApplicationID == "" || c.InstanceID == "" || c.ConnectorID == "" || c.ConnectorSecretEnv == "" || c.CallbackClientID == "" || c.CallbackSecretEnv == "" || c.DelegationIssuer == "" || c.DelegationKeyID == "" || c.DelegationPublicKeyEnv == "" {
+	if c.EnterpriseID == "" || c.ApplicationID == "" || c.InstanceID == "" || c.ConnectorID == "" || c.ConnectorSecretEnv == "" || c.CallbackClientID == "" || c.CallbackSecretEnv == "" || c.DelegationIssuer == "" || c.DelegationRootPublicKeyEnv == "" || c.DelegationRootFingerprint == "" {
 		return fmt.Errorf("Enterprise connector identity is incomplete")
 	}
-	for name, value := range map[string]string{"ConnectorSecretEnv": c.ConnectorSecretEnv, "CallbackSecretEnv": c.CallbackSecretEnv, "DelegationPublicKeyEnv": c.DelegationPublicKeyEnv} {
+	for name, value := range map[string]string{"ConnectorSecretEnv": c.ConnectorSecretEnv, "CallbackSecretEnv": c.CallbackSecretEnv, "DelegationRootPublicKeyEnv": c.DelegationRootPublicKeyEnv} {
 		if matched, _ := regexp.MatchString(`^[A-Z_][A-Z0-9_]*$`, value); !matched {
 			return fmt.Errorf("Enterprise.%s must be an environment variable name", name)
 		}

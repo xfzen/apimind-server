@@ -36,8 +36,8 @@ func TestEnterpriseCompatibilityProjectionBindsOperationResourceAndAction(t *tes
 	}
 	security, err := ecpintegration.NewCallbackSecurity(ecpintegration.CallbackSecurityConfig{
 		ClientID: "ecp-callback", ClientSecret: "secret", Audience: "instance-1", EnterpriseID: "enterprise-1",
-		ApplicationID: "apimind", Issuer: "ecp", KeyID: "key-1",
-	}, publicKey, &callbackNonceStore{})
+		ApplicationID: "apimind", Issuer: "ecp",
+	}, callbackKeyResolver{keyID: "key-1", publicKey: publicKey}, &callbackNonceStore{})
 	if err != nil {
 		t.Fatal(err)
 	}

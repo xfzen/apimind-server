@@ -69,6 +69,7 @@ type ServiceContext struct {
 	ECPProjection     *ecpintegration.ProjectionService
 	ECPLifecycle      *ecpintegration.LifecycleCache
 	ECPLogin          *ecpintegration.LoginFlow
+	ECPKeySets        *ecpintegration.KeySetManager
 	ECPCallbacks      *ecpintegration.CallbackSecurity
 }
 
@@ -217,6 +218,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
 	var ecpProjection *ecpintegration.ProjectionService
 	var ecpLogin *ecpintegration.LoginFlow
+	var ecpKeySets *ecpintegration.KeySetManager
 	var ecpCallbacks *ecpintegration.CallbackSecurity
 	if c.Enterprise.Enabled {
 		ecpAuditOutbox, err = persist.NewECPAuditOutboxRepository(db)
@@ -241,16 +243,30 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP delegation nonce store: %v", nonceErr))
 		}
-		publicKey, decodeErr := base64.RawURLEncoding.DecodeString(os.Getenv(c.Enterprise.DelegationPublicKeyEnv))
-		if decodeErr != nil || len(publicKey) != ed25519.PublicKeySize {
+		rootPublicKey, decodeErr := base64.RawURLEncoding.DecodeString(os.Getenv(c.Enterprise.DelegationRootPublicKeyEnv))
+		if decodeErr != nil || len(rootPublicKey) != ed25519.PublicKeySize {
 			_ = client.Disconnect(context.Background())
-			panic("initialize ECP delegation key: invalid public key")
+			panic("initialize ECP delegation root key: invalid public key")
+		}
+		keySetRepo, keySetRepoErr := persist.NewECPKeySetRepository(db, c.Enterprise.InstanceID)
+		if keySetRepoErr != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP key-set cache: %v", keySetRepoErr))
+		}
+		ecpKeySets, err = ecpintegration.NewKeySetManager(ed25519.PublicKey(rootPublicKey), c.Enterprise.DelegationRootFingerprint, ecpClient, keySetRepo)
+		if err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP key-set verifier: %v", err))
+		}
+		if err = ecpKeySets.Initialize(ctx); err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("bootstrap ECP key-set cache: %v", err))
 		}
 		ecpCallbacks, err = ecpintegration.NewCallbackSecurity(ecpintegration.CallbackSecurityConfig{
 			ClientID: c.Enterprise.CallbackClientID, ClientSecret: os.Getenv(c.Enterprise.CallbackSecretEnv),
 			Audience: c.Enterprise.InstanceID, EnterpriseID: c.Enterprise.EnterpriseID, ApplicationID: c.Enterprise.ApplicationID,
-			Issuer: c.Enterprise.DelegationIssuer, KeyID: c.Enterprise.DelegationKeyID,
-		}, ed25519.PublicKey(publicKey), nonceRepo)
+			Issuer: c.Enterprise.DelegationIssuer,
+		}, ecpKeySets, nonceRepo)
 		if err != nil {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP callback security: %v", err))
@@ -312,6 +328,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ECPProjection:     ecpProjection,
 		ECPLifecycle:      ecpintegration.NewLifecycleCache(),
 		ECPLogin:          ecpLogin,
+		ECPKeySets:        ecpKeySets,
 		ECPCallbacks:      ecpCallbacks,
 	}
 }

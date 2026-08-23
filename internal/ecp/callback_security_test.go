@@ -13,6 +13,18 @@ import (
 
 type callbackNonceStoreFixture struct{ consumed map[string]struct{} }
 
+type callbackKeyResolverFixture struct {
+	keyID     string
+	publicKey ed25519.PublicKey
+}
+
+func (r callbackKeyResolverFixture) ResolveDelegationKey(_ context.Context, keyID string, _ time.Time) (ed25519.PublicKey, error) {
+	if keyID != r.keyID {
+		return nil, ErrDelegationKeyUnavailable
+	}
+	return r.publicKey, nil
+}
+
 func (s *callbackNonceStoreFixture) Consume(_ context.Context, key string, _ time.Time) (bool, error) {
 	if s.consumed == nil {
 		s.consumed = make(map[string]struct{})
@@ -32,8 +44,8 @@ func TestCallbackSecurityRequiresSeparateMachineCredentialAndRejectsReplay(t *te
 	now := time.Date(2026, 8, 24, 4, 0, 0, 0, time.UTC)
 	security, err := NewCallbackSecurity(CallbackSecurityConfig{
 		ClientID: "ecp-callback", ClientSecret: "callback-secret", Audience: "instance-1",
-		EnterpriseID: "enterprise-1", ApplicationID: "apimind", Issuer: "ecp", KeyID: "key-1",
-	}, publicKey, &callbackNonceStoreFixture{})
+		EnterpriseID: "enterprise-1", ApplicationID: "apimind", Issuer: "ecp",
+	}, callbackKeyResolverFixture{keyID: "key-1", publicKey: publicKey}, &callbackNonceStoreFixture{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,8 +86,8 @@ func TestCallbackSecurityRejectsCrossInstanceDelegation(t *testing.T) {
 	now := time.Now().UTC()
 	security, err := NewCallbackSecurity(CallbackSecurityConfig{
 		ClientID: "callback", ClientSecret: "secret", Audience: "instance-1", EnterpriseID: "enterprise-1",
-		ApplicationID: "apimind", Issuer: "ecp", KeyID: "key-1",
-	}, publicKey, &callbackNonceStoreFixture{})
+		ApplicationID: "apimind", Issuer: "ecp",
+	}, callbackKeyResolverFixture{keyID: "key-1", publicKey: publicKey}, &callbackNonceStoreFixture{})
 	if err != nil {
 		t.Fatal(err)
 	}
