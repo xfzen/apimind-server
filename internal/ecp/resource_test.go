@@ -59,6 +59,24 @@ func TestResourceProviderRejectsMismatchedDecisionCount(t *testing.T) {
 	}
 }
 
+func TestResourceProviderReturnsAuthorizedProjectAncestryWithVersions(t *testing.T) {
+	store := resourceStoreFixture{resources: []Resource{
+		{Type: "workspace", ID: "10", DisplayName: "Workspace", Version: 2},
+		{Type: "project", ID: "20", DisplayName: "Project", Version: 3, Parent: &Resource{Type: "workspace", ID: "10"}},
+	}}
+	authorizer := authorizationClientFunc(func(_ context.Context, request Request) (Decision, error) {
+		return Decision{Allow: request.ResourceID == "20"}, nil
+	})
+	provider := NewResourceProvider(store, authorizer)
+	resources, err := provider.GetResourceAncestry(context.Background(), "principal", "project.member.manage", "project", "20")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resources) != 2 || resources[0].ID != "20" || resources[0].Version != 3 || resources[1].ID != "10" || resources[1].Version != 2 {
+		t.Fatalf("ancestry = %+v", resources)
+	}
+}
+
 type shortBatchAuthorizer struct{}
 
 func (*shortBatchAuthorizer) Authorize(context.Context, Request) (Decision, error) {

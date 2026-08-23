@@ -395,6 +395,46 @@ type EnterpriseAuthCallbackReq struct {
 	Code  string `form:"code"`
 }
 
+type EnterpriseResourceAncestryResp struct {
+	Resources []EnterpriseResourceItem `json:"resources"`
+}
+
+type EnterpriseResourceItem struct {
+	Type        string `json:"type"`
+	ID          string `json:"id"`
+	DisplayName string `json:"display_name"`
+	ParentID    string `json:"parent_id,optional"`
+	Version     uint64 `json:"version"`
+}
+
+type EnterpriseResourceReq struct {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	ResourceType string                     `json:"resource_type"`
+	ResourceID   string                     `json:"resource_id"`
+}
+
+type EnterpriseResourceResp struct {
+	Resource EnterpriseResourceItem `json:"resource"`
+}
+
+type EnterpriseResourceSearchReq struct {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	ResourceType string                     `json:"resource_type"`
+	Query        string                     `json:"query,optional"`
+	Limit        int                        `json:"limit,optional"`
+}
+
+type EnterpriseResourceSearchResp struct {
+	Resources []EnterpriseResourceItem `json:"resources"`
+}
+
+type EnterpriseSignedDelegation struct {
+	Algorithm string `json:"alg"`
+	KeyID     string `json:"kid"`
+	Payload   string `json:"payload"`
+	Signature string `json:"signature"`
+}
+
 type FinishStudyResp struct {
 	YapiResp
 }

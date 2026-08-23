@@ -7,6 +7,46 @@ type EnterpriseAuthCallbackReq {
 	Code  string `form:"code"`
 }
 
+type EnterpriseSignedDelegation {
+	Algorithm string `json:"alg"`
+	KeyID     string `json:"kid"`
+	Payload   string `json:"payload"`
+	Signature string `json:"signature"`
+}
+
+type EnterpriseResourceSearchReq {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	ResourceType string                     `json:"resource_type"`
+	Query        string                     `json:"query,optional"`
+	Limit        int                        `json:"limit,optional"`
+}
+
+type EnterpriseResourceReq {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	ResourceType string                     `json:"resource_type"`
+	ResourceID   string                     `json:"resource_id"`
+}
+
+type EnterpriseResourceItem {
+	Type        string `json:"type"`
+	ID          string `json:"id"`
+	DisplayName string `json:"display_name"`
+	ParentID    string `json:"parent_id,optional"`
+	Version     uint64 `json:"version"`
+}
+
+type EnterpriseResourceSearchResp {
+	Resources []EnterpriseResourceItem `json:"resources"`
+}
+
+type EnterpriseResourceResp {
+	Resource EnterpriseResourceItem `json:"resource"`
+}
+
+type EnterpriseResourceAncestryResp {
+	Resources []EnterpriseResourceItem `json:"resources"`
+}
+
 @server (
 	group:  apimind
 	prefix: /api
@@ -23,4 +63,16 @@ service apimind {
 	@doc "Revoke the current enterprise product session"
 	@handler EnterpriseLogout
 	post /enterprise/auth/logout returns (Empty)
+
+	@doc "Search product resources through an ECP machine credential and signed delegation"
+	@handler EnterpriseResourceSearch
+	post /enterprise/connector/v1/resources/search (EnterpriseResourceSearchReq) returns (EnterpriseResourceSearchResp)
+
+	@doc "Resolve one authorized product resource"
+	@handler EnterpriseResourceResolve
+	post /enterprise/connector/v1/resources/resolve (EnterpriseResourceReq) returns (EnterpriseResourceResp)
+
+	@doc "Resolve the authorized product resource ancestry"
+	@handler EnterpriseResourceAncestry
+	post /enterprise/connector/v1/resources/ancestry (EnterpriseResourceReq) returns (EnterpriseResourceAncestryResp)
 }

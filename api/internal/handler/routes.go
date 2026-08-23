@@ -788,6 +788,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Path:    "/enterprise/auth/start",
 				Handler: apimind.EnterpriseAuthStartHandler(serverCtx),
 			},
+			{
+				// Resolve the authorized product resource ancestry
+				Method:  http.MethodPost,
+				Path:    "/enterprise/connector/v1/resources/ancestry",
+				Handler: apimind.EnterpriseResourceAncestryHandler(serverCtx),
+			},
+			{
+				// Resolve one authorized product resource
+				Method:  http.MethodPost,
+				Path:    "/enterprise/connector/v1/resources/resolve",
+				Handler: apimind.EnterpriseResourceResolveHandler(serverCtx),
+			},
+			{
+				// Search product resources through an ECP machine credential and signed delegation
+				Method:  http.MethodPost,
+				Path:    "/enterprise/connector/v1/resources/search",
+				Handler: apimind.EnterpriseResourceSearchHandler(serverCtx),
+			},
 		},
 		rest.WithPrefix("/api"),
 	)

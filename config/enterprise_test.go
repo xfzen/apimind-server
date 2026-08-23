@@ -19,3 +19,22 @@ func TestEnterpriseEnabledRejectsRemoteHTTPAndIncompleteIdentity(t *testing.T) {
 		t.Fatal("expected incomplete connector identity rejection")
 	}
 }
+
+func TestEnterpriseEnabledRequiresSeparateCallbackCredential(t *testing.T) {
+	value := EnterpriseConf{
+		Enabled: true, LocalMode: true, BaseURL: "http://127.0.0.1:18890", AdminURL: "http://127.0.0.1:4001",
+		AuthRedirectURI: "http://127.0.0.1:4000/api/enterprise/auth/callback", ProductCookieName: "session",
+		EnterpriseID: "enterprise-1", ApplicationID: "apimind", InstanceID: "instance-1",
+		ConnectorID: "product-to-ecp", ConnectorSecretEnv: "PRODUCT_TO_ECP_SECRET",
+		CallbackClientID: "product-to-ecp", CallbackSecretEnv: "PRODUCT_TO_ECP_SECRET",
+		DelegationIssuer: "ecp", DelegationKeyID: "key-1", DelegationPublicKeyEnv: "ECP_DELEGATION_PUBLIC_KEY",
+	}
+	if err := value.Validate(); err == nil {
+		t.Fatal("expected trust-channel credential reuse rejection")
+	}
+	value.CallbackClientID = "ecp-to-product"
+	value.CallbackSecretEnv = "ECP_TO_PRODUCT_SECRET"
+	if err := value.Validate(); err != nil {
+		t.Fatalf("separate callback credential rejected: %v", err)
+	}
+}

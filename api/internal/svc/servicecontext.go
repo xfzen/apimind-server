@@ -18,6 +18,8 @@ import (
 	"apimind/pkg/mongocompat"
 	yapisession "apimind/pkg/yapi/session"
 	"context"
+	"crypto/ed25519"
+	"encoding/base64"
 	"fmt"
 	"net/http"
 	"os"
@@ -67,6 +69,7 @@ type ServiceContext struct {
 	ECPProjection     *ecpintegration.ProjectionService
 	ECPLifecycle      *ecpintegration.LifecycleCache
 	ECPLogin          *ecpintegration.LoginFlow
+	ECPCallbacks      *ecpintegration.CallbackSecurity
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -214,6 +217,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
 	var ecpProjection *ecpintegration.ProjectionService
 	var ecpLogin *ecpintegration.LoginFlow
+	var ecpCallbacks *ecpintegration.CallbackSecurity
 	if c.Enterprise.Enabled {
 		ecpAuditOutbox, err = persist.NewECPAuditOutboxRepository(db)
 		if err != nil {
@@ -232,6 +236,25 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			panic(fmt.Sprintf("initialize ECP login transactions: %v", loginErr))
 		}
 		ecpLogin = ecpintegration.NewLoginFlow(ecpClient, ecpLoginRepo)
+		nonceRepo, nonceErr := persist.NewECPDelegationNonceRepository(db)
+		if nonceErr != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP delegation nonce store: %v", nonceErr))
+		}
+		publicKey, decodeErr := base64.RawURLEncoding.DecodeString(os.Getenv(c.Enterprise.DelegationPublicKeyEnv))
+		if decodeErr != nil || len(publicKey) != ed25519.PublicKeySize {
+			_ = client.Disconnect(context.Background())
+			panic("initialize ECP delegation key: invalid public key")
+		}
+		ecpCallbacks, err = ecpintegration.NewCallbackSecurity(ecpintegration.CallbackSecurityConfig{
+			ClientID: c.Enterprise.CallbackClientID, ClientSecret: os.Getenv(c.Enterprise.CallbackSecretEnv),
+			Audience: c.Enterprise.InstanceID, EnterpriseID: c.Enterprise.EnterpriseID, ApplicationID: c.Enterprise.ApplicationID,
+			Issuer: c.Enterprise.DelegationIssuer, KeyID: c.Enterprise.DelegationKeyID,
+		}, ed25519.PublicKey(publicKey), nonceRepo)
+		if err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP callback security: %v", err))
+		}
 	}
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
@@ -289,5 +312,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ECPProjection:     ecpProjection,
 		ECPLifecycle:      ecpintegration.NewLifecycleCache(),
 		ECPLogin:          ecpLogin,
+		ECPCallbacks:      ecpCallbacks,
 	}
 }

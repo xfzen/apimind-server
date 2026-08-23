@@ -83,6 +83,28 @@ func (p *ResourceProvider) ResolveResource(ctx context.Context, actorPrincipalID
 	return resource, nil
 }
 
+func (p *ResourceProvider) GetResourceAncestry(ctx context.Context, actorPrincipalID, requestedAction, resourceType, resourceID string) ([]Resource, error) {
+	resource, err := p.ResolveResource(ctx, actorPrincipalID, requestedAction, resourceType, resourceID)
+	if err != nil {
+		return nil, err
+	}
+	values := []Resource{resource}
+	seen := map[string]struct{}{resource.Type + "\x00" + resource.ID: {}}
+	for parent := resource.Parent; parent != nil; parent = values[len(values)-1].Parent {
+		key := parent.Type + "\x00" + parent.ID
+		if _, found := seen[key]; found || len(values) >= 16 {
+			return nil, fmt.Errorf("invalid resource ancestry")
+		}
+		seen[key] = struct{}{}
+		value, err := p.store.Resolve(ctx, parent.Type, parent.ID)
+		if err != nil {
+			return nil, err
+		}
+		values = append(values, value)
+	}
+	return values, nil
+}
+
 type ProjectReader interface {
 	Search(context.Context, string, int64) ([]domain.Project, error)
 	Get(context.Context, int64) (*domain.Project, error)

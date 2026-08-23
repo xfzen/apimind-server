@@ -1010,6 +1010,101 @@ components:
       - code
       title: EnterpriseAuthCallbackReq
       type: object
+    EnterpriseResourceAncestryResp:
+      properties:
+        resources:
+          items:
+            $ref: '#/components/schemas/EnterpriseResourceItem'
+          type: array
+      required:
+      - resources
+      title: EnterpriseResourceAncestryResp
+      type: object
+    EnterpriseResourceItem:
+      properties:
+        display_name:
+          type: string
+        id:
+          type: string
+        parent_id:
+          type: string
+        type:
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+      - type
+      - id
+      - display_name
+      - version
+      title: EnterpriseResourceItem
+      type: object
+    EnterpriseResourceReq:
+      properties:
+        delegation:
+          $ref: '#/components/schemas/EnterpriseSignedDelegation'
+        resource_id:
+          type: string
+        resource_type:
+          type: string
+      required:
+      - delegation
+      - resource_type
+      - resource_id
+      title: EnterpriseResourceReq
+      type: object
+    EnterpriseResourceResp:
+      properties:
+        resource:
+          $ref: '#/components/schemas/EnterpriseResourceItem'
+      required:
+      - resource
+      title: EnterpriseResourceResp
+      type: object
+    EnterpriseResourceSearchReq:
+      properties:
+        delegation:
+          $ref: '#/components/schemas/EnterpriseSignedDelegation'
+        limit:
+          format: int32
+          type: integer
+        query:
+          type: string
+        resource_type:
+          type: string
+      required:
+      - delegation
+      - resource_type
+      title: EnterpriseResourceSearchReq
+      type: object
+    EnterpriseResourceSearchResp:
+      properties:
+        resources:
+          items:
+            $ref: '#/components/schemas/EnterpriseResourceItem'
+          type: array
+      required:
+      - resources
+      title: EnterpriseResourceSearchResp
+      type: object
+    EnterpriseSignedDelegation:
+      properties:
+        alg:
+          type: string
+        kid:
+          type: string
+        payload:
+          type: string
+        signature:
+          type: string
+      required:
+      - alg
+      - kid
+      - payload
+      - signature
+      title: EnterpriseSignedDelegation
+      type: object
     FinishStudyResp:
       properties:
         data:
@@ -4247,6 +4342,67 @@ paths:
                 $ref: '#/components/schemas/Empty'
           description: A successful response.
       summary: Begin the same-origin enterprise product login
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/connector/v1/resources/ancestry:
+    post:
+      operationId: EnterpriseResourceAncestry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseResourceReq'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseResourceAncestryResp'
+          description: A successful response.
+      summary: Resolve the authorized product resource ancestry
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/connector/v1/resources/resolve:
+    post:
+      operationId: EnterpriseResourceResolve
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseResourceReq'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseResourceResp'
+          description: A successful response.
+      summary: Resolve one authorized product resource
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/connector/v1/resources/search:
+    post:
+      operationId: EnterpriseResourceSearch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseResourceSearchReq'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseResourceSearchResp'
+          description: A successful response.
+      summary: Search product resources through an ECP machine credential and signed
+        delegation
       tags:
       - apimind
       x-apimind-access: handler-defined
