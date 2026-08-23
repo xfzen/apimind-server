@@ -999,6 +999,23 @@ components:
     Empty:
       title: Empty
       type: object
+    EnterpriseAuditFlushReq:
+      properties:
+        delegation:
+          $ref: '#/components/schemas/EnterpriseSignedDelegation'
+      required:
+      - delegation
+      title: EnterpriseAuditFlushReq
+      type: object
+    EnterpriseAuditFlushResp:
+      properties:
+        flushed:
+          format: boolean
+          type: boolean
+      required:
+      - flushed
+      title: EnterpriseAuditFlushResp
+      type: object
     EnterpriseAuthCallbackReq:
       properties:
         code:
@@ -4380,6 +4397,26 @@ paths:
                 $ref: '#/components/schemas/Empty'
           description: A successful response.
       summary: Begin the same-origin enterprise product login
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/connector/v1/audit/flush:
+    post:
+      operationId: EnterpriseAuditFlush
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseAuditFlushReq'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseAuditFlushResp'
+          description: A successful response.
+      summary: Flush the durable product audit outbox during offboarding
       tags:
       - apimind
       x-apimind-access: handler-defined

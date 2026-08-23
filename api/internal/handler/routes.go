@@ -789,6 +789,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.EnterpriseAuthStartHandler(serverCtx),
 			},
 			{
+				// Flush the durable product audit outbox during offboarding
+				Method:  http.MethodPost,
+				Path:    "/enterprise/connector/v1/audit/flush",
+				Handler: apimind.EnterpriseAuditFlushHandler(serverCtx),
+			},
+			{
 				// Apply one idempotent compatibility member projection
 				Method:  http.MethodPost,
 				Path:    "/enterprise/connector/v1/projections/members",

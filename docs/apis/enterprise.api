@@ -60,6 +60,14 @@ type EnterpriseCompatibilityProjectionResp {
 	Applied bool `json:"applied"`
 }
 
+type EnterpriseAuditFlushReq {
+	Delegation EnterpriseSignedDelegation `json:"delegation"`
+}
+
+type EnterpriseAuditFlushResp {
+	Flushed bool `json:"flushed"`
+}
+
 @server (
 	group:  apimind
 	prefix: /api
@@ -92,4 +100,8 @@ service apimind {
 	@doc "Apply one idempotent compatibility member projection"
 	@handler EnterpriseCompatibilityProjection
 	post /enterprise/connector/v1/projections/members (EnterpriseCompatibilityProjectionReq) returns (EnterpriseCompatibilityProjectionResp)
+
+	@doc "Flush the durable product audit outbox during offboarding"
+	@handler EnterpriseAuditFlush
+	post /enterprise/connector/v1/audit/flush (EnterpriseAuditFlushReq) returns (EnterpriseAuditFlushResp)
 }

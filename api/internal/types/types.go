@@ -390,6 +390,14 @@ type DocsListResp struct {
 type Empty struct {
 }
 
+type EnterpriseAuditFlushReq struct {
+	Delegation EnterpriseSignedDelegation `json:"delegation"`
+}
+
+type EnterpriseAuditFlushResp struct {
+	Flushed bool `json:"flushed"`
+}
+
 type EnterpriseAuthCallbackReq struct {
 	State string `form:"state"`
 	Code  string `form:"code"`

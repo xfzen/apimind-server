@@ -30,49 +30,50 @@ import (
 )
 
 type ServiceContext struct {
-	Config            config.Config
-	MongoClient       *mongo.Client
-	MongoDB           *mongo.Database
-	Sequences         *mongocompat.SequenceStore
-	Users             *persist.UserRepository
-	Avatars           *persist.AvatarRepository
-	Groups            *persist.GroupRepository
-	Projects          *persist.ProjectRepository
-	Interfaces        *persist.InterfaceRepository
-	Categories        *persist.InterfaceCategoryRepository
-	Collections       *persist.InterfaceCollectionRepository
-	Cases             *persist.InterfaceCaseRepository
-	Wikis             *persist.WikiRepository
-	Docs              *persist.DocRepository
-	AdvancedMocks     *persist.AdvancedMockRepository
-	AdvancedMockCases *persist.AdvancedMockCaseRepository
-	Tokens            *persist.TokenRepository
-	ContractTokens    *persist.ContractTokenRepository
-	Follows           *persist.FollowRepository
-	Logs              *persist.LogRepository
-	MockServer        *mockruntime.Dependencies
-	Sessions          *yapisession.Codec
-	UserService       *usersvc.Service
-	GroupService      *groupsvc.Service
-	ProjectService    *projectsvc.Service
-	InterfaceService  *ifacesvc.Service
-	ColService        *colsvc.Service
-	AdvMockService    *advmocksvc.Service
-	WikiService       *wikisvc.Service
-	DocService        *docsvc.Service
-	ContractService   *contract.Service
-	TemplateService   *templatesvc.Service
-	ECPClient         *ecpintegration.ConnectorClient
-	ECPAuthorizer     ecpintegration.Authorizer
-	ECPPrincipals     *ecpintegration.PrincipalResolver
-	ECPResources      *ecpintegration.ResourceProvider
-	ECPAuditOutbox    *persist.ECPAuditOutboxRepository
-	ECPProjection     *ecpintegration.ProjectionService
-	ECPLifecycle      *ecpintegration.LifecycleCache
-	ECPLogin          *ecpintegration.LoginFlow
-	ECPKeySets        *ecpintegration.KeySetManager
-	ECPCallbacks      *ecpintegration.CallbackSecurity
-	LegacyAuthPolicy  *legacyauth.Policy
+	Config             config.Config
+	MongoClient        *mongo.Client
+	MongoDB            *mongo.Database
+	Sequences          *mongocompat.SequenceStore
+	Users              *persist.UserRepository
+	Avatars            *persist.AvatarRepository
+	Groups             *persist.GroupRepository
+	Projects           *persist.ProjectRepository
+	Interfaces         *persist.InterfaceRepository
+	Categories         *persist.InterfaceCategoryRepository
+	Collections        *persist.InterfaceCollectionRepository
+	Cases              *persist.InterfaceCaseRepository
+	Wikis              *persist.WikiRepository
+	Docs               *persist.DocRepository
+	AdvancedMocks      *persist.AdvancedMockRepository
+	AdvancedMockCases  *persist.AdvancedMockCaseRepository
+	Tokens             *persist.TokenRepository
+	ContractTokens     *persist.ContractTokenRepository
+	Follows            *persist.FollowRepository
+	Logs               *persist.LogRepository
+	MockServer         *mockruntime.Dependencies
+	Sessions           *yapisession.Codec
+	UserService        *usersvc.Service
+	GroupService       *groupsvc.Service
+	ProjectService     *projectsvc.Service
+	InterfaceService   *ifacesvc.Service
+	ColService         *colsvc.Service
+	AdvMockService     *advmocksvc.Service
+	WikiService        *wikisvc.Service
+	DocService         *docsvc.Service
+	ContractService    *contract.Service
+	TemplateService    *templatesvc.Service
+	ECPClient          *ecpintegration.ConnectorClient
+	ECPAuthorizer      ecpintegration.Authorizer
+	ECPPrincipals      *ecpintegration.PrincipalResolver
+	ECPResources       *ecpintegration.ResourceProvider
+	ECPAuditOutbox     *persist.ECPAuditOutboxRepository
+	ECPAuditDispatcher *ecpintegration.AuditDispatcher
+	ECPProjection      *ecpintegration.ProjectionService
+	ECPLifecycle       *ecpintegration.LifecycleCache
+	ECPLogin           *ecpintegration.LoginFlow
+	ECPKeySets         *ecpintegration.KeySetManager
+	ECPCallbacks       *ecpintegration.CallbackSecurity
+	LegacyAuthPolicy   *legacyauth.Policy
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -235,6 +236,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	ecpResources := ecpintegration.NewResourceProvider(ecpintegration.NewMongoResourceStore(projectRepo, groupRepo), ecpAuthorizer)
 	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
 	var ecpProjection *ecpintegration.ProjectionService
+	var ecpAuditDispatcher *ecpintegration.AuditDispatcher
 	var ecpLogin *ecpintegration.LoginFlow
 	var ecpKeySets *ecpintegration.KeySetManager
 	var ecpCallbacks *ecpintegration.CallbackSecurity
@@ -244,6 +246,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP audit outbox: %v", err))
 		}
+		ecpAuditDispatcher = ecpintegration.NewAuditDispatcher(ecpAuditOutbox, ecpClient)
 		ecpProjectionRepo, projectionErr := persist.NewECPProjectionRepository(db)
 		if projectionErr != nil {
 			_ = client.Disconnect(context.Background())
@@ -307,47 +310,48 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Hook:       advMockService,
 	}
 	return &ServiceContext{
-		Config:            c,
-		MongoClient:       client,
-		MongoDB:           db,
-		Sequences:         sequences,
-		Users:             userRepo,
-		Avatars:           avatarRepo,
-		Groups:            groupRepo,
-		Projects:          projectRepo,
-		Interfaces:        interfaceRepo,
-		Categories:        categoryRepo,
-		Collections:       collectionRepo,
-		Cases:             caseRepo,
-		Wikis:             wikiRepo,
-		Docs:              docRepo,
-		AdvancedMocks:     advMockRepo,
-		AdvancedMockCases: advMockCaseRepo,
-		Tokens:            tokenRepo,
-		ContractTokens:    contractTokenRepo,
-		Follows:           followRepo,
-		Logs:              logRepo,
-		MockServer:        mockDeps,
-		Sessions:          sessionCodec,
-		UserService:       userService,
-		GroupService:      groupService,
-		ProjectService:    projectService,
-		InterfaceService:  interfaceService,
-		ColService:        colService,
-		AdvMockService:    advMockService,
-		WikiService:       wikiService,
-		DocService:        docService,
-		ContractService:   contractService,
-		ECPClient:         ecpClient,
-		ECPAuthorizer:     ecpAuthorizer,
-		ECPPrincipals:     ecpPrincipals,
-		ECPResources:      ecpResources,
-		ECPAuditOutbox:    ecpAuditOutbox,
-		ECPProjection:     ecpProjection,
-		ECPLifecycle:      ecpintegration.NewLifecycleCache(),
-		ECPLogin:          ecpLogin,
-		ECPKeySets:        ecpKeySets,
-		ECPCallbacks:      ecpCallbacks,
-		LegacyAuthPolicy:  legacyAuthPolicy,
+		Config:             c,
+		MongoClient:        client,
+		MongoDB:            db,
+		Sequences:          sequences,
+		Users:              userRepo,
+		Avatars:            avatarRepo,
+		Groups:             groupRepo,
+		Projects:           projectRepo,
+		Interfaces:         interfaceRepo,
+		Categories:         categoryRepo,
+		Collections:        collectionRepo,
+		Cases:              caseRepo,
+		Wikis:              wikiRepo,
+		Docs:               docRepo,
+		AdvancedMocks:      advMockRepo,
+		AdvancedMockCases:  advMockCaseRepo,
+		Tokens:             tokenRepo,
+		ContractTokens:     contractTokenRepo,
+		Follows:            followRepo,
+		Logs:               logRepo,
+		MockServer:         mockDeps,
+		Sessions:           sessionCodec,
+		UserService:        userService,
+		GroupService:       groupService,
+		ProjectService:     projectService,
+		InterfaceService:   interfaceService,
+		ColService:         colService,
+		AdvMockService:     advMockService,
+		WikiService:        wikiService,
+		DocService:         docService,
+		ContractService:    contractService,
+		ECPClient:          ecpClient,
+		ECPAuthorizer:      ecpAuthorizer,
+		ECPPrincipals:      ecpPrincipals,
+		ECPResources:       ecpResources,
+		ECPAuditOutbox:     ecpAuditOutbox,
+		ECPAuditDispatcher: ecpAuditDispatcher,
+		ECPProjection:      ecpProjection,
+		ECPLifecycle:       ecpintegration.NewLifecycleCache(),
+		ECPLogin:           ecpLogin,
+		ECPKeySets:         ecpKeySets,
+		ECPCallbacks:       ecpCallbacks,
+		LegacyAuthPolicy:   legacyAuthPolicy,
 	}
 }

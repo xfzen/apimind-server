@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"net/http"
@@ -41,6 +42,11 @@ func main() {
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c)
+	if ctx.ECPAuditDispatcher != nil {
+		dispatchContext, cancelDispatch := context.WithCancel(context.Background())
+		defer cancelDispatch()
+		go ctx.ECPAuditDispatcher.Run(dispatchContext, 5*time.Second)
+	}
 	server.Use(rest.ToMiddleware(legacyauth.NewHTTPMiddleware(ctx.LegacyAuthPolicy)))
 	server.Use(rest.ToMiddleware(ecpintegration.NewHTTPAuthorizationMiddleware(ecpintegration.HTTPAuthorizationConfig{
 		Enabled: c.Enterprise.Enabled, EnterpriseID: c.Enterprise.EnterpriseID, InstanceID: c.Enterprise.InstanceID,
