@@ -19,7 +19,7 @@ func AddGroupHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := apimind.NewAddGroupLogic(r.Context(), svcCtx)
-		resp, err := l.AddGroup(&req)
+		resp, err := l.AddGroup(&req, currentDocActor(r.Context(), svcCtx, r))
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

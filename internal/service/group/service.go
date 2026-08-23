@@ -24,7 +24,7 @@ type Service struct {
 	Groups Repository
 }
 
-func (s *Service) Add(ctx context.Context, name, desc string) (*domain.Group, int64, string, error) {
+func (s *Service) Add(ctx context.Context, name, desc string, ownerUID int64) (*domain.Group, int64, string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		return nil, 400, "分组名不能为空", nil
@@ -38,6 +38,7 @@ func (s *Service) Add(ctx context.Context, name, desc string) (*domain.Group, in
 	}
 	now := time.Now().Unix()
 	group := &domain.Group{
+		UID:         ownerUID,
 		Name:        name,
 		Description: desc,
 		AddTime:     now,

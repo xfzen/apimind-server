@@ -1,11 +1,13 @@
 package apimind
 
 import (
+	"fmt"
 	"net/http"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
 	"apimind/internal/domain"
+	docsvc "apimind/internal/service/doc"
 	"github.com/zeromicro/go-zero/rest/httpx"
 )
 
@@ -20,6 +22,15 @@ func GetMyGroupHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 		group, code, msg, err := svcCtx.GroupService.EnsurePrivateGroup(r.Context(), uid)
+		if err == nil && code == 0 && group != nil {
+			if svcCtx.DocService == nil {
+				err = fmt.Errorf("workspace docs service is not initialized")
+			} else {
+				actor := currentDocActor(r.Context(), svcCtx, r)
+				actor.ScopeRole = docsvc.RoleOwner
+				_, code, msg, err = svcCtx.DocService.EnsureWorkspaceProject(r.Context(), group.ID, actor)
+			}
+		}
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

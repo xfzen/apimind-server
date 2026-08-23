@@ -2,9 +2,11 @@ package apimind
 
 import (
 	"context"
+	"fmt"
 
 	"apimind/api/internal/svc"
 	"apimind/api/internal/types"
+	docsvc "apimind/internal/service/doc"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -33,6 +35,23 @@ func (l *ListGroupsLogic) ListGroups(req *types.Empty, uid int64) (resp *types.G
 		return &types.GroupListResp{
 			YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil},
 		}, nil
+	}
+	if privateGroup != nil {
+		if l.svcCtx.DocService == nil {
+			return nil, fmt.Errorf("workspace docs service is not initialized")
+		}
+		_, code, msg, err = l.svcCtx.DocService.EnsureWorkspaceProject(l.ctx, privateGroup.ID, docsvc.Actor{
+			UID:       uid,
+			ScopeRole: docsvc.RoleOwner,
+		})
+		if err != nil {
+			return nil, err
+		}
+		if code != 0 {
+			return &types.GroupListResp{
+				YapiResp: types.YapiResp{Errcode: code, Errmsg: msg, Data: nil},
+			}, nil
+		}
 	}
 
 	groups, err := l.svcCtx.GroupService.List(l.ctx)
