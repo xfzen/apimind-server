@@ -27,6 +27,8 @@ type MetaCapabilitiesData {
 	enterpriseEnabled bool   `json:"enterprise_enabled"`
 	enterpriseAdminURL string `json:"enterprise_admin_url,optional"`
 	enterpriseAuthStartPath string `json:"enterprise_auth_start_path,optional"`
+	enterpriseLegacyAuthCompat bool `json:"enterprise_legacy_auth_compat"`
+	enterpriseLegacyAuthDeadline string `json:"enterprise_legacy_auth_deadline,optional"`
 }
 
 type MetaCapabilitiesResp {

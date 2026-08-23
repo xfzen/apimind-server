@@ -3,8 +3,11 @@ package ecp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
+
+	"apimind/internal/auth"
 )
 
 type HTTPResourceResolver interface {
@@ -13,6 +16,10 @@ type HTTPResourceResolver interface {
 
 type ServiceCredentialAuthorizer interface {
 	AuthenticateServiceCredential(context.Context, string, Request) (string, Decision, error)
+}
+
+type LegacySessionObserver interface {
+	ObserveLegacySession(context.Context, Principal, AuthorizationSurface) error
 }
 
 type HTTPAuthorizationConfig struct {
@@ -25,6 +32,7 @@ type HTTPAuthorizationConfig struct {
 	ServiceCredentials ServiceCredentialAuthorizer
 	Resources          HTTPResourceResolver
 	Specialized        func(AuthorizationMapping, *http.Request) bool
+	LegacyObserver     LegacySessionObserver
 }
 
 type authorizationContextKey struct{}
@@ -96,7 +104,19 @@ func NewHTTPAuthorizationMiddleware(config HTTPAuthorizationConfig) func(http.Ha
 			}
 			principal, err := config.Principals.ResolveRequest(r.Context(), r)
 			if err != nil {
-				writeAuthorizationDenial(w, http.StatusUnauthorized, "unauthenticated")
+				reason := "unauthenticated"
+				status := http.StatusUnauthorized
+				if errors.Is(err, ErrDualSessionConflict) {
+					config.Principals.ClearAuthCookies(w)
+					reason = "dual_session_conflict"
+				} else if errors.Is(err, ErrLegacyAuthDisabled) {
+					reason = "legacy_auth_disabled"
+				} else if errors.Is(err, ErrProductIdentityMapping) {
+					reason, status = "enterprise_identity_mapping_required", http.StatusForbidden
+				} else if errors.Is(err, ErrProductIdentityUnavailable) {
+					reason, status = "enterprise_product_identity_unavailable", http.StatusServiceUnavailable
+				}
+				writeAuthorizationDenial(w, status, reason)
 				return
 			}
 			resource, err := config.Resources.ResolveHTTPResource(r.Context(), mapping, r)
@@ -117,8 +137,23 @@ func NewHTTPAuthorizationMiddleware(config HTTPAuthorizationConfig) func(http.Ha
 				writeAuthorizationDenial(w, http.StatusForbidden, decision.Reason)
 				return
 			}
+			if principal.Legacy && config.LegacyObserver != nil {
+				if err := config.LegacyObserver.ObserveLegacySession(r.Context(), principal, surface); err != nil {
+					writeAuthorizationDenial(w, http.StatusServiceUnavailable, "legacy_auth_audit_unavailable")
+					return
+				}
+			}
 			value := AuthorizationContext{Surface: surface, Mapping: mapping, Principal: principal, Resource: resource, Decision: decision}
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), authorizationContextKey{}, value)))
+			if principal.Legacy {
+				w.Header().Set("Deprecation", "true")
+				w.Header().Set("X-ApiMind-Legacy-Auth", "compat")
+				if !principal.LegacyDeadline.IsZero() {
+					w.Header().Set("Sunset", principal.LegacyDeadline.UTC().Format(http.TimeFormat))
+				}
+			}
+			requestContext := context.WithValue(r.Context(), authorizationContextKey{}, value)
+			requestContext = auth.WithAuthenticatedUserID(requestContext, principal.ProductUserID)
+			next.ServeHTTP(w, r.WithContext(requestContext))
 		})
 	}
 }

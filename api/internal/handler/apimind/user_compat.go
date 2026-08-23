@@ -9,6 +9,7 @@ import (
 
 	"apimind/api/internal/types"
 	"apimind/internal/assets"
+	"apimind/internal/auth"
 	"apimind/internal/domain"
 	usersvc "apimind/internal/service/user"
 	"apimind/pkg/yapi/session"
@@ -33,6 +34,9 @@ func userInfo(u *domain.User) any {
 }
 
 func uidFromRequest(r *http.Request) (int64, bool) {
+	if uid, ok := auth.AuthenticatedUserID(r.Context()); ok {
+		return uid, true
+	}
 	for _, name := range []string{session.UIDCookieName, "_uid"} {
 		cookie, err := r.Cookie(name)
 		if err != nil || cookie.Value == "" {

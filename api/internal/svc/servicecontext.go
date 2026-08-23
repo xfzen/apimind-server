@@ -4,6 +4,7 @@ import (
 	"apimind/config"
 	"apimind/internal/contract"
 	ecpintegration "apimind/internal/ecp"
+	legacyauth "apimind/internal/ecp/legacyauth"
 	persist "apimind/internal/infra/persistence/mongo"
 	mockruntime "apimind/internal/mock"
 	advmocksvc "apimind/internal/service/advmock"
@@ -71,6 +72,7 @@ type ServiceContext struct {
 	ECPLogin          *ecpintegration.LoginFlow
 	ECPKeySets        *ecpintegration.KeySetManager
 	ECPCallbacks      *ecpintegration.CallbackSecurity
+	LegacyAuthPolicy  *legacyauth.Policy
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -214,6 +216,22 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	}
 	ecpAuthorizer := ecpintegration.NewModeAuthorizer(c.Enterprise.Enabled, ecpClient)
 	ecpPrincipals := ecpintegration.NewPrincipalResolver(c.Enterprise.Enabled, c.Enterprise.ProductCookieName, ecpClient)
+	if c.Enterprise.Enabled {
+		productUserLinks, linkErr := persist.NewECPProductUserLinkRepository(db)
+		if linkErr != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP product user links: %v", linkErr))
+		}
+		ecpPrincipals.SetProductIdentityBridge(ecpintegration.NewProductIdentityBridge(userRepo, productUserLinks))
+	}
+	var legacyDeadline time.Time
+	if c.Enterprise.LegacyAuthDeadline != "" {
+		legacyDeadline, _ = time.Parse(time.RFC3339, c.Enterprise.LegacyAuthDeadline)
+	}
+	legacyAuthPolicy := legacyauth.NewPolicy(legacyauth.Config{EnterpriseEnabled: c.Enterprise.Enabled, CompatibilityEnabled: c.Enterprise.LegacyAuthCompat, CompatibilityDeadline: legacyDeadline, IrreversibleCutoff: c.Enterprise.LegacyAuthCutoff}, nil)
+	if c.Enterprise.Enabled && c.Enterprise.LegacyAuthCompat {
+		ecpPrincipals.SetLegacyCompatibility(legacyAuthPolicy, legacyauth.NewMigrationResolver(sessionCodec, userRepo, ecpClient))
+	}
 	ecpResources := ecpintegration.NewResourceProvider(ecpintegration.NewMongoResourceStore(projectRepo, groupRepo), ecpAuthorizer)
 	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
 	var ecpProjection *ecpintegration.ProjectionService
@@ -330,5 +348,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ECPLogin:          ecpLogin,
 		ECPKeySets:        ecpKeySets,
 		ECPCallbacks:      ecpCallbacks,
+		LegacyAuthPolicy:  legacyAuthPolicy,
 	}
 }

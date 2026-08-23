@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"apimind/internal/ecp/legacyauth"
 	connectorv1 "github.com/xfzen/ecp/sdk/go/connector/v1"
 )
 
@@ -95,6 +96,28 @@ func TestHTTPAuthorizationMiddlewareLeavesCommunityModeUntouched(t *testing.T) {
 	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/not-in-inventory", nil))
 	if !called {
 		t.Fatal("community request was changed")
+	}
+}
+
+func TestHTTPAuthorizationMiddlewareMarksMappedLegacySessionDeprecated(t *testing.T) {
+	now := time.Now().UTC()
+	principalResolver := NewPrincipalResolver(true, "enterprise_session", sessionClientFunc(func(context.Context, string) (connectorv1.SessionResolution, error) {
+		return connectorv1.SessionResolution{}, nil
+	}))
+	principalResolver.SetLegacyCompatibility(legacyauth.NewPolicy(legacyauth.Config{EnterpriseEnabled: true, CompatibilityEnabled: true, CompatibilityDeadline: now.Add(time.Hour)}, nil), legacyPrincipalFunc(func(context.Context, *http.Request) (legacyauth.ResolvedPrincipal, error) {
+		return legacyauth.ResolvedPrincipal{PrincipalID: "principal-legacy", UserID: 42}, nil
+	}))
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{
+		Enabled: true, EnterpriseID: "enterprise-1", InstanceID: "instance-1", Inventory: AuthorizationInventory(),
+		Principals: principalResolver, Authorizer: &recordingAuthorizer{allow: true}, Resources: httpResourceResolverFixture{resource: Resource{Type: "project", ID: "20", Version: 3}},
+	})(http.HandlerFunc(func(response http.ResponseWriter, _ *http.Request) { response.WriteHeader(http.StatusNoContent) }))
+	request := httptest.NewRequest(http.MethodGet, "/api/project/get?id=20", nil)
+	request.AddCookie(newCookie("_yapi_uid", "42"))
+	request.AddCookie(newCookie("_yapi_token", "legacy-token"))
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusNoContent || response.Header().Get("Deprecation") != "true" || response.Header().Get("Sunset") == "" {
+		t.Fatalf("status=%d headers=%v body=%s", response.Code, response.Header(), response.Body.String())
 	}
 }
 

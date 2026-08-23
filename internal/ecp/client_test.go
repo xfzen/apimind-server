@@ -18,6 +18,13 @@ func TestConnectorClientUsesSDKAndMachineCredential(t *testing.T) {
 		if request.Header.Get("X-ECP-Connector-ID") != "connector-1" || request.Header.Get("Authorization") != "Bearer secret" {
 			t.Fatal("machine credential missing")
 		}
+		var body connectorv1.AuthorizationRequest
+		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body.ResourceType != "project" || body.ResourceID != "1" {
+			t.Fatalf("body=%+v", body)
+		}
 		writer.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(writer).Encode(connectorv1.AuthorizationDecision{Allow: true, Reason: "allowed", PolicyVersion: 3})
 	}))
@@ -33,7 +40,7 @@ func TestConnectorClientUsesSDKAndMachineCredential(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decision, err := client.Authorize(context.Background(), Request{PrincipalID: "principal-1", Action: "project.read", ResourceID: "1", ResourceVersion: 2})
+	decision, err := client.Authorize(context.Background(), Request{PrincipalID: "principal-1", Action: "project.read", ResourceType: "project", ResourceID: "1", ResourceVersion: 2})
 	if err != nil {
 		t.Fatal(err)
 	}

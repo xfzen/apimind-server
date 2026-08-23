@@ -2512,6 +2512,11 @@ components:
         enterprise_enabled:
           format: boolean
           type: boolean
+        enterprise_legacy_auth_compat:
+          format: boolean
+          type: boolean
+        enterprise_legacy_auth_deadline:
+          type: string
         http_contract:
           type: string
         mcp_auth_enabled:
@@ -2532,6 +2537,7 @@ components:
       - mcp_enabled
       - mcp_auth_enabled
       - enterprise_enabled
+      - enterprise_legacy_auth_compat
       title: MetaCapabilitiesData
       type: object
     MetaCapabilitiesResp:

@@ -17,3 +17,5 @@ MCP:
   Path: /mcp
 Enterprise:
   Enabled: false
+  LegacyAuthCompat: false
+  LegacyAuthCutoff: false

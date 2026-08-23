@@ -73,6 +73,10 @@ func (c *ConnectorClient) ResolveSession(ctx context.Context, token string) (con
 	return c.client.ResolveSession(ctx, connectorv1.SessionResolutionRequest{InstanceID: c.config.InstanceID, SessionToken: token})
 }
 
+func (c *ConnectorClient) ResolveLegacyIdentity(ctx context.Context, source, subject string) (connectorv1.LegacyIdentityResolution, error) {
+	return c.client.ResolveLegacyIdentity(ctx, connectorv1.LegacyIdentityResolutionRequest{LegacySource: source, LegacySubject: subject})
+}
+
 func (c *ConnectorClient) BeginProductLogin(ctx context.Context, redirectURI string) (connectorv1.ProductLoginStart, error) {
 	return c.client.BeginProductLogin(ctx, connectorv1.ProductLoginStartRequest{
 		EnterpriseID: c.config.EnterpriseID, ApplicationInstanceID: c.config.InstanceID, RedirectURI: redirectURI,
@@ -121,6 +125,7 @@ func (c *ConnectorClient) sdkRequest(request Request) connectorv1.AuthorizationR
 		ApplicationInstanceID: instanceID,
 		PrincipalID:           request.PrincipalID,
 		Action:                request.Action,
+		ResourceType:          request.ResourceType,
 		ResourceID:            request.ResourceID,
 		ResourceVersion:       request.ResourceVersion,
 	}

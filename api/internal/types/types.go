@@ -954,14 +954,16 @@ type MemberOpReq struct {
 }
 
 type MetaCapabilitiesData struct {
-	Storage                 string `json:"storage"`
-	HttpContract            string `json:"http_contract"`
-	MockEnabled             bool   `json:"mock_enabled"`
-	McpEnabled              bool   `json:"mcp_enabled"`
-	McpAuthEnabled          bool   `json:"mcp_auth_enabled"`
-	EnterpriseEnabled       bool   `json:"enterprise_enabled"`
-	EnterpriseAdminURL      string `json:"enterprise_admin_url,optional"`
-	EnterpriseAuthStartPath string `json:"enterprise_auth_start_path,optional"`
+	Storage                      string `json:"storage"`
+	HttpContract                 string `json:"http_contract"`
+	MockEnabled                  bool   `json:"mock_enabled"`
+	McpEnabled                   bool   `json:"mcp_enabled"`
+	McpAuthEnabled               bool   `json:"mcp_auth_enabled"`
+	EnterpriseEnabled            bool   `json:"enterprise_enabled"`
+	EnterpriseAdminURL           string `json:"enterprise_admin_url,optional"`
+	EnterpriseAuthStartPath      string `json:"enterprise_auth_start_path,optional"`
+	EnterpriseLegacyAuthCompat   bool   `json:"enterprise_legacy_auth_compat"`
+	EnterpriseLegacyAuthDeadline string `json:"enterprise_legacy_auth_deadline,optional"`
 }
 
 type MetaCapabilitiesResp struct {

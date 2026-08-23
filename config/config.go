@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"time"
 
 	"github.com/zeromicro/go-zero/rest"
 )
@@ -47,11 +48,33 @@ type EnterpriseConf struct {
 	DelegationIssuer           string `json:",default=ecp"`
 	DelegationRootPublicKeyEnv string `json:",optional"`
 	DelegationRootFingerprint  string `json:",optional"`
+	LegacyAuthCompat           bool   `json:",default=false"`
+	LegacyAuthDeadline         string `json:",optional"`
+	LegacyAuthCutoff           bool   `json:",default=false"`
 }
 
 func (c EnterpriseConf) Validate() error {
 	if !c.Enabled {
+		if c.LegacyAuthCompat || c.LegacyAuthDeadline != "" || c.LegacyAuthCutoff {
+			return fmt.Errorf("Enterprise legacy auth settings require Enterprise.Enabled")
+		}
 		return nil
+	}
+	if c.LegacyAuthCutoff && c.LegacyAuthCompat {
+		return fmt.Errorf("Enterprise legacy auth compatibility cannot be enabled after irreversible cutoff")
+	}
+	if c.LegacyAuthCompat {
+		deadline, err := time.Parse(time.RFC3339, c.LegacyAuthDeadline)
+		if err != nil {
+			return fmt.Errorf("Enterprise.LegacyAuthDeadline must be RFC3339 while compatibility is enabled")
+		}
+		now := time.Now().UTC()
+		if !now.Before(deadline.UTC()) {
+			return fmt.Errorf("Enterprise.LegacyAuthDeadline must be in the future")
+		}
+		if deadline.UTC().Sub(now) > 30*24*time.Hour {
+			return fmt.Errorf("Enterprise legacy auth compatibility cannot exceed 30 days")
+		}
 	}
 	for name, value := range map[string]string{"BaseURL": c.BaseURL, "AdminURL": c.AdminURL, "AuthRedirectURI": c.AuthRedirectURI} {
 		parsed, err := url.Parse(value)
