@@ -14,3 +14,5 @@ MCP:
   Enabled: false
   AuthEnabled: false
   Path: /mcp
+Enterprise:
+  Enabled: false

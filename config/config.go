@@ -24,9 +24,22 @@ type MCPConf struct {
 	AllowedOrigins []string `json:",optional"`
 }
 
+type EnterpriseConf struct {
+	Enabled            bool   `json:",default=false"`
+	BaseURL            string `json:",optional"`
+	AdminURL           string `json:",optional"`
+	EnterpriseID       string `json:",optional"`
+	ApplicationID      string `json:",optional"`
+	InstanceID         string `json:",optional"`
+	ConnectorID        string `json:",optional"`
+	ConnectorSecretEnv string `json:",optional"`
+	ProductCookieName  string `json:",default=_apimind_enterprise_session"`
+}
+
 type Config struct {
 	rest.RestConf
-	Mongo MongoConf
-	Yapi  YapiConf
-	MCP   MCPConf
+	Mongo      MongoConf
+	Yapi       YapiConf
+	MCP        MCPConf
+	Enterprise EnterpriseConf `json:",optional"`
 }

@@ -3,6 +3,7 @@ package svc
 import (
 	"apimind/config"
 	"apimind/internal/contract"
+	ecpintegration "apimind/internal/ecp"
 	persist "apimind/internal/infra/persistence/mongo"
 	mockruntime "apimind/internal/mock"
 	advmocksvc "apimind/internal/service/advmock"
@@ -18,6 +19,8 @@ import (
 	yapisession "apimind/pkg/yapi/session"
 	"context"
 	"fmt"
+	"net/http"
+	"os"
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
@@ -56,6 +59,13 @@ type ServiceContext struct {
 	DocService        *docsvc.Service
 	ContractService   *contract.Service
 	TemplateService   *templatesvc.Service
+	ECPClient         *ecpintegration.ConnectorClient
+	ECPAuthorizer     ecpintegration.Authorizer
+	ECPPrincipals     *ecpintegration.PrincipalResolver
+	ECPResources      *ecpintegration.ResourceProvider
+	ECPAuditOutbox    *persist.ECPAuditOutboxRepository
+	ECPProjection     *ecpintegration.ProjectionService
+	ECPLifecycle      *ecpintegration.LifecycleCache
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -177,6 +187,41 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Logs:             logRepo,
 		InterfaceService: interfaceService,
 	})
+	var ecpClient *ecpintegration.ConnectorClient
+	if c.Enterprise.Enabled {
+		secret := os.Getenv(c.Enterprise.ConnectorSecretEnv)
+		var err error
+		ecpClient, err = ecpintegration.NewConnectorClient(ecpintegration.ClientConfig{
+			BaseURL:         c.Enterprise.BaseURL,
+			ConnectorID:     c.Enterprise.ConnectorID,
+			ConnectorSecret: secret,
+			EnterpriseID:    c.Enterprise.EnterpriseID,
+			ApplicationID:   c.Enterprise.ApplicationID,
+			InstanceID:      c.Enterprise.InstanceID,
+		}, &http.Client{Timeout: 10 * time.Second})
+		if err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP connector: %v", err))
+		}
+	}
+	ecpAuthorizer := ecpintegration.NewModeAuthorizer(c.Enterprise.Enabled, ecpClient)
+	ecpPrincipals := ecpintegration.NewPrincipalResolver(c.Enterprise.Enabled, c.Enterprise.ProductCookieName, ecpClient)
+	ecpResources := ecpintegration.NewResourceProvider(ecpintegration.NewMongoResourceStore(projectRepo, groupRepo), ecpAuthorizer)
+	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
+	var ecpProjection *ecpintegration.ProjectionService
+	if c.Enterprise.Enabled {
+		ecpAuditOutbox, err = persist.NewECPAuditOutboxRepository(db)
+		if err != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP audit outbox: %v", err))
+		}
+		ecpProjectionRepo, projectionErr := persist.NewECPProjectionRepository(db)
+		if projectionErr != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP projection state: %v", projectionErr))
+		}
+		ecpProjection = ecpintegration.NewProjectionService(ecpProjectionRepo)
+	}
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
 		_ = client.Disconnect(context.Background())
@@ -225,5 +270,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		WikiService:       wikiService,
 		DocService:        docService,
 		ContractService:   contractService,
+		ECPClient:         ecpClient,
+		ECPAuthorizer:     ecpAuthorizer,
+		ECPPrincipals:     ecpPrincipals,
+		ECPResources:      ecpResources,
+		ECPAuditOutbox:    ecpAuditOutbox,
+		ECPProjection:     ecpProjection,
+		ECPLifecycle:      ecpintegration.NewLifecycleCache(),
 	}
 }
