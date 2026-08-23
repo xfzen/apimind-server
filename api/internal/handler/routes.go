@@ -789,6 +789,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: apimind.EnterpriseAuthStartHandler(serverCtx),
 			},
 			{
+				// Apply one idempotent compatibility member projection
+				Method:  http.MethodPost,
+				Path:    "/enterprise/connector/v1/projections/members",
+				Handler: apimind.EnterpriseCompatibilityProjectionHandler(serverCtx),
+			},
+			{
 				// Resolve the authorized product resource ancestry
 				Method:  http.MethodPost,
 				Path:    "/enterprise/connector/v1/resources/ancestry",

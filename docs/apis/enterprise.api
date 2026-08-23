@@ -47,6 +47,19 @@ type EnterpriseResourceAncestryResp {
 	Resources []EnterpriseResourceItem `json:"resources"`
 }
 
+type EnterpriseCompatibilityProjectionReq {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	OperationID  string                     `json:"operation_id"`
+	ResourceType string                     `json:"resource_type"`
+	ResourceID   string                     `json:"resource_id"`
+	PayloadHash  string                     `json:"payload_hash"`
+	Payload      string                     `json:"payload"`
+}
+
+type EnterpriseCompatibilityProjectionResp {
+	Applied bool `json:"applied"`
+}
+
 @server (
 	group:  apimind
 	prefix: /api
@@ -75,4 +88,8 @@ service apimind {
 	@doc "Resolve the authorized product resource ancestry"
 	@handler EnterpriseResourceAncestry
 	post /enterprise/connector/v1/resources/ancestry (EnterpriseResourceReq) returns (EnterpriseResourceAncestryResp)
+
+	@doc "Apply one idempotent compatibility member projection"
+	@handler EnterpriseCompatibilityProjection
+	post /enterprise/connector/v1/projections/members (EnterpriseCompatibilityProjectionReq) returns (EnterpriseCompatibilityProjectionResp)
 }

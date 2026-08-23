@@ -1010,6 +1010,38 @@ components:
       - code
       title: EnterpriseAuthCallbackReq
       type: object
+    EnterpriseCompatibilityProjectionReq:
+      properties:
+        delegation:
+          $ref: '#/components/schemas/EnterpriseSignedDelegation'
+        operation_id:
+          type: string
+        payload:
+          type: string
+        payload_hash:
+          type: string
+        resource_id:
+          type: string
+        resource_type:
+          type: string
+      required:
+      - delegation
+      - operation_id
+      - resource_type
+      - resource_id
+      - payload_hash
+      - payload
+      title: EnterpriseCompatibilityProjectionReq
+      type: object
+    EnterpriseCompatibilityProjectionResp:
+      properties:
+        applied:
+          format: boolean
+          type: boolean
+      required:
+      - applied
+      title: EnterpriseCompatibilityProjectionResp
+      type: object
     EnterpriseResourceAncestryResp:
       properties:
         resources:
@@ -4342,6 +4374,26 @@ paths:
                 $ref: '#/components/schemas/Empty'
           description: A successful response.
       summary: Begin the same-origin enterprise product login
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/connector/v1/projections/members:
+    post:
+      operationId: EnterpriseCompatibilityProjection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterpriseCompatibilityProjectionReq'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnterpriseCompatibilityProjectionResp'
+          description: A successful response.
+      summary: Apply one idempotent compatibility member projection
       tags:
       - apimind
       x-apimind-access: handler-defined

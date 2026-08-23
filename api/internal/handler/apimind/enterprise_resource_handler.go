@@ -14,7 +14,14 @@ import (
 )
 
 func verifyEnterpriseResourceDelegation(r *http.Request, value types.EnterpriseSignedDelegation, svcCtx *svc.ServiceContext) (connectorv1.Delegation, bool) {
-	if svcCtx == nil || svcCtx.ECPCallbacks == nil || svcCtx.ECPResources == nil {
+	if svcCtx == nil || svcCtx.ECPResources == nil {
+		return connectorv1.Delegation{}, false
+	}
+	return verifyEnterpriseDelegation(r, value, svcCtx.ECPCallbacks)
+}
+
+func verifyEnterpriseDelegation(r *http.Request, value types.EnterpriseSignedDelegation, callbacks *ecpintegration.CallbackSecurity) (connectorv1.Delegation, bool) {
+	if callbacks == nil {
 		return connectorv1.Delegation{}, false
 	}
 	payload, err := base64.StdEncoding.DecodeString(value.Payload)
@@ -24,7 +31,7 @@ func verifyEnterpriseResourceDelegation(r *http.Request, value types.EnterpriseS
 	if err != nil {
 		return connectorv1.Delegation{}, false
 	}
-	delegation, err := svcCtx.ECPCallbacks.Verify(r.Context(), r.Header, connectorv1.SignedDelegation{
+	delegation, err := callbacks.Verify(r.Context(), r.Header, connectorv1.SignedDelegation{
 		Algorithm: value.Algorithm, KeyID: value.KeyID, Payload: payload, Signature: value.Signature,
 	})
 	return delegation, err == nil

@@ -395,6 +395,19 @@ type EnterpriseAuthCallbackReq struct {
 	Code  string `form:"code"`
 }
 
+type EnterpriseCompatibilityProjectionReq struct {
+	Delegation   EnterpriseSignedDelegation `json:"delegation"`
+	OperationID  string                     `json:"operation_id"`
+	ResourceType string                     `json:"resource_type"`
+	ResourceID   string                     `json:"resource_id"`
+	PayloadHash  string                     `json:"payload_hash"`
+	Payload      string                     `json:"payload"`
+}
+
+type EnterpriseCompatibilityProjectionResp struct {
+	Applied bool `json:"applied"`
+}
+
 type EnterpriseResourceAncestryResp struct {
 	Resources []EnterpriseResourceItem `json:"resources"`
 }
