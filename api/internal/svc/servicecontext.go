@@ -66,9 +66,13 @@ type ServiceContext struct {
 	ECPAuditOutbox    *persist.ECPAuditOutboxRepository
 	ECPProjection     *ecpintegration.ProjectionService
 	ECPLifecycle      *ecpintegration.LifecycleCache
+	ECPLogin          *ecpintegration.LoginFlow
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
+	if err := c.Enterprise.Validate(); err != nil {
+		panic(err)
+	}
 	ctx := context.Background()
 	client, err := mongocompat.Connect(ctx, c.Mongo.URI)
 	if err != nil {
@@ -209,6 +213,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	ecpResources := ecpintegration.NewResourceProvider(ecpintegration.NewMongoResourceStore(projectRepo, groupRepo), ecpAuthorizer)
 	var ecpAuditOutbox *persist.ECPAuditOutboxRepository
 	var ecpProjection *ecpintegration.ProjectionService
+	var ecpLogin *ecpintegration.LoginFlow
 	if c.Enterprise.Enabled {
 		ecpAuditOutbox, err = persist.NewECPAuditOutboxRepository(db)
 		if err != nil {
@@ -221,6 +226,12 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			panic(fmt.Sprintf("initialize ECP projection state: %v", projectionErr))
 		}
 		ecpProjection = ecpintegration.NewProjectionService(ecpProjectionRepo)
+		ecpLoginRepo, loginErr := persist.NewECPLoginTransactionRepository(db)
+		if loginErr != nil {
+			_ = client.Disconnect(context.Background())
+			panic(fmt.Sprintf("initialize ECP login transactions: %v", loginErr))
+		}
+		ecpLogin = ecpintegration.NewLoginFlow(ecpClient, ecpLoginRepo)
 	}
 	advMockRepo, err := persist.NewAdvancedMockRepository(db, sequences)
 	if err != nil {
@@ -277,5 +288,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ECPAuditOutbox:    ecpAuditOutbox,
 		ECPProjection:     ecpProjection,
 		ECPLifecycle:      ecpintegration.NewLifecycleCache(),
+		ECPLogin:          ecpLogin,
 	}
 }

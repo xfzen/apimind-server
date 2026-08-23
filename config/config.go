@@ -1,6 +1,12 @@
 package config
 
-import "github.com/zeromicro/go-zero/rest"
+import (
+	"fmt"
+	"net/url"
+	"regexp"
+
+	"github.com/zeromicro/go-zero/rest"
+)
 
 type MongoConf struct {
 	URI      string `json:",default=mongodb://127.0.0.1:27017"`
@@ -34,6 +40,33 @@ type EnterpriseConf struct {
 	ConnectorID        string `json:",optional"`
 	ConnectorSecretEnv string `json:",optional"`
 	ProductCookieName  string `json:",default=_apimind_enterprise_session"`
+	AuthRedirectURI    string `json:",optional"`
+	LocalMode          bool   `json:",default=false"`
+}
+
+func (c EnterpriseConf) Validate() error {
+	if !c.Enabled {
+		return nil
+	}
+	for name, value := range map[string]string{"BaseURL": c.BaseURL, "AdminURL": c.AdminURL, "AuthRedirectURI": c.AuthRedirectURI} {
+		parsed, err := url.Parse(value)
+		if err != nil || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+			return fmt.Errorf("Enterprise.%s must be an absolute URL without credentials, query, or fragment", name)
+		}
+		if parsed.Scheme != "https" && !(c.LocalMode && parsed.Scheme == "http" && (parsed.Hostname() == "127.0.0.1" || parsed.Hostname() == "localhost")) {
+			return fmt.Errorf("Enterprise.%s must use HTTPS or local loopback HTTP", name)
+		}
+	}
+	if c.EnterpriseID == "" || c.ApplicationID == "" || c.InstanceID == "" || c.ConnectorID == "" || c.ConnectorSecretEnv == "" {
+		return fmt.Errorf("Enterprise connector identity is incomplete")
+	}
+	if matched, _ := regexp.MatchString(`^[A-Z_][A-Z0-9_]*$`, c.ConnectorSecretEnv); !matched {
+		return fmt.Errorf("Enterprise.ConnectorSecretEnv must be an environment variable name")
+	}
+	if matched, _ := regexp.MatchString(`^[A-Za-z0-9_]+$`, c.ProductCookieName); !matched {
+		return fmt.Errorf("Enterprise.ProductCookieName is invalid")
+	}
+	return nil
 }
 
 type Config struct {

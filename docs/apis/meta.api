@@ -24,6 +24,9 @@ type MetaCapabilitiesData {
   mockEnabled      bool   `json:"mock_enabled"`
   mcpEnabled       bool   `json:"mcp_enabled"`
   mcpAuthEnabled   bool   `json:"mcp_auth_enabled"`
+	enterpriseEnabled bool   `json:"enterprise_enabled"`
+	enterpriseAdminURL string `json:"enterprise_admin_url,optional"`
+	enterpriseAuthStartPath string `json:"enterprise_auth_start_path,optional"`
 }
 
 type MetaCapabilitiesResp {

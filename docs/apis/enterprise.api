@@ -1,0 +1,26 @@
+syntax = "v1"
+
+import "common.api"
+
+type EnterpriseAuthCallbackReq {
+	State string `form:"state"`
+	Code  string `form:"code"`
+}
+
+@server (
+	group:  apimind
+	prefix: /api
+)
+service apimind {
+	@doc "Begin the same-origin enterprise product login"
+	@handler EnterpriseAuthStart
+	get /enterprise/auth/start returns (Empty)
+
+	@doc "Complete the same-origin enterprise product login"
+	@handler EnterpriseAuthCallback
+	get /enterprise/auth/callback (EnterpriseAuthCallbackReq) returns (Empty)
+
+	@doc "Revoke the current enterprise product session"
+	@handler EnterpriseLogout
+	post /enterprise/auth/logout returns (Empty)
+}

@@ -999,6 +999,17 @@ components:
     Empty:
       title: Empty
       type: object
+    EnterpriseAuthCallbackReq:
+      properties:
+        code:
+          type: string
+        state:
+          type: string
+      required:
+      - state
+      - code
+      title: EnterpriseAuthCallbackReq
+      type: object
     FinishStudyResp:
       properties:
         data:
@@ -2367,6 +2378,13 @@ components:
       type: object
     MetaCapabilitiesData:
       properties:
+        enterprise_admin_url:
+          type: string
+        enterprise_auth_start_path:
+          type: string
+        enterprise_enabled:
+          format: boolean
+          type: boolean
         http_contract:
           type: string
         mcp_auth_enabled:
@@ -2386,6 +2404,7 @@ components:
       - mock_enabled
       - mcp_enabled
       - mcp_auth_enabled
+      - enterprise_enabled
       title: MetaCapabilitiesData
       type: object
     MetaCapabilitiesResp:
@@ -4175,6 +4194,59 @@ paths:
                 $ref: '#/components/schemas/WorkspaceDocsProjectResp'
           description: A successful response.
       summary: 获取或初始化工作区文档项目
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/auth/callback:
+    get:
+      operationId: EnterpriseAuthCallback
+      parameters:
+      - in: query
+        name: state
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Empty'
+          description: A successful response.
+      summary: Complete the same-origin enterprise product login
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/auth/logout:
+    post:
+      operationId: EnterpriseLogout
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Empty'
+          description: A successful response.
+      summary: Revoke the current enterprise product session
+      tags:
+      - apimind
+      x-apimind-access: handler-defined
+  /api/enterprise/auth/start:
+    get:
+      operationId: EnterpriseAuthStart
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Empty'
+          description: A successful response.
+      summary: Begin the same-origin enterprise product login
       tags:
       - apimind
       x-apimind-access: handler-defined

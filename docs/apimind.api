@@ -21,6 +21,7 @@ import "apis/test.api"
 import "apis/doc.api"
 import "apis/meta.api"
 import "apis/template.api"
+import "apis/enterprise.api"
 
 @server (
 	group:  apimind

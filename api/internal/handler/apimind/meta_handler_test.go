@@ -72,3 +72,54 @@ func TestMetaEndpointsArePublicEnvelopedAndSecretFree(t *testing.T) {
 		})
 	}
 }
+
+func TestMetaCapabilitiesOnlyExposesEnterpriseEntriesWhenEnabled(t *testing.T) {
+	tests := []struct {
+		name             string
+		enterprise       config.EnterpriseConf
+		wantEnabled      bool
+		wantAdminURL     string
+		wantAuthStartURL string
+	}{
+		{name: "community"},
+		{
+			name: "enterprise",
+			enterprise: config.EnterpriseConf{
+				Enabled:     true,
+				AdminURL:    "https://admin.example.com",
+				BaseURL:     "https://api.internal.example.com",
+				ConnectorID: "connector-secret-id",
+			},
+			wantEnabled:      true,
+			wantAdminURL:     "https://admin.example.com",
+			wantAuthStartURL: "/api/enterprise/auth/start",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			MetaCapabilitiesHandler(&svc.ServiceContext{Config: config.Config{Enterprise: test.enterprise}}).
+				ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/meta/capabilities", nil))
+
+			var envelope struct {
+				Data struct {
+					Enabled       bool   `json:"enterprise_enabled"`
+					AdminURL      string `json:"enterprise_admin_url"`
+					AuthStartPath string `json:"enterprise_auth_start_path"`
+				} `json:"data"`
+			}
+			if err := json.Unmarshal(response.Body.Bytes(), &envelope); err != nil {
+				t.Fatal(err)
+			}
+			if envelope.Data.Enabled != test.wantEnabled || envelope.Data.AdminURL != test.wantAdminURL || envelope.Data.AuthStartPath != test.wantAuthStartURL {
+				t.Fatalf("enterprise capability = %+v", envelope.Data)
+			}
+			for _, forbidden := range []string{test.enterprise.BaseURL, test.enterprise.ConnectorID} {
+				if forbidden != "" && strings.Contains(response.Body.String(), forbidden) {
+					t.Fatalf("enterprise capability leaked %q: %s", forbidden, response.Body.String())
+				}
+			}
+		})
+	}
+}

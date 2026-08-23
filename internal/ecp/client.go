@@ -62,6 +62,24 @@ func (c *ConnectorClient) ResolveSession(ctx context.Context, token string) (con
 	return c.client.ResolveSession(ctx, connectorv1.SessionResolutionRequest{InstanceID: c.config.InstanceID, SessionToken: token})
 }
 
+func (c *ConnectorClient) BeginProductLogin(ctx context.Context, redirectURI string) (connectorv1.ProductLoginStart, error) {
+	return c.client.BeginProductLogin(ctx, connectorv1.ProductLoginStartRequest{
+		EnterpriseID: c.config.EnterpriseID, ApplicationInstanceID: c.config.InstanceID, RedirectURI: redirectURI,
+	})
+}
+
+func (c *ConnectorClient) CompleteProductLogin(ctx context.Context, input connectorv1.ProductLoginCompleteRequest) (connectorv1.ProductLoginComplete, error) {
+	return c.client.CompleteProductLogin(ctx, input)
+}
+
+func (c *ConnectorClient) ExchangeProductLogin(ctx context.Context, code string) (connectorv1.ProductLoginExchange, error) {
+	return c.client.ExchangeProductLogin(ctx, code)
+}
+
+func (c *ConnectorClient) RevokeProductSession(ctx context.Context, token string) error {
+	return c.client.RevokeProductSession(ctx, connectorv1.SessionRevocationRequest{InstanceID: c.config.InstanceID, SessionToken: token})
+}
+
 func (c *ConnectorClient) IngestAuditEvents(ctx context.Context, events []connectorv1.AuditEvent) error {
 	return c.client.IngestAuditEvents(ctx, events)
 }
