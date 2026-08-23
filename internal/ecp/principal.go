@@ -20,6 +20,7 @@ type SessionResolverClient interface {
 
 type Principal struct {
 	ID               string
+	Kind             string
 	ExpiresAt        time.Time
 	LifecycleVersion uint64
 }
@@ -53,5 +54,5 @@ func (r *PrincipalResolver) ResolveRequest(ctx context.Context, request *http.Re
 	if err != nil || value.PrincipalID == "" || value.Revoked || !r.now().UTC().Before(value.ExpiresAt.UTC()) {
 		return Principal{}, ErrUnauthenticated
 	}
-	return Principal{ID: value.PrincipalID, ExpiresAt: value.ExpiresAt, LifecycleVersion: value.LifecycleVersion}, nil
+	return Principal{ID: value.PrincipalID, Kind: "human", ExpiresAt: value.ExpiresAt, LifecycleVersion: value.LifecycleVersion}, nil
 }

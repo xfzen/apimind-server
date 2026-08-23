@@ -58,6 +58,17 @@ func (c *ConnectorClient) BatchAuthorize(ctx context.Context, requests []Request
 	return decisions, nil
 }
 
+func (c *ConnectorClient) AuthenticateServiceCredential(ctx context.Context, credential string, request Request) (string, Decision, error) {
+	value, err := c.client.AuthenticateServiceCredential(ctx, connectorv1.ServiceCredentialAuthorizationRequest{
+		Credential: credential, ResourceType: request.ResourceType, ResourceID: request.ResourceID,
+		Action: request.Action, ResourceVersion: request.ResourceVersion,
+	})
+	if err != nil {
+		return "", Decision{}, err
+	}
+	return value.PrincipalID, decisionFromSDK(value.Decision), nil
+}
+
 func (c *ConnectorClient) ResolveSession(ctx context.Context, token string) (connectorv1.SessionResolution, error) {
 	return c.client.ResolveSession(ctx, connectorv1.SessionResolutionRequest{InstanceID: c.config.InstanceID, SessionToken: token})
 }

@@ -21,6 +21,20 @@ type recordingAuthorizer struct {
 	allow   bool
 }
 
+type recordingServiceCredentialAuthorizer struct {
+	credential string
+	request    Request
+	principal  string
+	decision   Decision
+	err        error
+}
+
+func (a *recordingServiceCredentialAuthorizer) AuthenticateServiceCredential(_ context.Context, credential string, request Request) (string, Decision, error) {
+	a.credential = credential
+	a.request = request
+	return a.principal, a.decision, a.err
+}
+
 func (a *recordingAuthorizer) Authorize(_ context.Context, request Request) (Decision, error) {
 	a.request = request
 	return Decision{Allow: a.allow, Reason: "policy_denied", PolicyVersion: 4}, nil
@@ -81,5 +95,61 @@ func TestHTTPAuthorizationMiddlewareLeavesCommunityModeUntouched(t *testing.T) {
 	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/not-in-inventory", nil))
 	if !called {
 		t.Fatal("community request was changed")
+	}
+}
+
+func TestHTTPAuthorizationMiddlewareAuthenticatesServiceCredentialThroughECP(t *testing.T) {
+	inventory := Inventory{Version: 1, Rules: []authorizationRule{{Kind: "http", Path: "/api/open/project", ActorSource: "service_credential", ReadAction: "project.read", WriteAction: "project.write", ResourceType: "project", ResourceResolver: "project_request"}}}
+	credentials := &recordingServiceCredentialAuthorizer{principal: "cred-1", decision: Decision{Allow: true, Reason: "allowed", PolicyVersion: 4}}
+	resolver := httpResourceResolverFixture{resource: Resource{Type: "project", ID: "7", Version: 2}}
+	called := false
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{
+		Enabled: true, EnterpriseID: "enterprise-1", InstanceID: "instance-1", Inventory: inventory,
+		ServiceCredentials: credentials, Resources: resolver,
+	})(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+		called = true
+		value, ok := HTTPAuthorizationFromContext(request.Context())
+		if !ok || value.Principal.ID != "cred-1" || value.Principal.Kind != "service" || value.Decision.PolicyVersion != 4 {
+			t.Fatalf("context=%+v ok=%v", value, ok)
+		}
+	}))
+	request := httptest.NewRequest(http.MethodGet, "/api/open/project", nil)
+	request.Header.Set("Authorization", "Bearer cred-1.secret")
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK || !called {
+		t.Fatalf("status=%d body=%s called=%v", response.Code, response.Body.String(), called)
+	}
+	if credentials.credential != "cred-1.secret" || credentials.request.EnterpriseID != "enterprise-1" || credentials.request.ApplicationInstanceID != "instance-1" || credentials.request.ResourceType != "project" || credentials.request.ResourceID != "7" || credentials.request.ResourceVersion != 2 || credentials.request.Action != "project.read" {
+		t.Fatalf("credential=%q request=%+v", credentials.credential, credentials.request)
+	}
+}
+
+func TestHTTPAuthorizationMiddlewareRejectsMissingServiceCredentialBeforeHandler(t *testing.T) {
+	inventory := Inventory{Version: 1, Rules: []authorizationRule{{Kind: "http", Path: "/api/open/project", ActorSource: "service_credential", ReadAction: "project.read", ResourceType: "project", ResourceResolver: "project_request"}}}
+	called := false
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{Enabled: true, Inventory: inventory, ServiceCredentials: &recordingServiceCredentialAuthorizer{}, Resources: httpResourceResolverFixture{resource: Resource{Type: "project", ID: "7"}}})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true }))
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/open/project", nil))
+	if response.Code != http.StatusUnauthorized || called {
+		t.Fatalf("status=%d body=%s called=%v", response.Code, response.Body.String(), called)
+	}
+}
+
+func TestHTTPAuthorizationMiddlewarePreservesAnonymousMockAndAuthorizesBearerMock(t *testing.T) {
+	inventory := Inventory{Version: 1, Rules: []authorizationRule{{Kind: "http", PathPrefix: "/mock/", ActorSource: "anonymous_or_service_credential", ReadAction: "public.read", ResourceType: "project", ResourceResolver: "mock_path_project"}}}
+	credentials := &recordingServiceCredentialAuthorizer{principal: "cred-1", decision: Decision{Allow: true, Reason: "allowed"}}
+	var calls int
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{Enabled: true, Inventory: inventory, ServiceCredentials: credentials, Resources: httpResourceResolverFixture{resource: Resource{Type: "project", ID: "7"}}})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { calls++ }))
+	anonymous := httptest.NewRequest(http.MethodGet, "/mock/7/ping", nil)
+	handler.ServeHTTP(httptest.NewRecorder(), anonymous)
+	if calls != 1 || credentials.credential != "" {
+		t.Fatalf("anonymous calls=%d credential=%q", calls, credentials.credential)
+	}
+	bearer := httptest.NewRequest(http.MethodGet, "/mock/7/ping", nil)
+	bearer.Header.Set("Authorization", "Bearer cred-1.secret")
+	handler.ServeHTTP(httptest.NewRecorder(), bearer)
+	if calls != 2 || credentials.credential != "cred-1.secret" {
+		t.Fatalf("bearer calls=%d credential=%q", calls, credentials.credential)
 	}
 }

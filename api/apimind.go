@@ -10,6 +10,7 @@ import (
 	"apimind/api/internal/handler"
 	"apimind/api/internal/svc"
 	"apimind/config"
+	ecpintegration "apimind/internal/ecp"
 	contractmcp "apimind/internal/mcp"
 	mockruntime "apimind/internal/mock"
 
@@ -39,12 +40,25 @@ func main() {
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c)
+	server.Use(rest.ToMiddleware(ecpintegration.NewHTTPAuthorizationMiddleware(ecpintegration.HTTPAuthorizationConfig{
+		Enabled: c.Enterprise.Enabled, EnterpriseID: c.Enterprise.EnterpriseID, InstanceID: c.Enterprise.InstanceID,
+		Inventory: ecpintegration.AuthorizationInventory(), Principals: ctx.ECPPrincipals,
+		Authorizer: ctx.ECPAuthorizer, ServiceCredentials: ctx.ECPClient, Resources: ctx,
+		Specialized: func(mapping ecpintegration.AuthorizationMapping, _ *http.Request) bool {
+			return mapping.ActorSource == "signed_delegation"
+		},
+	})))
 	mockruntime.RegisterRoutes(server, mockruntime.NewServer(*ctx.MockServer))
 	if c.MCP.Enabled {
 		contractmcp.RegisterRoutes(server, contractmcp.Config{
-			AuthEnabled:    c.MCP.AuthEnabled,
-			Path:           c.MCP.Path,
-			AllowedOrigins: c.MCP.AllowedOrigins,
+			AuthEnabled:            c.MCP.AuthEnabled,
+			EnterpriseEnabled:      c.Enterprise.Enabled,
+			EnterpriseID:           c.Enterprise.EnterpriseID,
+			InstanceID:             c.Enterprise.InstanceID,
+			ServiceCredentials:     ctx.ECPClient,
+			AuthorizationInventory: ecpintegration.AuthorizationInventory(),
+			Path:                   c.MCP.Path,
+			AllowedOrigins:         c.MCP.AllowedOrigins,
 		}, ctx.ContractService, ctx.DocService, ctx.ContractTokens)
 	}
 	handler.RegisterCompatibilityRoutes(server, ctx)

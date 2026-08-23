@@ -29,7 +29,19 @@ func (s *ServiceContext) ResolveHTTPResource(ctx context.Context, mapping ecpint
 	case "workspace_request":
 		return s.resolveWorkspaceResource(ctx, firstInt(values, "groupid", "workspaceid", "id", "typeid"))
 	case "project_request":
-		return s.resolveProjectResource(ctx, firstInt(values, "projectid", "id", "typeid"))
+		return s.resolveProjectResource(ctx, firstInt(values, "projectid", "pid", "id", "typeid"))
+	case "legacy_token_project":
+		if projectID := firstInt(values, "projectid", "pid", "id"); projectID > 0 {
+			return s.resolveProjectResource(ctx, projectID)
+		}
+		if s.Tokens != nil {
+			projectID, tokenErr := s.Tokens.FindProjectIDByToken(ctx, firstString(values, "token"))
+			if tokenErr != nil {
+				return ecpintegration.Resource{}, tokenErr
+			}
+			return s.resolveProjectResource(ctx, projectID)
+		}
+		return ecpintegration.Resource{}, ecpintegration.ErrResourceNotFound
 	case "project_from_interface_request":
 		return s.resolveInterfaceRoot(ctx, request.URL.Path, values)
 	case "project_from_document_request":
@@ -38,11 +50,22 @@ func (s *ServiceContext) ResolveHTTPResource(ctx context.Context, mapping ecpint
 		return s.resolveCollectionRoot(ctx, request.URL.Path, values)
 	case "project_from_mock_request":
 		return s.resolveAdvancedMockRoot(ctx, values)
+	case "mock_path_project":
+		return s.resolveProjectResource(ctx, mockPathProjectID(request.URL.Path))
 	case "log_resource_request":
 		return s.resolveLogRoot(ctx, values)
 	default:
 		return ecpintegration.Resource{}, ecpintegration.ErrResourceNotFound
 	}
+}
+
+func mockPathProjectID(path string) int64 {
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	if len(parts) < 2 || parts[0] != "mock" {
+		return 0
+	}
+	value, _ := strconv.ParseInt(parts[1], 10, 64)
+	return value
 }
 
 func (s *ServiceContext) resolveWorkspaceResource(ctx context.Context, id int64) (ecpintegration.Resource, error) {

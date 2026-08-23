@@ -8,13 +8,28 @@ import (
 	"strings"
 
 	"apimind/api/internal/svc"
+	ecpintegration "apimind/internal/ecp"
 )
 
 // OpenAPI 运行自动化测试
 func RunOpenAutoTestHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, _ := strconv.ParseInt(r.URL.Query().Get("id"), 10, 64)
-		data, code, msg, err := svcCtx.ColService.RunAutoTest(r.Context(), id, r.URL.Query().Get("token"), requestOrigin(r, svcCtx.Config.Port))
+		origin := requestOrigin(r, svcCtx.Config.Port)
+		var data map[string]any
+		var code int64
+		var msg string
+		var err error
+		if authorization, ok := ecpintegration.HTTPAuthorizationFromContext(r.Context()); ok && authorization.Principal.Kind == "service" && authorization.Resource.Type == "project" {
+			projectID, parseErr := strconv.ParseInt(authorization.Resource.ID, 10, 64)
+			if parseErr != nil || projectID <= 0 {
+				code, msg = 40022, "授权资源无效"
+			} else {
+				data, code, msg, err = svcCtx.ColService.RunAutoTestForProject(r.Context(), id, projectID, origin)
+			}
+		} else {
+			data, code, msg, err = svcCtx.ColService.RunAutoTest(r.Context(), id, r.URL.Query().Get("token"), origin)
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		if err != nil {
 			_ = json.NewEncoder(w).Encode(map[string]any{"errcode": 400, "errmsg": err.Error(), "data": nil})

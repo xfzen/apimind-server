@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"apimind/internal/contract"
+	ecpintegration "apimind/internal/ecp"
 	docsvc "apimind/internal/service/doc"
 	mcpauth "github.com/modelcontextprotocol/go-sdk/auth"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -12,9 +13,14 @@ import (
 )
 
 type Config struct {
-	AuthEnabled    bool
-	Path           string
-	AllowedOrigins []string
+	AuthEnabled            bool
+	EnterpriseEnabled      bool
+	EnterpriseID           string
+	InstanceID             string
+	ServiceCredentials     ecpintegration.ServiceCredentialAuthorizer
+	AuthorizationInventory ecpintegration.Inventory
+	Path                   string
+	AllowedOrigins         []string
 }
 
 const (
@@ -47,6 +53,12 @@ func Handler(cfg Config, contracts *contract.Service, docs *docsvc.Service, toke
 		resolveRequestContext = requestContextFromToolRequest
 		srv = newServer(contracts, docs, resolveRequestContext)
 		handler = mcpauth.RequireBearerToken(tokenVerifier(tokens), nil)(stream)
+	}
+	if cfg.EnterpriseEnabled {
+		resolveRequestContext = enterpriseRequestContextResolver{enterpriseID: cfg.EnterpriseID, instanceID: cfg.InstanceID, inventory: cfg.AuthorizationInventory, credentials: cfg.ServiceCredentials, contracts: contracts}.Resolve
+		srv = newServer(contracts, docs, resolveRequestContext)
+		stream = mcpsdk.NewStreamableHTTPHandler(func(*http.Request) *mcpsdk.Server { return srv }, &mcpsdk.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+		handler = mcpauth.RequireBearerToken(enterpriseTokenVerifier(), nil)(stream)
 	}
 	return originMiddleware(cfg.AllowedOrigins, handler)
 }

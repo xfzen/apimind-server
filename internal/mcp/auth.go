@@ -16,7 +16,7 @@ import (
 
 const requestContextExtraKey = "apimind_contract_request_context"
 
-type requestContextResolver func(*mcpsdk.CallToolRequest) (contract.RequestContext, error)
+type requestContextResolver func(context.Context, *mcpsdk.CallToolRequest) (contract.RequestContext, error)
 
 type TokenStore interface {
 	FindEnabledByHash(ctx context.Context, tokenHash string) (*domain.ContractToken, error)
@@ -52,7 +52,7 @@ func tokenVerifier(tokens TokenStore) mcpauth.TokenVerifier {
 	}
 }
 
-func requestContextFromToolRequest(req *mcpsdk.CallToolRequest) (contract.RequestContext, error) {
+func requestContextFromToolRequest(_ context.Context, req *mcpsdk.CallToolRequest) (contract.RequestContext, error) {
 	if req == nil || req.Extra.TokenInfo == nil {
 		return contract.RequestContext{}, contract.PermissionDenied("missing mcp token context")
 	}
@@ -63,7 +63,7 @@ func requestContextFromToolRequest(req *mcpsdk.CallToolRequest) (contract.Reques
 	return rc, nil
 }
 
-func devRequestContextFromToolRequest(_ *mcpsdk.CallToolRequest) (contract.RequestContext, error) {
+func devRequestContextFromToolRequest(_ context.Context, _ *mcpsdk.CallToolRequest) (contract.RequestContext, error) {
 	return contract.RequestContext{
 		Actor: contract.Actor{UID: 0, Username: "codex-dev", Source: contract.SourceCodex},
 		Scope: contract.Scope{},

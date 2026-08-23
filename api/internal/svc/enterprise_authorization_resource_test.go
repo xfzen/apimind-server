@@ -36,3 +36,12 @@ func TestResolveApplicationInstanceDoesNotReadProductData(t *testing.T) {
 		t.Fatalf("resource=%+v err=%v", resource, err)
 	}
 }
+
+func TestMockPathProjectID(t *testing.T) {
+	if got := mockPathProjectID("/mock/42/users/1"); got != 42 {
+		t.Fatalf("project id=%d", got)
+	}
+	if got := mockPathProjectID("/api/mock/42"); got != 0 {
+		t.Fatalf("unexpected project id=%d", got)
+	}
+}

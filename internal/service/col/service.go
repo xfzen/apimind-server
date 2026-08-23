@@ -85,6 +85,13 @@ func (s *Service) RunAutoTest(ctx context.Context, collectionID int64, token, or
 	if projectID == 0 {
 		return nil, 40022, "token 验证失败", nil
 	}
+	return s.RunAutoTestForProject(ctx, collectionID, projectID, origin)
+}
+
+func (s *Service) RunAutoTestForProject(ctx context.Context, collectionID, projectID int64, origin string) (map[string]any, int64, string, error) {
+	if s.Collections == nil || s.Cases == nil || s.Interfaces == nil || s.Projects == nil {
+		return nil, 500, "collection runner is not configured", nil
+	}
 	col, err := s.Collections.Get(ctx, collectionID)
 	if err != nil {
 		return nil, 40022, err.Error(), nil
