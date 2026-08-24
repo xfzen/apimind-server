@@ -4,17 +4,22 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
+	"strings"
 
 	connectorv1 "github.com/xfzen/ecp/sdk/go/connector/v1"
 )
 
 type ClientConfig struct {
-	BaseURL         string
-	ConnectorID     string
-	ConnectorSecret string
-	EnterpriseID    string
-	ApplicationID   string
-	InstanceID      string
+	BaseURL              string
+	BackchannelBaseURL   string
+	AllowedInsecureHosts []string
+	LocalMode            bool
+	ConnectorID          string
+	ConnectorSecret      string
+	EnterpriseID         string
+	ApplicationID        string
+	InstanceID           string
 }
 
 type ConnectorClient struct {
@@ -26,12 +31,71 @@ func NewConnectorClient(config ClientConfig, httpClient *http.Client) (*Connecto
 	if config.BaseURL == "" || config.ConnectorID == "" || config.ConnectorSecret == "" || config.EnterpriseID == "" || config.InstanceID == "" {
 		return nil, fmt.Errorf("incomplete ECP connector configuration")
 	}
+	publicURL, err := url.Parse(strings.TrimRight(config.BaseURL, "/"))
+	if err != nil {
+		return nil, fmt.Errorf("parse ECP public URL: %w", err)
+	}
+	if config.BackchannelBaseURL != "" {
+		backchannelURL, parseErr := parseBackchannelURL(config.BackchannelBaseURL, config.LocalMode, config.AllowedInsecureHosts)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		httpClient = withOriginRewrite(httpClient, publicURL, backchannelURL)
+	}
 	client, err := connectorv1.NewClient(config.BaseURL, httpClient)
 	if err != nil {
 		return nil, err
 	}
 	client = client.WithCredential(connectorv1.ConnectorCredential{ConnectorID: config.ConnectorID, Secret: config.ConnectorSecret})
 	return &ConnectorClient{client: client, config: config}, nil
+}
+
+type originRewriteTransport struct {
+	publicURL, backchannelURL *url.URL
+	next                      http.RoundTripper
+}
+
+func (t *originRewriteTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	if request.URL.Scheme != t.publicURL.Scheme || !strings.EqualFold(request.URL.Host, t.publicURL.Host) {
+		return t.next.RoundTrip(request)
+	}
+	clone := request.Clone(request.Context())
+	clone.URL.Scheme = t.backchannelURL.Scheme
+	clone.URL.Host = t.backchannelURL.Host
+	clone.URL.Path = strings.TrimRight(t.backchannelURL.Path, "/") + "/" + strings.TrimLeft(request.URL.Path, "/")
+	clone.Host = ""
+	return t.next.RoundTrip(clone)
+}
+
+func withOriginRewrite(client *http.Client, publicURL, backchannelURL *url.URL) *http.Client {
+	if client == nil {
+		client = http.DefaultClient
+	}
+	clone := *client
+	next := clone.Transport
+	if next == nil {
+		next = http.DefaultTransport
+	}
+	clone.Transport = &originRewriteTransport{publicURL: publicURL, backchannelURL: backchannelURL, next: next}
+	return &clone
+}
+
+func parseBackchannelURL(raw string, localMode bool, allowedInsecureHosts []string) (*url.URL, error) {
+	parsed, err := url.Parse(strings.TrimRight(strings.TrimSpace(raw), "/"))
+	if err != nil || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return nil, fmt.Errorf("ECP backchannel URL must be absolute without credentials, query, or fragment")
+	}
+	allowed := false
+	for _, host := range allowedInsecureHosts {
+		if strings.EqualFold(strings.TrimSpace(host), parsed.Hostname()) {
+			allowed = true
+			break
+		}
+	}
+	if parsed.Scheme != "https" && !(localMode && parsed.Scheme == "http" && allowed) {
+		return nil, fmt.Errorf("ECP backchannel URL must use HTTPS or an explicitly allowed local HTTP host")
+	}
+	return parsed, nil
 }
 
 func (c *ConnectorClient) Authorize(ctx context.Context, request Request) (Decision, error) {

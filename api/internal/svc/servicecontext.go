@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
@@ -74,6 +75,17 @@ type ServiceContext struct {
 	ECPKeySets         *ecpintegration.KeySetManager
 	ECPCallbacks       *ecpintegration.CallbackSecurity
 	LegacyAuthPolicy   *legacyauth.Policy
+}
+
+func readEnterpriseSecret(environmentName, fileName string) string {
+	if fileName != "" {
+		value, err := os.ReadFile(fileName)
+		if err != nil || strings.TrimSpace(string(value)) == "" {
+			panic(fmt.Sprintf("read enterprise secret %s: unavailable", fileName))
+		}
+		return strings.TrimSpace(string(value))
+	}
+	return os.Getenv(environmentName)
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -200,15 +212,13 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	})
 	var ecpClient *ecpintegration.ConnectorClient
 	if c.Enterprise.Enabled {
-		secret := os.Getenv(c.Enterprise.ConnectorSecretEnv)
+		secret := readEnterpriseSecret(c.Enterprise.ConnectorSecretEnv, c.Enterprise.ConnectorSecretFile)
 		var err error
 		ecpClient, err = ecpintegration.NewConnectorClient(ecpintegration.ClientConfig{
-			BaseURL:         c.Enterprise.BaseURL,
-			ConnectorID:     c.Enterprise.ConnectorID,
-			ConnectorSecret: secret,
-			EnterpriseID:    c.Enterprise.EnterpriseID,
-			ApplicationID:   c.Enterprise.ApplicationID,
-			InstanceID:      c.Enterprise.InstanceID,
+			BaseURL: c.Enterprise.BaseURL, BackchannelBaseURL: c.Enterprise.BackchannelBaseURL,
+			AllowedInsecureHosts: c.Enterprise.AllowedInsecureHosts, LocalMode: c.Enterprise.LocalMode,
+			ConnectorID: c.Enterprise.ConnectorID, ConnectorSecret: secret,
+			EnterpriseID: c.Enterprise.EnterpriseID, ApplicationID: c.Enterprise.ApplicationID, InstanceID: c.Enterprise.InstanceID,
 		}, &http.Client{Timeout: 10 * time.Second})
 		if err != nil {
 			_ = client.Disconnect(context.Background())
@@ -264,7 +274,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP delegation nonce store: %v", nonceErr))
 		}
-		rootPublicKey, decodeErr := base64.RawURLEncoding.DecodeString(os.Getenv(c.Enterprise.DelegationRootPublicKeyEnv))
+		rootPublicKey, decodeErr := base64.RawURLEncoding.DecodeString(readEnterpriseSecret(c.Enterprise.DelegationRootPublicKeyEnv, c.Enterprise.DelegationRootPublicKeyFile))
 		if decodeErr != nil || len(rootPublicKey) != ed25519.PublicKeySize {
 			_ = client.Disconnect(context.Background())
 			panic("initialize ECP delegation root key: invalid public key")
@@ -274,7 +284,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP key-set cache: %v", keySetRepoErr))
 		}
-		ecpKeySets, err = ecpintegration.NewKeySetManager(ed25519.PublicKey(rootPublicKey), c.Enterprise.DelegationRootFingerprint, ecpClient, keySetRepo)
+		rootFingerprint := c.Enterprise.DelegationRootFingerprint
+		if c.Enterprise.DelegationRootFingerprintFile != "" {
+			rootFingerprint = readEnterpriseSecret("", c.Enterprise.DelegationRootFingerprintFile)
+		}
+		ecpKeySets, err = ecpintegration.NewKeySetManager(ed25519.PublicKey(rootPublicKey), rootFingerprint, ecpClient, keySetRepo)
 		if err != nil {
 			_ = client.Disconnect(context.Background())
 			panic(fmt.Sprintf("initialize ECP key-set verifier: %v", err))
@@ -284,7 +298,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			panic(fmt.Sprintf("bootstrap ECP key-set cache: %v", err))
 		}
 		ecpCallbacks, err = ecpintegration.NewCallbackSecurity(ecpintegration.CallbackSecurityConfig{
-			ClientID: c.Enterprise.CallbackClientID, ClientSecret: os.Getenv(c.Enterprise.CallbackSecretEnv),
+			ClientID: c.Enterprise.CallbackClientID, ClientSecret: readEnterpriseSecret(c.Enterprise.CallbackSecretEnv, c.Enterprise.CallbackSecretFile),
 			Audience: c.Enterprise.InstanceID, EnterpriseID: c.Enterprise.EnterpriseID, ApplicationID: c.Enterprise.ApplicationID,
 			Issuer: c.Enterprise.DelegationIssuer,
 		}, ecpKeySets, nonceRepo)

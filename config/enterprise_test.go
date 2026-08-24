@@ -42,6 +42,22 @@ func TestEnterpriseEnabledRequiresSeparateCallbackCredential(t *testing.T) {
 	}
 }
 
+func TestEnterpriseLocalBackchannelRequiresExplicitInsecureHost(t *testing.T) {
+	value := validEnterpriseConf()
+	value.BackchannelBaseURL = "http://host.docker.internal:18890"
+	if err := value.Validate(); err == nil {
+		t.Fatal("expected non-loopback HTTP backchannel rejection without allowlist")
+	}
+	value.AllowedInsecureHosts = []string{"host.docker.internal"}
+	if err := value.Validate(); err != nil {
+		t.Fatalf("allowlisted local backchannel rejected: %v", err)
+	}
+	value.LocalMode = false
+	if err := value.Validate(); err == nil {
+		t.Fatal("expected HTTP backchannel rejection outside local mode")
+	}
+}
+
 func TestLegacyAuthCompatibilityRequiresBoundedFutureDeadline(t *testing.T) {
 	value := validEnterpriseConf()
 	value.LegacyAuthCompat = true

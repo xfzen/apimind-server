@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -32,25 +33,31 @@ type MCPConf struct {
 }
 
 type EnterpriseConf struct {
-	Enabled                    bool   `json:",default=false"`
-	BaseURL                    string `json:",optional"`
-	AdminURL                   string `json:",optional"`
-	EnterpriseID               string `json:",optional"`
-	ApplicationID              string `json:",optional"`
-	InstanceID                 string `json:",optional"`
-	ConnectorID                string `json:",optional"`
-	ConnectorSecretEnv         string `json:",optional"`
-	ProductCookieName          string `json:",default=_apimind_enterprise_session"`
-	AuthRedirectURI            string `json:",optional"`
-	LocalMode                  bool   `json:",default=false"`
-	CallbackClientID           string `json:",optional"`
-	CallbackSecretEnv          string `json:",optional"`
-	DelegationIssuer           string `json:",default=ecp"`
-	DelegationRootPublicKeyEnv string `json:",optional"`
-	DelegationRootFingerprint  string `json:",optional"`
-	LegacyAuthCompat           bool   `json:",default=false"`
-	LegacyAuthDeadline         string `json:",optional"`
-	LegacyAuthCutoff           bool   `json:",default=false"`
+	Enabled                       bool     `json:",default=false"`
+	BaseURL                       string   `json:",optional"`
+	BackchannelBaseURL            string   `json:",optional"`
+	AllowedInsecureHosts          []string `json:",optional"`
+	AdminURL                      string   `json:",optional"`
+	EnterpriseID                  string   `json:",optional"`
+	ApplicationID                 string   `json:",optional"`
+	InstanceID                    string   `json:",optional"`
+	ConnectorID                   string   `json:",optional"`
+	ConnectorSecretEnv            string   `json:",optional"`
+	ConnectorSecretFile           string   `json:",optional"`
+	ProductCookieName             string   `json:",default=_apimind_enterprise_session"`
+	AuthRedirectURI               string   `json:",optional"`
+	LocalMode                     bool     `json:",default=false"`
+	CallbackClientID              string   `json:",optional"`
+	CallbackSecretEnv             string   `json:",optional"`
+	CallbackSecretFile            string   `json:",optional"`
+	DelegationIssuer              string   `json:",default=ecp"`
+	DelegationRootPublicKeyEnv    string   `json:",optional"`
+	DelegationRootPublicKeyFile   string   `json:",optional"`
+	DelegationRootFingerprint     string   `json:",optional"`
+	DelegationRootFingerprintFile string   `json:",optional"`
+	LegacyAuthCompat              bool     `json:",default=false"`
+	LegacyAuthDeadline            string   `json:",optional"`
+	LegacyAuthCutoff              bool     `json:",default=false"`
 }
 
 func (c EnterpriseConf) Validate() error {
@@ -85,21 +92,53 @@ func (c EnterpriseConf) Validate() error {
 			return fmt.Errorf("Enterprise.%s must use HTTPS or local loopback HTTP", name)
 		}
 	}
-	if c.EnterpriseID == "" || c.ApplicationID == "" || c.InstanceID == "" || c.ConnectorID == "" || c.ConnectorSecretEnv == "" || c.CallbackClientID == "" || c.CallbackSecretEnv == "" || c.DelegationIssuer == "" || c.DelegationRootPublicKeyEnv == "" || c.DelegationRootFingerprint == "" {
+	if c.BackchannelBaseURL != "" {
+		parsed, err := url.Parse(c.BackchannelBaseURL)
+		if err != nil || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+			return fmt.Errorf("Enterprise.BackchannelBaseURL must be an absolute URL without credentials, query, or fragment")
+		}
+		if parsed.Scheme != "https" && !(c.LocalMode && parsed.Scheme == "http" && containsHost(c.AllowedInsecureHosts, parsed.Hostname())) {
+			return fmt.Errorf("Enterprise.BackchannelBaseURL must use HTTPS or an explicitly allowed local HTTP host")
+		}
+	}
+	if c.EnterpriseID == "" || c.ApplicationID == "" || c.InstanceID == "" || c.ConnectorID == "" || (c.ConnectorSecretEnv == "" && c.ConnectorSecretFile == "") || c.CallbackClientID == "" || (c.CallbackSecretEnv == "" && c.CallbackSecretFile == "") || c.DelegationIssuer == "" || (c.DelegationRootPublicKeyEnv == "" && c.DelegationRootPublicKeyFile == "") || (c.DelegationRootFingerprint == "" && c.DelegationRootFingerprintFile == "") {
 		return fmt.Errorf("Enterprise connector identity is incomplete")
 	}
 	for name, value := range map[string]string{"ConnectorSecretEnv": c.ConnectorSecretEnv, "CallbackSecretEnv": c.CallbackSecretEnv, "DelegationRootPublicKeyEnv": c.DelegationRootPublicKeyEnv} {
+		if value == "" {
+			continue
+		}
 		if matched, _ := regexp.MatchString(`^[A-Z_][A-Z0-9_]*$`, value); !matched {
 			return fmt.Errorf("Enterprise.%s must be an environment variable name", name)
 		}
 	}
-	if c.CallbackClientID == c.ConnectorID || c.CallbackSecretEnv == c.ConnectorSecretEnv {
+	for name, value := range map[string]string{"ConnectorSecretFile": c.ConnectorSecretFile, "CallbackSecretFile": c.CallbackSecretFile, "DelegationRootPublicKeyFile": c.DelegationRootPublicKeyFile, "DelegationRootFingerprintFile": c.DelegationRootFingerprintFile} {
+		if value != "" && !strings.HasPrefix(value, "/") {
+			return fmt.Errorf("Enterprise.%s must be an absolute path", name)
+		}
+	}
+	if (c.ConnectorSecretEnv != "" && c.ConnectorSecretFile != "") || (c.CallbackSecretEnv != "" && c.CallbackSecretFile != "") || (c.DelegationRootPublicKeyEnv != "" && c.DelegationRootPublicKeyFile != "") || (c.DelegationRootFingerprint != "" && c.DelegationRootFingerprintFile != "") {
+		return fmt.Errorf("Enterprise secret sources must not be ambiguous")
+	}
+	connectorSecretSource := c.ConnectorSecretEnv + "\x00" + c.ConnectorSecretFile
+	callbackSecretSource := c.CallbackSecretEnv + "\x00" + c.CallbackSecretFile
+	if c.CallbackClientID == c.ConnectorID || connectorSecretSource == callbackSecretSource {
 		return fmt.Errorf("Enterprise callback and Connector trust channels must use separate credentials")
 	}
 	if matched, _ := regexp.MatchString(`^[A-Za-z0-9_]+$`, c.ProductCookieName); !matched {
 		return fmt.Errorf("Enterprise.ProductCookieName is invalid")
 	}
 	return nil
+}
+
+func containsHost(values []string, wanted string) bool {
+	for _, value := range values {
+		value = strings.TrimSpace(value)
+		if matched, _ := regexp.MatchString(`^[A-Za-z0-9.-]+$`, value); matched && strings.EqualFold(value, wanted) {
+			return true
+		}
+	}
+	return false
 }
 
 type Config struct {

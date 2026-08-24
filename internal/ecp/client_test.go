@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	connectorv1 "github.com/xfzen/ecp/sdk/go/connector/v1"
@@ -46,6 +47,45 @@ func TestConnectorClientUsesSDKAndMachineCredential(t *testing.T) {
 	}
 	if !decision.Allow || decision.PolicyVersion != 3 {
 		t.Fatalf("decision = %+v", decision)
+	}
+}
+
+func TestConnectorClientRewritesOnlyPublicIssuerRequestsToBackchannel(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if request.URL.Path != "/internal/api/v1/access/authorize" {
+			t.Fatalf("path = %s", request.URL.Path)
+		}
+		_ = json.NewEncoder(writer).Encode(connectorv1.AuthorizationDecision{Allow: true})
+	}))
+	defer server.Close()
+
+	backchannelHost := strings.TrimPrefix(server.URL, "http://")
+	client, err := NewConnectorClient(ClientConfig{
+		BaseURL:              "http://127.0.0.1:18890",
+		BackchannelBaseURL:   server.URL + "/internal",
+		AllowedInsecureHosts: []string{strings.Split(backchannelHost, ":")[0]},
+		LocalMode:            true,
+		ConnectorID:          "connector-1",
+		ConnectorSecret:      "secret",
+		EnterpriseID:         "enterprise-1",
+		ApplicationID:        "apimind",
+		InstanceID:           "instance-a",
+	}, server.Client())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Authorize(context.Background(), Request{PrincipalID: "principal-1", Action: "project.read", ResourceType: "project", ResourceID: "1"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestConnectorClientRejectsUnallowlistedHTTPBackchannel(t *testing.T) {
+	_, err := NewConnectorClient(ClientConfig{
+		BaseURL: "http://127.0.0.1:18890", BackchannelBaseURL: "http://ecp-api:18890", LocalMode: true,
+		ConnectorID: "connector-1", ConnectorSecret: "secret", EnterpriseID: "enterprise-1", InstanceID: "instance-a",
+	}, http.DefaultClient)
+	if err == nil {
+		t.Fatal("expected insecure backchannel rejection")
 	}
 }
 
