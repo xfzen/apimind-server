@@ -50,6 +50,31 @@ func TestInstanceAdminCannotDiscoverUnauthorizedProject(t *testing.T) {
 	}
 }
 
+func TestResourceProviderSearchIncludesProjectAuthorizedThroughWorkspaceParent(t *testing.T) {
+	parent := Resource{Type: "workspace", ID: "10"}
+	store := resourceStoreFixture{resources: []Resource{
+		{Type: "workspace", ID: "10", DisplayName: "Workspace", Version: 2},
+		{Type: "project", ID: "20", DisplayName: "Project", Version: 3, Parent: &parent},
+	}}
+	authorizer := authorizationClientFunc(func(_ context.Context, request Request) (Decision, error) {
+		return Decision{Allow: request.ResourceType == "workspace" && request.ResourceID == "10"}, nil
+	})
+	provider := NewResourceProvider(store, authorizer)
+
+	results, err := provider.SearchResources(context.Background(), DelegatedSearch{
+		ActorPrincipalID: "workspace-admin",
+		RequestedAction:  "project.member.manage",
+		ResourceType:     "project",
+		Limit:            10,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 1 || results[0].ID != "20" {
+		t.Fatalf("resources = %+v", results)
+	}
+}
+
 func TestResourceProviderRejectsMismatchedDecisionCount(t *testing.T) {
 	store := resourceStoreFixture{resources: []Resource{{Type: "project", ID: "1"}}}
 	authorizer := &shortBatchAuthorizer{}

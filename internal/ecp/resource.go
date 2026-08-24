@@ -42,28 +42,45 @@ func (p *ResourceProvider) SearchResources(ctx context.Context, input DelegatedS
 	if err != nil {
 		return nil, err
 	}
-	requests := make([]Request, len(resources))
+	requests := make([]Request, 0, len(resources))
+	decisionEnds := make([]int, len(resources))
 	for index := range resources {
-		requests[index] = Request{
-			PrincipalID:     input.ActorPrincipalID,
-			Action:          input.RequestedAction,
-			ResourceType:    resources[index].Type,
-			ResourceID:      resources[index].ID,
-			ResourceVersion: resources[index].Version,
+		lineage, err := p.resolveAncestry(ctx, resources[index])
+		if err != nil {
+			return nil, err
 		}
+		for _, resource := range lineage {
+			requests = append(requests, Request{
+				PrincipalID:     input.ActorPrincipalID,
+				Action:          input.RequestedAction,
+				ResourceType:    resource.Type,
+				ResourceID:      resource.ID,
+				ResourceVersion: resource.Version,
+			})
+		}
+		decisionEnds[index] = len(requests)
 	}
 	decisions, err := p.authorizer.BatchAuthorize(ctx, requests)
 	if err != nil {
 		return nil, err
 	}
-	if len(decisions) != len(resources) {
-		return nil, fmt.Errorf("authorization decision count %d does not match resource count %d", len(decisions), len(resources))
+	if len(decisions) != len(requests) {
+		return nil, fmt.Errorf("authorization decision count %d does not match request count %d", len(decisions), len(requests))
 	}
 	visible := make([]Resource, 0, len(resources))
+	decisionStart := 0
 	for index := range resources {
-		if decisions[index].Allow {
+		allowed := false
+		for _, decision := range decisions[decisionStart:decisionEnds[index]] {
+			if decision.Allow {
+				allowed = true
+				break
+			}
+		}
+		if allowed {
 			visible = append(visible, resources[index])
 		}
+		decisionStart = decisionEnds[index]
 	}
 	return visible, nil
 }
@@ -88,6 +105,10 @@ func (p *ResourceProvider) GetResourceAncestry(ctx context.Context, actorPrincip
 	if err != nil {
 		return nil, err
 	}
+	return p.resolveAncestry(ctx, resource)
+}
+
+func (p *ResourceProvider) resolveAncestry(ctx context.Context, resource Resource) ([]Resource, error) {
 	values := []Resource{resource}
 	seen := map[string]struct{}{resource.Type + "\x00" + resource.ID: {}}
 	for parent := resource.Parent; parent != nil; parent = values[len(values)-1].Parent {

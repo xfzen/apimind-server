@@ -13,6 +13,7 @@ import (
 	"apimind/config"
 	ecpintegration "apimind/internal/ecp"
 	legacyauth "apimind/internal/ecp/legacyauth"
+	"apimind/internal/httpserver"
 	contractmcp "apimind/internal/mcp"
 	mockruntime "apimind/internal/mock"
 
@@ -38,8 +39,10 @@ func main() {
 		panic(err)
 	}
 
+	httpserver.ConfigureRequestLogging(&c.RestConf)
 	server := rest.MustNewServer(c.RestConf)
 	defer server.Stop()
+	server.Use(rest.ToMiddleware(httpserver.RequestLog))
 
 	ctx := svc.NewServiceContext(c)
 	if ctx.ECPAuditDispatcher != nil {
