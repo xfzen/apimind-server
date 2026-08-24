@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"apimind/internal/auth"
 	"apimind/internal/ecp/legacyauth"
 	connectorv1 "github.com/xfzen/ecp/sdk/go/connector/v1"
 )
@@ -18,8 +19,10 @@ func (r httpResourceResolverFixture) ResolveHTTPResource(context.Context, Author
 }
 
 type recordingAuthorizer struct {
-	request Request
-	allow   bool
+	request         Request
+	requests        []Request
+	allow           bool
+	allowResourceID string
 }
 
 type recordingServiceCredentialAuthorizer struct {
@@ -38,7 +41,12 @@ func (a *recordingServiceCredentialAuthorizer) AuthenticateServiceCredential(_ c
 
 func (a *recordingAuthorizer) Authorize(_ context.Context, request Request) (Decision, error) {
 	a.request = request
-	return Decision{Allow: a.allow, Reason: "policy_denied", PolicyVersion: 4}, nil
+	a.requests = append(a.requests, request)
+	allow := a.allow
+	if a.allowResourceID != "" {
+		allow = request.ResourceID == a.allowResourceID
+	}
+	return Decision{Allow: allow, Reason: "policy_denied", PolicyVersion: 4}, nil
 }
 func (a *recordingAuthorizer) BatchAuthorize(context.Context, []Request) ([]Decision, error) {
 	return nil, nil
@@ -85,8 +93,57 @@ func TestHTTPAuthorizationMiddlewareFailsClosedBeforeProtectedHandler(t *testing
 	request.AddCookie(&http.Cookie{Name: "enterprise_session", Value: "opaque"})
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusForbidden || called {
+	if response.Code != http.StatusForbidden || called || response.Header().Get("X-ApiMind-Reason") != "policy_denied" {
 		t.Fatalf("status=%d called=%v body=%s", response.Code, called, response.Body.String())
+	}
+}
+
+func TestHTTPAuthorizationMiddlewareAuthorizesProjectThroughWorkspaceParent(t *testing.T) {
+	principalResolver := NewPrincipalResolver(true, "enterprise_session", sessionClientFunc(func(context.Context, string) (connectorv1.SessionResolution, error) {
+		return connectorv1.SessionResolution{PrincipalID: "principal-1", ExpiresAt: time.Now().Add(time.Hour)}, nil
+	}))
+	authorizer := &recordingAuthorizer{allowResourceID: "14"}
+	parent := Resource{Type: "workspace", ID: "14", Version: 2}
+	handlerCalled := false
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{
+		Enabled: true, EnterpriseID: "enterprise-1", InstanceID: "instance-1", Inventory: AuthorizationInventory(),
+		Principals: principalResolver, Authorizer: authorizer,
+		Resources: httpResourceResolverFixture{resource: Resource{Type: "project", ID: "15", Version: 3, Parent: &parent}},
+	})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { handlerCalled = true }))
+	request := httptest.NewRequest(http.MethodGet, "/api/project/get?id=15", nil)
+	request.AddCookie(&http.Cookie{Name: "enterprise_session", Value: "opaque"})
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK || !handlerCalled || len(authorizer.requests) != 2 || authorizer.requests[0].ResourceID != "15" || authorizer.requests[1].ResourceID != "14" {
+		t.Fatalf("status=%d called=%v requests=%+v", response.Code, handlerCalled, authorizer.requests)
+	}
+}
+
+func TestHTTPAuthorizationMiddlewareScopesMembershipCollectionsToMappedProductSession(t *testing.T) {
+	principalResolver := NewPrincipalResolver(true, "enterprise_session", sessionClientFunc(func(context.Context, string) (connectorv1.SessionResolution, error) {
+		return connectorv1.SessionResolution{PrincipalID: "principal-1", ExpiresAt: time.Now().Add(time.Hour)}, nil
+	}))
+	principalResolver.SetProductIdentityBridge(productUserResolverFunc(func(context.Context, ProductIdentity) (int64, error) { return 42, nil }))
+	authorizer := &recordingAuthorizer{allow: false}
+	inventory := Inventory{Version: 1, Rules: []authorizationRule{{Kind: "http", Path: "/api/group/list", ActorSource: "product_session", ReadAction: "resource.search", WriteAction: "resource.search", ResourceType: "instance", ResourceResolver: "product_membership"}}}
+	called := false
+	handler := NewHTTPAuthorizationMiddleware(HTTPAuthorizationConfig{
+		Enabled: true, EnterpriseID: "enterprise-1", InstanceID: "instance-1", Inventory: inventory,
+		Principals: principalResolver, Authorizer: authorizer, Resources: httpResourceResolverFixture{},
+	})(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+		called = true
+		userID, ok := auth.AuthenticatedUserID(request.Context())
+		value, authorized := HTTPAuthorizationFromContext(request.Context())
+		if !ok || userID != 42 || !authorized || value.Decision.Reason != "product_membership_scoped" {
+			t.Fatalf("user=%d ok=%v authorization=%+v authorized=%v", userID, ok, value, authorized)
+		}
+	}))
+	request := httptest.NewRequest(http.MethodGet, "/api/group/list", nil)
+	request.AddCookie(&http.Cookie{Name: "enterprise_session", Value: "opaque"})
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK || !called || authorizer.request.PrincipalID != "" {
+		t.Fatalf("status=%d called=%v authorizer_request=%+v", response.Code, called, authorizer.request)
 	}
 }
 

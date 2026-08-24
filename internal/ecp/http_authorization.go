@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"apimind/internal/auth"
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
 type HTTPResourceResolver interface {
@@ -119,16 +120,22 @@ func NewHTTPAuthorizationMiddleware(config HTTPAuthorizationConfig) func(http.Ha
 				writeAuthorizationDenial(w, status, reason)
 				return
 			}
+			if mapping.ResourceResolver == "product_membership" {
+				if principal.ProductUserID <= 0 {
+					writeAuthorizationDenial(w, http.StatusForbidden, "enterprise_identity_mapping_required")
+					return
+				}
+				serveAuthorizedProductRequest(config, next, w, r, surface, mapping, principal,
+					Resource{Type: "instance", ID: config.InstanceID, Version: 1},
+					Decision{Allow: true, Reason: "product_membership_scoped"})
+				return
+			}
 			resource, err := config.Resources.ResolveHTTPResource(r.Context(), mapping, r)
 			if err != nil {
 				writeAuthorizationDenial(w, http.StatusNotFound, "resource_not_visible")
 				return
 			}
-			decision, err := config.Authorizer.Authorize(r.Context(), Request{
-				EnterpriseID: config.EnterpriseID, ApplicationInstanceID: config.InstanceID,
-				PrincipalID: principal.ID, Action: mapping.Action, ResourceType: resource.Type,
-				ResourceID: resource.ID, ResourceVersion: resource.Version,
-			})
+			decision, err := authorizeResourceHierarchy(r.Context(), config, principal, mapping, resource)
 			if err != nil {
 				writeAuthorizationDenial(w, http.StatusServiceUnavailable, ReasonUnavailable)
 				return
@@ -137,29 +144,65 @@ func NewHTTPAuthorizationMiddleware(config HTTPAuthorizationConfig) func(http.Ha
 				writeAuthorizationDenial(w, http.StatusForbidden, decision.Reason)
 				return
 			}
-			if principal.Legacy && config.LegacyObserver != nil {
-				if err := config.LegacyObserver.ObserveLegacySession(r.Context(), principal, surface); err != nil {
-					writeAuthorizationDenial(w, http.StatusServiceUnavailable, "legacy_auth_audit_unavailable")
-					return
-				}
-			}
-			value := AuthorizationContext{Surface: surface, Mapping: mapping, Principal: principal, Resource: resource, Decision: decision}
-			if principal.Legacy {
-				w.Header().Set("Deprecation", "true")
-				w.Header().Set("X-ApiMind-Legacy-Auth", "compat")
-				if !principal.LegacyDeadline.IsZero() {
-					w.Header().Set("Sunset", principal.LegacyDeadline.UTC().Format(http.TimeFormat))
-				}
-			}
-			requestContext := context.WithValue(r.Context(), authorizationContextKey{}, value)
-			requestContext = auth.WithAuthenticatedUserID(requestContext, principal.ProductUserID)
-			next.ServeHTTP(w, r.WithContext(requestContext))
+			serveAuthorizedProductRequest(config, next, w, r, surface, mapping, principal, resource, decision)
 		})
 	}
 }
 
+func authorizeResourceHierarchy(ctx context.Context, config HTTPAuthorizationConfig, principal Principal, mapping AuthorizationMapping, resource Resource) (Decision, error) {
+	current := &resource
+	seen := map[string]struct{}{}
+	last := Decision{Reason: "policy_denied"}
+	for depth := 0; current != nil && depth < 16; depth++ {
+		key := current.Type + "\x00" + current.ID
+		if _, exists := seen[key]; exists {
+			return Decision{}, errors.New("resource ancestry cycle")
+		}
+		seen[key] = struct{}{}
+		decision, err := config.Authorizer.Authorize(ctx, Request{
+			EnterpriseID: config.EnterpriseID, ApplicationInstanceID: config.InstanceID,
+			PrincipalID: principal.ID, Action: mapping.Action, ResourceType: current.Type,
+			ResourceID: current.ID, ResourceVersion: current.Version,
+		})
+		if err != nil {
+			return Decision{}, err
+		}
+		last = decision
+		if decision.Allow {
+			return decision, nil
+		}
+		current = current.Parent
+	}
+	if current != nil {
+		return Decision{}, errors.New("resource ancestry exceeds limit")
+	}
+	return last, nil
+}
+
+func serveAuthorizedProductRequest(config HTTPAuthorizationConfig, next http.Handler, w http.ResponseWriter, r *http.Request, surface AuthorizationSurface, mapping AuthorizationMapping, principal Principal, resource Resource, decision Decision) {
+	if principal.Legacy && config.LegacyObserver != nil {
+		if err := config.LegacyObserver.ObserveLegacySession(r.Context(), principal, surface); err != nil {
+			writeAuthorizationDenial(w, http.StatusServiceUnavailable, "legacy_auth_audit_unavailable")
+			return
+		}
+	}
+	if principal.Legacy {
+		w.Header().Set("Deprecation", "true")
+		w.Header().Set("X-ApiMind-Legacy-Auth", "compat")
+		if !principal.LegacyDeadline.IsZero() {
+			w.Header().Set("Sunset", principal.LegacyDeadline.UTC().Format(http.TimeFormat))
+		}
+	}
+	value := AuthorizationContext{Surface: surface, Mapping: mapping, Principal: principal, Resource: resource, Decision: decision}
+	requestContext := context.WithValue(r.Context(), authorizationContextKey{}, value)
+	requestContext = auth.WithAuthenticatedUserID(requestContext, principal.ProductUserID)
+	next.ServeHTTP(w, r.WithContext(requestContext))
+}
+
 func writeAuthorizationDenial(w http.ResponseWriter, status int, reason string) {
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-ApiMind-Reason", reason)
+	logx.Infof("enterprise authorization denied: status=%d reason=%s", status, reason)
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"reason": reason})
 }
