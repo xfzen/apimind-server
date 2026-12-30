@@ -23,17 +23,30 @@ CGO_ENABLED=0 GOOS=linux GOARCH=$docker_goarch \
   go build -trimpath -o dist/apimind-server ./api
 
 image_name=${APIMIND_SERVER_SMOKE_IMAGE:-apimind-server:smoke}
-network_name="apimind-server-smoke-$$"
-mongo_name="apimind-server-mongo-$$"
-server_name="apimind-server-api-$$"
+asset_dir=$(mktemp -d "${TMPDIR:-/tmp}/apimind-server-assets.XXXXXX")
+run_id="$$-${asset_dir##*.}"
+network_name="apimind-server-smoke-$run_id"
+mongo_name="apimind-server-mongo-$run_id"
+server_name="apimind-server-api-$run_id"
 mongo_image="mongo@sha256:340c1c56fb10e95cf79ff547f8664b96bc6ead9909bc355238cbf865a9695a6f"
 
 cleanup() {
-  docker rm -f "$server_name" >/dev/null 2>&1 || true
-  docker rm -f "$mongo_name" >/dev/null 2>&1 || true
-  docker network rm "$network_name" >/dev/null 2>&1 || true
+  status=$?
+  trap '' HUP INT TERM
+  failed=0
+  # MongoDB declares anonymous volumes for /data/db and /data/configdb.
+  docker rm -fv "$server_name" "$mongo_name" >/dev/null || failed=1
+  docker network rm -f "$network_name" >/dev/null || failed=1
+  rm -rf "$asset_dir" || failed=1
+  if [ "$status" -eq 0 ]; then
+    status=$failed
+  fi
+  exit "$status"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 docker build -t "$image_name" .
 docker network create "$network_name" >/dev/null
@@ -69,8 +82,6 @@ until curl -fsS "$base_url/api/ping" >/dev/null; do
   sleep 0.5
 done
 
-asset_dir=$(mktemp -d "${TMPDIR:-/tmp}/apimind-server-assets.XXXXXX")
-trap 'rm -rf "$asset_dir"; cleanup' EXIT INT TERM
 curl -fsS "$base_url/api/user/avatar" -o "$asset_dir/avatar.png"
 test "$(shasum -a 256 "$asset_dir/avatar.png" | awk '{print $1}')" = "0798de4149e84f168bc694493cf6d765ed79442a3843b6ade226fb1254865da5"
 
